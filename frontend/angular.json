@@ -24,6 +24,11 @@
           },
           "configurations": {
             "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": true,
+                "fonts": { "inline": false }
+              },
               "budgets": [
                 { "type": "initial", "maximumWarning": "700kB", "maximumError": "1MB" },
                 { "type": "anyComponentStyle", "maximumWarning": "6kB", "maximumError": "12kB" }
@@ -40,6 +45,9 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": { "buildTarget": "masari:build:production" },
             "development": { "buildTarget": "masari:build:development" }

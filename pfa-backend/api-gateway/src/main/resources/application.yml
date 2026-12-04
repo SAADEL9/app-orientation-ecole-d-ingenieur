@@ -1,0 +1,6 @@
+server:
+  port: 8080
+
+# Auth service lives on port 8081. This gateway forwards /api/auth/** to it.
+app:
+  auth-service-url: http://localhost:8081

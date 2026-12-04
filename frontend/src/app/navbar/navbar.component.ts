@@ -1,8 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
+  imports: [RouterLink],
   template: `
     <header class="nav">
       <div class="container bar">
@@ -20,8 +23,13 @@ import { Component, signal } from '@angular/core';
           <a href="#filieres">Découvrir les filières</a>
           <a href="#comment">Comment ça marche ?</a>
           <div class="mobile-actions">
-            <a class="btn ghost" href="#">Connexion</a>
-            <a class="btn primary" href="#">Commencer</a>
+            @if (isAuthenticated) {
+              <span class="user">{{ userName }}</span>
+              <button class="btn ghost" (click)="logout()">Déconnexion</button>
+            } @else {
+              <a class="btn ghost" routerLink="/login">Connexion</a>
+              <a class="btn primary" routerLink="/register">Commencer</a>
+            }
           </div>
         </nav>
 
@@ -30,11 +38,16 @@ import { Component, signal } from '@angular/core';
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             <input type="search" placeholder="Rechercher..." aria-label="Rechercher une école" />
           </label>
-          <a class="login" href="#">Connexion</a>
-          <a class="btn primary small" href="#">
-            Commencer
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
+          @if (isAuthenticated) {
+            <span class="user">{{ userName }}</span>
+            <button class="btn primary small" (click)="logout()">Déconnexion</button>
+          } @else {
+            <a class="login" routerLink="/login">Connexion</a>
+            <a class="btn primary small" routerLink="/register">
+              Commencer
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          }
         </div>
 
         <button class="burger" type="button" (click)="open.set(!open())"
@@ -44,12 +57,14 @@ import { Component, signal } from '@angular/core';
       </div>
     </header>
   `,
-  styles: [`
+  styles: [
+    `
     .nav { position: sticky; top: 0; z-index: 20; background: rgba(243,246,253,.85); backdrop-filter: blur(10px); }
     .bar { display: flex; align-items: center; gap: 28px; height: 72px; }
     .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
     .links { display: flex; gap: 26px; margin-left: 12px; font-size: 14px; font-weight: 600; a:hover { color: var(--teal); } }
-    .mobile-actions { display: none; }
+    .mobile-actions { display: none; gap: 10px; align-items: center; }
+    .user { font-size: 14px; font-weight: 600; color: var(--muted); margin-right: 6px; }
     .actions { margin-left: auto; display: flex; align-items: center; gap: 18px; }
     .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; color: var(--muted);
       svg { width: 16px; height: 16px; }
@@ -74,4 +89,17 @@ import { Component, signal } from '@angular/core';
 })
 export class NavbarComponent {
   open = signal(false);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  get isAuthenticated() {
+    return this.auth.isAuthenticated;
+  }
+  get userName() {
+    return this.auth.currentUser?.name ?? '';
+  }
+
+  logout() {
+    this.auth.logout().subscribe(() => this.router.navigateByUrl('/'));
+  }
 }
