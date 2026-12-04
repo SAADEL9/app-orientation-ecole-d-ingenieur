@@ -8,5 +8,50 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build: pfa-backend/auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: auth
+      SPRING_DATASOURCE_PASSWORD: auth
+      APP_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      RSA_PUBLIC_KEY: classpath:certs/public.pem
+      RSA_PRIVATE_KEY: classpath:certs/private.pem
+      APP_ACCESS_TOKEN_MINUTES: 15
+      APP_REFRESH_TOKEN_DAYS: 7
+      APP_COOKIE_SECURE: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api-gateway:
+    build: pfa-backend/api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      APP_AUTH_SERVICE_URL: http://auth-service:8081
+    depends_on:
+      auth-service:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    build: frontend
+    ports:
+      - "80:80"
+    depends_on:
+      api-gateway:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   pgdata:
