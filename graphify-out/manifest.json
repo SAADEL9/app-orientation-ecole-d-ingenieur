@@ -1,0 +1,296 @@
+{
+  "frontend/angular.json": {
+    "mtime": 1795479560.93231,
+    "seen": 1796421173.707032,
+    "ast_hash": "771df8a0385f69c97ec53cc8e2aa9199",
+    "semantic_hash": "771df8a0385f69c97ec53cc8e2aa9199"
+  },
+  "frontend/package.json": {
+    "mtime": 1795431404.0,
+    "seen": 1796421173.7070417,
+    "ast_hash": "bb2116e75bc1680da84b4fd862103beb",
+    "semantic_hash": "bb2116e75bc1680da84b4fd862103beb"
+  },
+  "frontend/proxy.conf.json": {
+    "mtime": 1795476091.2993944,
+    "seen": 1796421173.7070472,
+    "ast_hash": "93e6094710f935f36cba8e6aa0f3ed20",
+    "semantic_hash": "93e6094710f935f36cba8e6aa0f3ed20"
+  },
+  "frontend/src/app/app.component.ts": {
+    "mtime": 1795477131.5181777,
+    "seen": 1796421173.7070508,
+    "ast_hash": "83eda898a45070aa49abc30c9315093e",
+    "semantic_hash": "83eda898a45070aa49abc30c9315093e"
+  },
+  "frontend/src/app/app.routes.ts": {
+    "mtime": 1795477117.4901772,
+    "seen": 1796421173.7070537,
+    "ast_hash": "51afd5020286a0445c6a9dd22cdea8dc",
+    "semantic_hash": "51afd5020286a0445c6a9dd22cdea8dc"
+  },
+  "frontend/src/app/auth/auth.guard.ts": {
+    "mtime": 1795477117.499177,
+    "seen": 1796421173.7070563,
+    "ast_hash": "3a2b93439f01f0c966801dca7cd1aeb4",
+    "semantic_hash": "3a2b93439f01f0c966801dca7cd1aeb4"
+  },
+  "frontend/src/app/auth/auth.interceptor.ts": {
+    "mtime": 1795477117.499177,
+    "seen": 1796421173.7070596,
+    "ast_hash": "321e5b07be88cd47c043023129ca4bb2",
+    "semantic_hash": "321e5b07be88cd47c043023129ca4bb2"
+  },
+  "frontend/src/app/auth/auth.service.ts": {
+    "mtime": 1795478800.4162686,
+    "seen": 1796421173.7070625,
+    "ast_hash": "fa6a1017c9888868a772fe82bbe3feda",
+    "semantic_hash": "fa6a1017c9888868a772fe82bbe3feda"
+  },
+  "frontend/src/app/auth/google-sign-in-button.component.ts": {
+    "mtime": 1795478864.374272,
+    "seen": 1796421173.7070653,
+    "ast_hash": "6e5114049c7932114df7973a42417052",
+    "semantic_hash": "6e5114049c7932114df7973a42417052"
+  },
+  "frontend/src/app/auth/login/login.component.ts": {
+    "mtime": 1795478864.4982722,
+    "seen": 1796421173.7070682,
+    "ast_hash": "5826c56ba4a78d17007dbb1fa9e90207",
+    "semantic_hash": "5826c56ba4a78d17007dbb1fa9e90207"
+  },
+  "frontend/src/app/auth/profile/profile.component.ts": {
+    "mtime": 1795477162.4601796,
+    "seen": 1796421173.7070708,
+    "ast_hash": "e20ae809bfc9274addeae6864ba6aeca",
+    "semantic_hash": "e20ae809bfc9274addeae6864ba6aeca"
+  },
+  "frontend/src/app/auth/register/register.component.ts": {
+    "mtime": 1795478864.437272,
+    "seen": 1796421173.7070744,
+    "ast_hash": "b4fb7feff2cd0c746c1c12b4883c9fae",
+    "semantic_hash": "b4fb7feff2cd0c746c1c12b4883c9fae"
+  },
+  "frontend/src/app/footer/footer.component.ts": {
+    "mtime": 1795431514.0,
+    "seen": 1796421173.707077,
+    "ast_hash": "48b3cc0559e8a680eb7bfb34acd3d912",
+    "semantic_hash": "48b3cc0559e8a680eb7bfb34acd3d912"
+  },
+  "frontend/src/app/hero/hero.component.ts": {
+    "mtime": 1795431514.0,
+    "seen": 1796421173.7070794,
+    "ast_hash": "c84cdda04495ef2bb216443bdc7e51c9",
+    "semantic_hash": "c84cdda04495ef2bb216443bdc7e51c9"
+  },
+  "frontend/src/app/home/home.component.ts": {
+    "mtime": 1795477117.499177,
+    "seen": 1796421173.7070818,
+    "ast_hash": "e610bc330e5bccec9c38758d1ad0a35a",
+    "semantic_hash": "e610bc330e5bccec9c38758d1ad0a35a"
+  },
+  "frontend/src/app/navbar/navbar.component.ts": {
+    "mtime": 1795478357.2432446,
+    "seen": 1796421173.707084,
+    "ast_hash": "0698675011a45adaad6c65610fd24f09",
+    "semantic_hash": "0698675011a45adaad6c65610fd24f09"
+  },
+  "frontend/src/app/stats/stats.component.ts": {
+    "mtime": 1795431514.0,
+    "seen": 1796421173.7070863,
+    "ast_hash": "231167762e6350270230381ac88bd944",
+    "semantic_hash": "231167762e6350270230381ac88bd944"
+  },
+  "frontend/src/app/steps/steps.component.ts": {
+    "mtime": 1795431514.0,
+    "seen": 1796421173.7070887,
+    "ast_hash": "dd4e7170c385c25e6b75adcf7c595963",
+    "semantic_hash": "dd4e7170c385c25e6b75adcf7c595963"
+  },
+  "frontend/src/main.ts": {
+    "mtime": 1795477131.5221777,
+    "seen": 1796421173.7070909,
+    "ast_hash": "6c9472cf673ec7a890562dd6cac7541b",
+    "semantic_hash": "6c9472cf673ec7a890562dd6cac7541b"
+  },
+  "frontend/tsconfig.app.json": {
+    "mtime": 1795431404.0,
+    "seen": 1796421173.7070937,
+    "ast_hash": "2cdb7d65ce712282482983b4e2f0bdde",
+    "semantic_hash": "2cdb7d65ce712282482983b4e2f0bdde"
+  },
+  "frontend/tsconfig.json": {
+    "mtime": 1795431404.0,
+    "seen": 1796421173.7070963,
+    "ast_hash": "20b9edf9f09c7eff2eace4b4d42cc878",
+    "semantic_hash": "20b9edf9f09c7eff2eace4b4d42cc878"
+  },
+  "infra/postgres/init.sql": {
+    "mtime": 1795463463.3665698,
+    "seen": 1796421173.7070987,
+    "ast_hash": "9c609b8e4fc33badc5290e74c8d1b84e",
+    "semantic_hash": "9c609b8e4fc33badc5290e74c8d1b84e"
+  },
+  "pfa-backend/api-gateway/mvnw": {
+    "mtime": 1795463056.9200866,
+    "seen": 1796421173.707102,
+    "ast_hash": "ab50dd89da7da2346b28003352eeeeeb",
+    "semantic_hash": "ab50dd89da7da2346b28003352eeeeeb"
+  },
+  "pfa-backend/api-gateway/pom.xml": {
+    "mtime": 1795477824.2912154,
+    "seen": 1796421173.7071042,
+    "ast_hash": "c6e3014759ff9bf4bce652f51c1c6165",
+    "semantic_hash": "c6e3014759ff9bf4bce652f51c1c6165"
+  },
+  "pfa-backend/api-gateway/src/main/java/com/saad/apigateway/ApiGatewayApplication.java": {
+    "mtime": 1795463066.279,
+    "seen": 1796421173.7071066,
+    "ast_hash": "fdc2cdb9d37ff63e11f6f194ce0d60ce",
+    "semantic_hash": "fdc2cdb9d37ff63e11f6f194ce0d60ce"
+  },
+  "pfa-backend/api-gateway/src/main/java/com/saad/apigateway/GatewayController.java": {
+    "mtime": 1795479315.976,
+    "seen": 1796421173.707109,
+    "ast_hash": "868ce15e76625d168153dff2d8ff1f37",
+    "semantic_hash": "868ce15e76625d168153dff2d8ff1f37"
+  },
+  "pfa-backend/api-gateway/src/test/java/com/saad/apigateway/ApiGatewayApplicationTests.java": {
+    "mtime": 1795463066.255,
+    "seen": 1796421173.7071116,
+    "ast_hash": "e00420026aeb6df6fa33878b07a78122",
+    "semantic_hash": "e00420026aeb6df6fa33878b07a78122"
+  },
+  "pfa-backend/auth-service/generate-dev-keys.sh": {
+    "mtime": 1795478564.805256,
+    "seen": 1796421173.7071142,
+    "ast_hash": "16948e58d3dc094a58b725ed0c5cdbe6",
+    "semantic_hash": "16948e58d3dc094a58b725ed0c5cdbe6"
+  },
+  "pfa-backend/auth-service/mvnw": {
+    "mtime": 1795463148.0534165,
+    "seen": 1796421173.7071166,
+    "ast_hash": "ab50dd89da7da2346b28003352eeeeeb",
+    "semantic_hash": "ab50dd89da7da2346b28003352eeeeeb"
+  },
+  "pfa-backend/auth-service/pom.xml": {
+    "mtime": 1795466056.197,
+    "seen": 1796421173.7071187,
+    "ast_hash": "9c7eef501ead3d8173779395317db504",
+    "semantic_hash": "9c7eef501ead3d8173779395317db504"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/AuthServiceApplication.java": {
+    "mtime": 1795463153.617,
+    "seen": 1796421173.7071211,
+    "ast_hash": "75383eb67e65110bb65fa65d6d89968c",
+    "semantic_hash": "75383eb67e65110bb65fa65d6d89968c"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/config/JwtConfig.java": {
+    "mtime": 1795466596.027,
+    "seen": 1796421173.7071235,
+    "ast_hash": "6c4fefc7db6e990f94c4ecbd29bf6db2",
+    "semantic_hash": "6c4fefc7db6e990f94c4ecbd29bf6db2"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/config/RsaKeyProperties.java": {
+    "mtime": 1795466455.673,
+    "seen": 1796421173.7071257,
+    "ast_hash": "870f4cf4be4e5c6cd60c870032ae3462",
+    "semantic_hash": "870f4cf4be4e5c6cd60c870032ae3462"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/config/SecurityConfig.java": {
+    "mtime": 1795479689.8023171,
+    "seen": 1796421173.7071283,
+    "ast_hash": "c596951cc42835ebd28260cb09ea2d25",
+    "semantic_hash": "c596951cc42835ebd28260cb09ea2d25"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/controller/AuthController.java": {
+    "mtime": 1795478884.6102734,
+    "seen": 1796421173.7071307,
+    "ast_hash": "23af85f932639ece96bcf09ed564ef0d",
+    "semantic_hash": "23af85f932639ece96bcf09ed564ef0d"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/controller/JwksController.java": {
+    "mtime": 1795466660.167,
+    "seen": 1796421173.7071328,
+    "ast_hash": "a1b189580c7a99059df110a6a88c0c35",
+    "semantic_hash": "a1b189580c7a99059df110a6a88c0c35"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/entities/Provider.java": {
+    "mtime": 1795466056.46,
+    "seen": 1796421173.7071373,
+    "ast_hash": "1e661cab8135cf3f6c7ccbe239b33ad8",
+    "semantic_hash": "1e661cab8135cf3f6c7ccbe239b33ad8"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/entities/RefreshToken.java": {
+    "mtime": 1795478467.4502506,
+    "seen": 1796421173.7071424,
+    "ast_hash": "bbff6ce91d212bd7132f60f43c5c03b9",
+    "semantic_hash": "bbff6ce91d212bd7132f60f43c5c03b9"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/entities/Role.java": {
+    "mtime": 1795466056.557,
+    "seen": 1796421173.7071476,
+    "ast_hash": "787b03b20038c0445336cf258844c406",
+    "semantic_hash": "787b03b20038c0445336cf258844c406"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/entities/User.java": {
+    "mtime": 1795478467.3692505,
+    "seen": 1796421173.7071528,
+    "ast_hash": "e1bb4dc014a9f0425f4ca56b0f59f705",
+    "semantic_hash": "e1bb4dc014a9f0425f4ca56b0f59f705"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/repository/RefreshTokenRepository.java": {
+    "mtime": 1795466204.719,
+    "seen": 1796421173.7071571,
+    "ast_hash": "23bc41bfd607521cf8d178ccba6c6f37",
+    "semantic_hash": "23bc41bfd607521cf8d178ccba6c6f37"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/repository/UserRepository.java": {
+    "mtime": 1795466169.571,
+    "seen": 1796421173.7071602,
+    "ast_hash": "933b6d51990d707483d48228b851caf2",
+    "semantic_hash": "933b6d51990d707483d48228b851caf2"
+  },
+  "pfa-backend/auth-service/src/main/java/com/saad/authservice/service/TokenService.java": {
+    "mtime": 1795467057.824,
+    "seen": 1796421173.7071629,
+    "ast_hash": "6cdfd21f437af33009b670b68de09cd5",
+    "semantic_hash": "6cdfd21f437af33009b670b68de09cd5"
+  },
+  "pfa-backend/auth-service/src/test/java/com/saad/authservice/AuthServiceApplicationTests.java": {
+    "mtime": 1795463153.55,
+    "seen": 1796421173.7071674,
+    "ast_hash": "84b3e4f5a5084998777a8cf94bf2e343",
+    "semantic_hash": "84b3e4f5a5084998777a8cf94bf2e343"
+  },
+  "pfa-backend/auth-service/src/test/java/com/saad/authservice/service/TokenServiceTest.java": {
+    "mtime": 1796420693.2537189,
+    "seen": 1796421173.7071698,
+    "ast_hash": "aeb25ff4df9a82b7a453ea61c05ad7af",
+    "semantic_hash": "aeb25ff4df9a82b7a453ea61c05ad7af"
+  },
+  "pfa-backend/mvnw": {
+    "mtime": 1795462862.0175364,
+    "seen": 1796421173.7071722,
+    "ast_hash": "ab50dd89da7da2346b28003352eeeeeb",
+    "semantic_hash": "ab50dd89da7da2346b28003352eeeeeb"
+  },
+  "pfa-backend/pom.xml": {
+    "mtime": 1795462868.992,
+    "seen": 1796421173.7071745,
+    "ast_hash": "52ef3ddece26cba4360b649011998402",
+    "semantic_hash": "52ef3ddece26cba4360b649011998402"
+  },
+  "pfa-backend/src/main/java/com/saad/pfabackend/PfaBackendApplication.java": {
+    "mtime": 1795462869.046,
+    "seen": 1796421173.7071772,
+    "ast_hash": "05e725fefa49f731326210d7f46d6235",
+    "semantic_hash": "05e725fefa49f731326210d7f46d6235"
+  },
+  "pfa-backend/src/test/java/com/saad/pfabackend/PfaBackendApplicationTests.java": {
+    "mtime": 1795462869.085,
+    "seen": 1796421173.7071795,
+    "ast_hash": "311d6e0833fae758ea93ff555bc79687",
+    "semantic_hash": "311d6e0833fae758ea93ff555bc79687"
+  }
+}
