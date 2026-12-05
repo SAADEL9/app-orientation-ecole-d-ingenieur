@@ -4,3 +4,9 @@ server:
 # Auth service lives on port 8081. This gateway forwards /api/auth/** to it.
 app:
   auth-service-url: http://localhost:8081
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
