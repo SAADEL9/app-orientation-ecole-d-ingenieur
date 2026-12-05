@@ -1,11 +1,17 @@
 package com.saad.authservice.entities;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
 public class RefreshToken {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID) private UUID id;
@@ -13,16 +19,4 @@ public class RefreshToken {
     @ManyToOne(optional = false) private User user;
     private Instant expiresAt;
     private boolean revoked;
-    public RefreshToken() {}
-
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getTokenHash() { return tokenHash; }
-    public void setTokenHash(String tokenHash) { this.tokenHash = tokenHash; }
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-    public Instant getExpiresAt() { return expiresAt; }
-    public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
-    public boolean isRevoked() { return revoked; }
-    public void setRevoked(boolean revoked) { this.revoked = revoked; }
 }

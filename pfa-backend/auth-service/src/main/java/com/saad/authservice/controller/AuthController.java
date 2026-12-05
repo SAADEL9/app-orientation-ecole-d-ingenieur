@@ -4,14 +4,14 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
+import com.saad.authservice.dto.UserDto;
 import com.saad.authservice.entities.Provider;
 import com.saad.authservice.entities.User;
+import com.saad.authservice.records.*;
 import com.saad.authservice.repository.UserRepository;
 import com.saad.authservice.service.TokenService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -26,15 +26,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
-
-record RegisterRequest(@Email @NotBlank String email,
-                       @NotBlank @Size(min = 8, max = 72) String password,
-                       @NotBlank String name) {}
-record LoginRequest(@NotBlank String email, @NotBlank String password) {}
-record GoogleRequest(@NotBlank String idToken) {}
-record GoogleConfig(String clientId, boolean enabled) {}
-record UserDto(String id, String email, String name, String role) {}
-record AuthResponse(String accessToken, UserDto user) {}
 
 @RestController
 @RequestMapping("/auth")
