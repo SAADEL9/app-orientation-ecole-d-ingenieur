@@ -11,6 +11,7 @@ import { AuthService } from '../auth.service';
       <h2>Profil</h2>
       @if (user) {
         <p>{{ user.name }} ({{ user.email }})</p>
+        <p>Rôle : {{ user.role === 'ADMIN' ? 'Administrateur' : 'Étudiant' }}</p>
       } @else {
         <p>Chargement…</p>
       }

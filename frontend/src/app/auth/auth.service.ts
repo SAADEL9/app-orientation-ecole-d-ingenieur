@@ -6,7 +6,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  role: string;
+  role: 'STUDENT' | 'ADMIN';
 }
 export interface AuthResponse {
   accessToken: string;
@@ -29,6 +29,9 @@ export class AuthService {
   }
   get currentUser() {
     return this.user;
+  }
+  get isAdmin() {
+    return this.user?.role === 'ADMIN';
   }
 
   login(email: string, password: string) {
@@ -72,6 +75,14 @@ export class AuthService {
         this.user = u;
       })
     );
+  }
+
+  users() {
+    return this.http.get<User[]>(`${this.api}/users`, { withCredentials: true });
+  }
+
+  setRole(id: string, role: User['role']) {
+    return this.http.patch<User>(`${this.api}/users/${id}/role`, { role }, { withCredentials: true });
   }
 
   logout() {

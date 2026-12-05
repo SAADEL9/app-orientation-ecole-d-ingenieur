@@ -22,6 +22,9 @@ import { AuthService } from '../auth/auth.service';
           <a href="#ecoles">Explorer les écoles</a>
           <a href="#filieres">Découvrir les filières</a>
           <a href="#comment">Comment ça marche ?</a>
+          @if (isAdmin) {
+            <a routerLink="/admin">Admin</a>
+          }
           <div class="mobile-actions">
             @if (isAuthenticated) {
               <span class="user">{{ userName }}</span>
@@ -94,6 +97,9 @@ export class NavbarComponent {
 
   get isAuthenticated() {
     return this.auth.isAuthenticated;
+  }
+  get isAdmin() {
+    return this.auth.isAdmin;
   }
   get userName() {
     return this.auth.currentUser?.name ?? '';

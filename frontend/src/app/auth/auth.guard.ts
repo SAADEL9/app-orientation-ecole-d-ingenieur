@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { catchError, map, of } from 'rxjs';
 
@@ -13,5 +13,23 @@ export const authGuard: CanActivateFn = () => {
   return auth.refresh().pipe(
     map(() => true),
     catchError(() => of(false))
+  );
+};
+
+/** Same session restore as authGuard, but only lets ADMIN users through. */
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const allowed = () => auth.isAdmin;
+
+  if (allowed()) {
+    return true;
+  }
+  if (auth.isAuthenticated) {
+    return router.createUrlTree(['/']);
+  }
+  return auth.refresh().pipe(
+    map(() => (allowed() ? true : router.createUrlTree(['/']))),
+    catchError(() => of(router.createUrlTree(['/login'])))
   );
 };

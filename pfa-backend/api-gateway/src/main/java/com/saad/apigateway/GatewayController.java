@@ -6,6 +6,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
@@ -21,19 +22,19 @@ import java.util.Collections;
 @RequestMapping("/api/auth")
 public class GatewayController {
 
-    private final RestTemplate rest = new RestTemplate();
+    private final RestTemplate rest = new RestTemplate(new JdkClientHttpRequestFactory());
     private final String authUrl;
 
     public GatewayController(@Value("${app.auth-service-url}") String authUrl) {
         this.authUrl = authUrl;
     }
 
-    @RequestMapping(value = "/{path:.*}")
+    @RequestMapping("/{*path}")
     public ResponseEntity<?> proxy(HttpServletRequest request,
                                    @PathVariable String path,
                                    @RequestHeader HttpHeaders headers,
                                    @RequestBody(required = false) byte[] body) {
-        String url = authUrl + "/auth/" + path;
+        String url = authUrl + "/auth/" + path.replaceFirst("^/", "");
         if (request.getQueryString() != null) {
             url += "?" + request.getQueryString();
         }
