@@ -10,6 +10,7 @@ import com.saad.authservice.entities.Role;
 import com.saad.authservice.entities.User;
 import com.saad.authservice.records.*;
 import com.saad.authservice.repository.UserRepository;
+import com.saad.authservice.service.PasswordResetService;
 import com.saad.authservice.service.TokenService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -37,16 +38,19 @@ public class AuthController {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final TokenService tokens;
+    private final PasswordResetService passwordReset;
     private final GoogleIdTokenVerifier verifier;
     private final String googleClientId;
     private final long refreshDays;
     private final boolean cookieSecure;
 
     public AuthController(UserRepository users, PasswordEncoder encoder, TokenService tokens,
+                          PasswordResetService passwordReset,
                           @Value("${app.google-client-id}") String clientId,
                           @Value("${app.refresh-token-days}") long refreshDays,
                           @Value("${app.cookie-secure}") boolean cookieSecure) {
         this.users = users; this.encoder = encoder; this.tokens = tokens;
+        this.passwordReset = passwordReset;
         this.googleClientId = clientId;
         this.refreshDays = refreshDays; this.cookieSecure = cookieSecure;
         this.verifier = new GoogleIdTokenVerifier.Builder(
@@ -106,6 +110,22 @@ public class AuthController {
         if (raw != null) tokens.revoke(raw);
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, cookie("", 0).toString()).build();
+    }
+
+    @PostMapping("/forgot-password")
+    public MessageResponse forgotPassword(@Valid @RequestBody ForgotPasswordRequest r) {
+        passwordReset.requestReset(r.email());
+        return new MessageResponse("Si un compte correspond à cette adresse, un e-mail de réinitialisation a été envoyé.");
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest r) {
+        try {
+            passwordReset.reset(r.token(), r.newPassword());
+            return ResponseEntity.ok(new MessageResponse("Mot de passe réinitialisé."));
+        } catch (ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode()).body(new MessageResponse(e.getReason()));
+        }
     }
 
     @GetMapping("/me")
