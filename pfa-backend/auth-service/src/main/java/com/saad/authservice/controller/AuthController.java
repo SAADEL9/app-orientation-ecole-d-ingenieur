@@ -6,6 +6,7 @@ import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.saad.authservice.dto.UserDto;
 import com.saad.authservice.entities.Provider;
+import com.saad.authservice.entities.Role;
 import com.saad.authservice.entities.User;
 import com.saad.authservice.records.*;
 import com.saad.authservice.repository.UserRepository;
@@ -17,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -110,6 +112,24 @@ public class AuthController {
     public UserDto me(@AuthenticationPrincipal Jwt jwt) {
         User u = users.findById(UUID.fromString(jwt.getSubject())).orElseThrow();
         return dto(u);
+    }
+
+    @GetMapping("/users")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserDto> users() {
+        return users.findAll().stream().map(AuthController::dto).toList();
+    }
+
+    @PatchMapping("/users/{id}/role")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserDto setRole(@PathVariable UUID id, @Valid @RequestBody RoleRequest r,
+                           @AuthenticationPrincipal Jwt jwt) {
+        if (id.toString().equals(jwt.getSubject()) && r.role() != Role.ADMIN)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot remove your own admin role");
+        User u = users.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        u.setRole(r.role());
+        return dto(users.save(u));
     }
 
     private ResponseEntity<AuthResponse> respond(User u) {
