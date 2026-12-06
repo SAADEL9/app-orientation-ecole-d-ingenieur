@@ -17,6 +17,7 @@ import { GoogleSignInButtonComponent } from '../google-sign-in-button.component'
         <input name="email" type="email" placeholder="Email" [(ngModel)]="email" required />
         <input name="password" type="password" placeholder="Mot de passe" [(ngModel)]="password" required />
         <button class="btn primary" type="submit" [disabled]="f.invalid || loading">Se connecter</button>
+        <a class="forgot" routerLink="/forgot-password">Mot de passe oublié ?</a>
         @if (error) {
           <p class="error">{{ error }}</p>
         }
@@ -39,6 +40,7 @@ import { GoogleSignInButtonComponent } from '../google-sign-in-button.component'
       h2 { margin-top: 0; }
       form { display: flex; flex-direction: column; gap: 12px; }
       input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+      .forgot { font-size: 13px; color: var(--navy); text-decoration: underline; align-self: flex-end; }
       .error { color: #b00020; font-size: 13px; margin: 6px 0 0; }
       .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--muted); font-size: 13px; }
       .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }

@@ -27,6 +27,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/auth/register", "/auth/login", "/auth/google",
                                 "/auth/config", "/auth/refresh", "/auth/logout",
+                                "/auth/forgot-password", "/auth/reset-password",
                                 "/.well-known/**", "/actuator/health").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())));
