@@ -77,6 +77,14 @@ export class AuthService {
     );
   }
 
+  forgotPassword(email: string) {
+    return this.http.post<{ message: string }>(`${this.api}/forgot-password`, { email });
+  }
+
+  resetPassword(token: string, newPassword: string) {
+    return this.http.post<{ message: string }>(`${this.api}/reset-password`, { token, newPassword });
+  }
+
   users() {
     return this.http.get<User[]>(`${this.api}/users`, { withCredentials: true });
   }
