@@ -20,6 +20,7 @@ services:
       - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka
       SPRING_DATASOURCE_USERNAME: auth
       SPRING_DATASOURCE_PASSWORD: auth
       APP_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
@@ -31,6 +32,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      eureka-service:
+        condition: service_started
     restart: unless-stopped
 
   api-gateway:

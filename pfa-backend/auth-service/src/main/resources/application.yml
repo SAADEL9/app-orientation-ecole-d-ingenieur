@@ -1,6 +1,8 @@
 server:
   port: 8081
 spring:
+  application:
+    name: auth-service
   config:
     import:
       - optional:file:.env[.properties]
@@ -22,4 +24,11 @@ app:
   google-client-id: ${GOOGLE_CLIENT_ID:changeme.apps.googleusercontent.com}
   access-token-minutes: 15
   refresh-token-days: 7
-  cookie-secure: false        # true in production (HTTPS)
+  cookie-secure: false
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
+# true in production (HTTPS)
