@@ -1,6 +1,8 @@
 server:
   port: 8081
 spring:
+  application:
+    name: auth-service
   config:
     import:
       - optional:file:.env[.properties]
@@ -28,3 +30,10 @@ app:
   frontend-url: ${FRONTEND_URL:http://localhost:4200}
   mail-from: no-reply@orientation.local
   reset-token-minutes: 30
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true

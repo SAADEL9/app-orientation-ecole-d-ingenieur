@@ -27,6 +27,7 @@ services:
       - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka
       SPRING_DATASOURCE_USERNAME: auth
       SPRING_DATASOURCE_PASSWORD: auth
       APP_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
@@ -42,6 +43,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      eureka-service:
+        condition: service_started
       mailpit:
         condition: service_started
     restart: unless-stopped
@@ -51,12 +54,82 @@ services:
     ports:
       - "8080:8080"
     environment:
-      APP_AUTH_SERVICE_URL: http://auth-service:8081
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka
     depends_on:
       auth-service:
         condition: service_started
+      eureka-service:
+        condition: service_started
     restart: unless-stopped
 
+  catalog-service:
+    build: pfa-backend/catalog-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/catalog_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka
+      SPRING_DATASOURCE_USERNAME: catalog
+      SPRING_DATASOURCE_PASSWORD: catalog
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-service:
+        condition: service_started
+    restart: unless-stopped
+
+  profile-service:
+    build: pfa-backend/profile-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/profile_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka
+      SPRING_DATASOURCE_USERNAME: profile
+      SPRING_DATASOURCE_PASSWORD: profile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-service:
+        condition: service_started
+    restart: unless-stopped
+
+  recommendation-service:
+    build: pfa-backend/recommendation-service
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/recommendation_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka
+      SPRING_DATASOURCE_USERNAME: recommendation
+      SPRING_DATASOURCE_PASSWORD: recommendation
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-service:
+        condition: service_started
+    restart: unless-stopped
+
+  tracking-service:
+    build: pfa-backend/tracking-service
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tracking_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka
+      SPRING_DATASOURCE_USERNAME: tracking
+      SPRING_DATASOURCE_PASSWORD: tracking
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-service:
+        condition: service_started
+    restart: unless-stopped
+  eureka-service:
+    build: pfa-backend/eureka-service
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
   frontend:
     build: frontend
     ports:
