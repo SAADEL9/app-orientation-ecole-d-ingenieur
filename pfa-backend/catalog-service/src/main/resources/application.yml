@@ -11,8 +11,12 @@ spring:
     username: catalog
     password: catalog
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: update
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
 management:
   endpoints:
     web:
@@ -24,3 +28,9 @@ eureka:
       defaultZone: http://localhost:8761/eureka
   instance:
     prefer-ip-address: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
