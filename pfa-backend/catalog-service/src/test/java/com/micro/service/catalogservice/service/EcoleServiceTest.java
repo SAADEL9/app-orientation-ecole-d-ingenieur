@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice.service;
 
+import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.EcoleDetail;
 import com.micro.service.catalogservice.dto.EcoleResume;
 import com.micro.service.catalogservice.entity.EcoleIngenieur;
@@ -16,17 +17,23 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class EcoleServiceTest {
+
+    private static final CatalogueFilter AUCUN_FILTRE =
+            CatalogueFilter.depuis(null, null, null, null, null);
 
     @Mock
     private EcoleRepository ecoleRepository;
@@ -39,14 +46,14 @@ class EcoleServiceTest {
         EcoleIngenieur ecole = CatalogTestData.ecoleComplete();
         ecole.setId(1L);
         Pageable pageable = PageRequest.of(0, 20, Sort.by("nom"));
-        when(ecoleRepository.findAll(pageable))
+        when(ecoleRepository.findAll(any(Specification.class), eq(pageable)))
                 .thenReturn(new PageImpl<>(List.of(ecole), pageable, 1));
 
-        Page<EcoleResume> page = ecoleService.lister(pageable);
+        Page<EcoleResume> page = ecoleService.lister(AUCUN_FILTRE, pageable);
 
         assertThat(page.getTotalElements()).isEqualTo(1);
         assertThat(page.getContent()).extracting(EcoleResume::nom).containsExactly("EMSI");
-        verify(ecoleRepository).findAll(pageable);
+        verify(ecoleRepository).findAll(any(Specification.class), eq(pageable));
     }
 
     @Test

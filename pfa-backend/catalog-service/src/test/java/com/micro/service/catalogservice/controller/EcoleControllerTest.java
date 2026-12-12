@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice.controller;
 
+import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.CritereAdmissionDto;
 import com.micro.service.catalogservice.dto.EcoleDetail;
 import com.micro.service.catalogservice.dto.EcoleResume;
@@ -43,7 +44,7 @@ class EcoleControllerTest {
 
     @Test
     void lister_sansParametres_utiliseLaPaginationEtLeTriParDefaut() throws Exception {
-        when(ecoleService.lister(any(Pageable.class))).thenReturn(pageEcoles());
+        when(ecoleService.lister(any(CatalogueFilter.class), any(Pageable.class))).thenReturn(pageEcoles());
 
         mockMvc.perform(get("/catalog/ecoles"))
                 .andExpect(status().isOk())
@@ -51,17 +52,22 @@ class EcoleControllerTest {
                 .andExpect(jsonPath("$.content[0].statut").value("PRIVE"))
                 .andExpect(jsonPath("$.totalElements").value(1));
 
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(ecoleService).lister(captor.capture());
-        Pageable pageable = captor.getValue();
+        Pageable pageable = capturerPageable();
         assertThat(pageable.getPageNumber()).isZero();
         assertThat(pageable.getPageSize()).isEqualTo(20);
         assertThat(pageable.getSort().getOrderFor("nom").getDirection()).isEqualTo(Sort.Direction.ASC);
+
+        CatalogueFilter filtre = capturerFiltre();
+        assertThat(filtre.statut()).isNull();
+        assertThat(filtre.ville()).isNull();
+        assertThat(filtre.filiere()).isNull();
+        assertThat(filtre.fraisMax()).isNull();
+        assertThat(filtre.niveau()).isNull();
     }
 
     @Test
     void lister_parametresPersonnalises_transmetLaPaginationEtLeTri() throws Exception {
-        when(ecoleService.lister(any(Pageable.class))).thenReturn(pageEcoles());
+        when(ecoleService.lister(any(CatalogueFilter.class), any(Pageable.class))).thenReturn(pageEcoles());
 
         mockMvc.perform(get("/catalog/ecoles")
                         .param("page", "1")
@@ -69,12 +75,49 @@ class EcoleControllerTest {
                         .param("sort", "ville,desc"))
                 .andExpect(status().isOk());
 
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(ecoleService).lister(captor.capture());
-        Pageable pageable = captor.getValue();
+        Pageable pageable = capturerPageable();
         assertThat(pageable.getPageNumber()).isEqualTo(1);
         assertThat(pageable.getPageSize()).isEqualTo(5);
         assertThat(pageable.getSort().getOrderFor("ville").getDirection()).isEqualTo(Sort.Direction.DESC);
+    }
+
+    @Test
+    void lister_filtresTransmis_construitLeCatalogueFilter() throws Exception {
+        when(ecoleService.lister(any(CatalogueFilter.class), any(Pageable.class))).thenReturn(pageEcoles());
+
+        mockMvc.perform(get("/catalog/ecoles")
+                        .param("statut", "public")
+                        .param("ville", "  Casablanca  ")
+                        .param("filiere", "  informatique  ")
+                        .param("fraisMax", "45000")
+                        .param("niveau", "  Cycle ingénieur  "))
+                .andExpect(status().isOk());
+
+        CatalogueFilter filtre = capturerFiltre();
+        assertThat(filtre.statut()).isEqualTo(StatutEcole.PUBLIC);
+        assertThat(filtre.ville()).isEqualTo("Casablanca");
+        assertThat(filtre.filiere()).isEqualTo("informatique");
+        assertThat(filtre.fraisMax()).isEqualTo(45000);
+        assertThat(filtre.niveau()).isEqualTo("Cycle ingénieur");
+    }
+
+    @Test
+    void lister_statutInvalide_retourne400() throws Exception {
+        mockMvc.perform(get("/catalog/ecoles").param("statut", "BIDON"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Paramètre invalide"))
+                .andExpect(jsonPath("$.detail", containsString("PUBLIC")));
+
+        verifyNoInteractions(ecoleService);
+    }
+
+    @Test
+    void lister_fraisMaxNegatif_retourne400() throws Exception {
+        mockMvc.perform(get("/catalog/ecoles").param("fraisMax", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Paramètre invalide"));
+
+        verifyNoInteractions(ecoleService);
     }
 
     @Test
@@ -118,6 +161,18 @@ class EcoleControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Ressource introuvable"))
                 .andExpect(jsonPath("$.detail").value("École 99 introuvable"));
+    }
+
+    private Pageable capturerPageable() {
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(ecoleService).lister(any(CatalogueFilter.class), captor.capture());
+        return captor.getValue();
+    }
+
+    private CatalogueFilter capturerFiltre() {
+        ArgumentCaptor<CatalogueFilter> captor = ArgumentCaptor.forClass(CatalogueFilter.class);
+        verify(ecoleService).lister(captor.capture(), any(Pageable.class));
+        return captor.getValue();
     }
 
     private static Page<EcoleResume> pageEcoles() {

@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice.controller;
 
+import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
 import com.micro.service.catalogservice.service.FiliereService;
@@ -30,15 +31,25 @@ public class FiliereController {
     @GetMapping
     @Operation(
             summary = "Lister les filières",
-            description = "Retourne une page de filières triées par nom, avec leur école."
+            description = "Retourne une page de filières filtrées (combinaison en ET), triées par nom, avec leur école."
     )
     @ApiResponse(responseCode = "200", description = "Page de filières")
     @ApiResponse(
             responseCode = "400",
-            description = "Paramètre de pagination ou de tri invalide",
+            description = "Paramètre de filtre, de pagination ou de tri invalide",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class))
     )
     public Page<FiliereResume> lister(
+            @Parameter(description = "Statut de l'école de la filière : PUBLIC ou PRIVE", example = "PUBLIC")
+            @RequestParam(required = false) String statut,
+            @Parameter(description = "Ville de l'école de la filière (insensible à la casse)", example = "Rabat")
+            @RequestParam(required = false) String ville,
+            @Parameter(description = "Nom de filière contenant le texte (insensible à la casse)", example = "informatique")
+            @RequestParam(required = false) String filiere,
+            @Parameter(description = "Frais de scolarité maximum de l'école, entier positif ou nul", example = "45000")
+            @RequestParam(required = false) Integer fraisMax,
+            @Parameter(description = "Niveau de formation (insensible à la casse)", example = "Cycle ingénieur")
+            @RequestParam(required = false) String niveau,
             @Parameter(description = "Numéro de page, à partir de 0", example = "0")
             @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Taille de la page (1 à 100)", example = "20")
@@ -48,8 +59,9 @@ public class FiliereController {
                     example = "nom,asc"
             )
             @RequestParam(defaultValue = "nom,asc") String sort) {
+        CatalogueFilter filtre = CatalogueFilter.depuis(statut, ville, filiere, fraisMax, niveau);
         Pageable pageable = PageableFactory.creer(page, size, sort, FiliereService.CHAMPS_TRIABLES);
-        return filiereService.lister(pageable);
+        return filiereService.lister(filtre, pageable);
     }
 
     @GetMapping("/{id}")

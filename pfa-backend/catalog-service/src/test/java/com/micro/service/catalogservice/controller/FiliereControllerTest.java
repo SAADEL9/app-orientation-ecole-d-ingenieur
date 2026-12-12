@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice.controller;
 
+import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.CritereAdmissionDto;
 import com.micro.service.catalogservice.dto.EcoleResume;
 import com.micro.service.catalogservice.dto.FiliereDetail;
@@ -43,7 +44,7 @@ class FiliereControllerTest {
 
     @Test
     void lister_sansParametres_utiliseLaPaginationEtLeTriParDefaut() throws Exception {
-        when(filiereService.lister(any(Pageable.class))).thenReturn(pageFilieres());
+        when(filiereService.lister(any(CatalogueFilter.class), any(Pageable.class))).thenReturn(pageFilieres());
 
         mockMvc.perform(get("/catalog/filieres"))
                 .andExpect(status().isOk())
@@ -51,9 +52,7 @@ class FiliereControllerTest {
                 .andExpect(jsonPath("$.content[0].ecole.nom").value("EMSI"))
                 .andExpect(jsonPath("$.totalElements").value(1));
 
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(filiereService).lister(captor.capture());
-        Pageable pageable = captor.getValue();
+        Pageable pageable = capturerPageable();
         assertThat(pageable.getPageNumber()).isZero();
         assertThat(pageable.getPageSize()).isEqualTo(20);
         assertThat(pageable.getSort().getOrderFor("nom").getDirection()).isEqualTo(Sort.Direction.ASC);
@@ -61,7 +60,7 @@ class FiliereControllerTest {
 
     @Test
     void lister_parametresPersonnalises_transmetLaPaginationEtLeTri() throws Exception {
-        when(filiereService.lister(any(Pageable.class))).thenReturn(pageFilieres());
+        when(filiereService.lister(any(CatalogueFilter.class), any(Pageable.class))).thenReturn(pageFilieres());
 
         mockMvc.perform(get("/catalog/filieres")
                         .param("page", "2")
@@ -69,12 +68,40 @@ class FiliereControllerTest {
                         .param("sort", "nom,desc"))
                 .andExpect(status().isOk());
 
-        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
-        verify(filiereService).lister(captor.capture());
-        Pageable pageable = captor.getValue();
+        Pageable pageable = capturerPageable();
         assertThat(pageable.getPageNumber()).isEqualTo(2);
         assertThat(pageable.getPageSize()).isEqualTo(10);
         assertThat(pageable.getSort().getOrderFor("nom").getDirection()).isEqualTo(Sort.Direction.DESC);
+    }
+
+    @Test
+    void lister_filtresTransmis_construitLeCatalogueFilter() throws Exception {
+        when(filiereService.lister(any(CatalogueFilter.class), any(Pageable.class))).thenReturn(pageFilieres());
+
+        mockMvc.perform(get("/catalog/filieres")
+                        .param("statut", "prive")
+                        .param("ville", "Casablanca")
+                        .param("filiere", "informatique")
+                        .param("fraisMax", "45000")
+                        .param("niveau", "Cycle ingénieur"))
+                .andExpect(status().isOk());
+
+        CatalogueFilter filtre = capturerFiltre();
+        assertThat(filtre.statut()).isEqualTo(StatutEcole.PRIVE);
+        assertThat(filtre.ville()).isEqualTo("Casablanca");
+        assertThat(filtre.filiere()).isEqualTo("informatique");
+        assertThat(filtre.fraisMax()).isEqualTo(45000);
+        assertThat(filtre.niveau()).isEqualTo("Cycle ingénieur");
+    }
+
+    @Test
+    void lister_statutInvalide_retourne400() throws Exception {
+        mockMvc.perform(get("/catalog/filieres").param("statut", "BIDON"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Paramètre invalide"))
+                .andExpect(jsonPath("$.detail", containsString("PUBLIC")));
+
+        verifyNoInteractions(filiereService);
     }
 
     @Test
@@ -108,6 +135,18 @@ class FiliereControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Ressource introuvable"))
                 .andExpect(jsonPath("$.detail").value("Filière 99 introuvable"));
+    }
+
+    private Pageable capturerPageable() {
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(filiereService).lister(any(CatalogueFilter.class), captor.capture());
+        return captor.getValue();
+    }
+
+    private CatalogueFilter capturerFiltre() {
+        ArgumentCaptor<CatalogueFilter> captor = ArgumentCaptor.forClass(CatalogueFilter.class);
+        verify(filiereService).lister(captor.capture(), any(Pageable.class));
+        return captor.getValue();
     }
 
     private static Page<FiliereResume> pageFilieres() {

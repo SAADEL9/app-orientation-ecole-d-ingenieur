@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice.service;
 
+import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
 import com.micro.service.catalogservice.entity.EcoleIngenieur;
@@ -18,17 +19,23 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class FiliereServiceTest {
+
+    private static final CatalogueFilter AUCUN_FILTRE =
+            CatalogueFilter.depuis(null, null, null, null, null);
 
     @Mock
     private FiliereRepository filiereRepository;
@@ -44,15 +51,15 @@ class FiliereServiceTest {
         Filiere filiere = CatalogTestData.ajouterFiliere(ecole, "Génie informatique");
         filiere.setId(10L);
         Pageable pageable = PageRequest.of(0, 20, Sort.by("nom"));
-        when(filiereRepository.findAll(pageable))
+        when(filiereRepository.findAll(any(Specification.class), eq(pageable)))
                 .thenReturn(new PageImpl<>(List.of(filiere), pageable, 1));
 
-        Page<FiliereResume> page = filiereService.lister(pageable);
+        Page<FiliereResume> page = filiereService.lister(AUCUN_FILTRE, pageable);
 
         assertThat(page.getTotalElements()).isEqualTo(1);
         assertThat(page.getContent()).extracting(FiliereResume::nom).containsExactly("Génie informatique");
         assertThat(page.getContent().get(0).ecole().nom()).isEqualTo("EMSI");
-        verify(filiereRepository).findAll(pageable);
+        verify(filiereRepository).findAll(any(Specification.class), eq(pageable));
     }
 
     @Test

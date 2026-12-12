@@ -1,14 +1,17 @@
 package com.micro.service.catalogservice.service;
 
+import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
 import com.micro.service.catalogservice.entity.Filiere;
 import com.micro.service.catalogservice.exception.RessourceIntrouvableException;
 import com.micro.service.catalogservice.mapper.FiliereMapper;
 import com.micro.service.catalogservice.repository.FiliereRepository;
+import com.micro.service.catalogservice.specification.FiliereSpecifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,8 +26,8 @@ public class FiliereService {
 
     private final FiliereRepository filiereRepository;
 
-    public Page<FiliereResume> lister(Pageable pageable) {
-        return filiereRepository.findAll(pageable)
+    public Page<FiliereResume> lister(CatalogueFilter filtre, Pageable pageable) {
+        return filiereRepository.findAll(construireSpecification(filtre), pageable)
                 .map(FiliereMapper::toResume);
     }
 
@@ -32,5 +35,25 @@ public class FiliereService {
         Filiere filiere = filiereRepository.findWithEcoleById(id)
                 .orElseThrow(() -> new RessourceIntrouvableException("Filière " + id + " introuvable"));
         return FiliereMapper.toDetail(filiere);
+    }
+
+    private Specification<Filiere> construireSpecification(CatalogueFilter filtre) {
+        Specification<Filiere> specification = Specification.unrestricted();
+        if (filtre.statut() != null) {
+            specification = specification.and(FiliereSpecifications.avecStatut(filtre.statut()));
+        }
+        if (filtre.ville() != null) {
+            specification = specification.and(FiliereSpecifications.avecVille(filtre.ville()));
+        }
+        if (filtre.filiere() != null) {
+            specification = specification.and(FiliereSpecifications.avecFiliere(filtre.filiere()));
+        }
+        if (filtre.fraisMax() != null) {
+            specification = specification.and(FiliereSpecifications.avecFraisMax(filtre.fraisMax()));
+        }
+        if (filtre.niveau() != null) {
+            specification = specification.and(FiliereSpecifications.avecNiveau(filtre.niveau()));
+        }
+        return specification;
     }
 }

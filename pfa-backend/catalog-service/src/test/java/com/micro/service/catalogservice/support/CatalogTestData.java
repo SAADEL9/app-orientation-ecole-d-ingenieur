@@ -59,6 +59,31 @@ public final class CatalogTestData {
     }
 
     /**
+     * Jeu de données contrôlé pour les filtres RF7 : trois écoles aux
+     * caractéristiques distinctes. FST porte deux formations de même niveau
+     * pour vérifier l'absence de doublons après jointure, et EMSI deux filières
+     * contenant « Génie ».
+     */
+    public static List<EcoleIngenieur> ecolesPourFiltres() {
+        EcoleIngenieur emsi = ecole("EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
+        Filiere infoEmsi = ajouterFiliere(emsi, "Génie informatique");
+        ajouterFormation(infoEmsi, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur");
+        Filiere civilEmsi = ajouterFiliere(emsi, "Génie civil");
+        ajouterFormation(civilEmsi, "Cycle préparatoire", "Cycle préparatoire", 2, "Tronc commun");
+
+        EcoleIngenieur ensa = ecole("ENSA", StatutEcole.PUBLIC, "Rabat", "Concours", 0);
+        Filiere elecEnsa = ajouterFiliere(ensa, "Génie électrique");
+        ajouterFormation(elecEnsa, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur");
+
+        EcoleIngenieur fst = ecole("FST", StatutEcole.PUBLIC, "Fès", "Dossier", 3000);
+        Filiere infoFst = ajouterFiliere(fst, "Génie informatique");
+        ajouterFormation(infoFst, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur");
+        ajouterFormation(infoFst, "Cycle ingénieur en alternance", "Cycle ingénieur", 5, "Formation en alternance");
+
+        return List.of(emsi, ensa, fst);
+    }
+
+    /**
      * École complète : deux filières, une formation avec critère et matières clés,
      * une formation sans critère.
      */
