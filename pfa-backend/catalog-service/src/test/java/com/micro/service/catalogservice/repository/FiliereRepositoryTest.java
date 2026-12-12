@@ -16,6 +16,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
@@ -85,5 +87,23 @@ class FiliereRepositoryTest extends AbstractPostgresTest {
                 .containsExactly("Génie civil", "Génie informatique");
         assertThat(page.getContent())
                 .allSatisfy(filiere -> assertThat(util.isLoaded(filiere, "ecole")).isTrue());
+    }
+
+    @Test
+    void findWithEcoleByIdIn_chargeLEcoleDeChaqueFiliere() {
+        EcoleIngenieur emsi = CatalogTestData.ecole("EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
+        Filiere informatique = CatalogTestData.ajouterFiliere(emsi, "Génie informatique");
+        EcoleIngenieur ensa = CatalogTestData.ecole("ENSA", StatutEcole.PUBLIC, "Rabat", "Concours", 0);
+        Filiere civil = CatalogTestData.ajouterFiliere(ensa, "Génie civil");
+        ecoleRepository.saveAllAndFlush(List.of(emsi, ensa));
+        entityManager.clear();
+
+        List<Filiere> filieres = filiereRepository.findWithEcoleByIdIn(
+                List.of(informatique.getId(), civil.getId())
+        );
+
+        PersistenceUnitUtil util = entityManager.getEntityManagerFactory().getPersistenceUnitUtil();
+        assertThat(filieres).hasSize(2);
+        assertThat(filieres).allSatisfy(filiere -> assertThat(util.isLoaded(filiere, "ecole")).isTrue());
     }
 }

@@ -87,4 +87,21 @@ class EcoleRepositoryTest extends AbstractPostgresTest {
         assertThat(page.getTotalElements()).isEqualTo(3);
         assertThat(page.getTotalPages()).isEqualTo(2);
     }
+
+    @Test
+    void findWithFilieresByIdIn_chargeLesFilieresDeChaqueEcole() {
+        EcoleIngenieur emsi = CatalogTestData.ecoleComplete();
+        EcoleIngenieur ensa = CatalogTestData.ecole("ENSA", StatutEcole.PUBLIC, "Rabat", "Concours", 0);
+        CatalogTestData.ajouterFiliere(ensa, "Génie civil");
+        ecoleRepository.saveAllAndFlush(List.of(emsi, ensa));
+        entityManager.clear();
+
+        List<EcoleIngenieur> ecoles = ecoleRepository.findWithFilieresByIdIn(
+                List.of(emsi.getId(), ensa.getId())
+        );
+
+        PersistenceUnitUtil util = entityManager.getEntityManagerFactory().getPersistenceUnitUtil();
+        assertThat(ecoles).hasSize(2);
+        assertThat(ecoles).allSatisfy(ecole -> assertThat(util.isLoaded(ecole, "filieres")).isTrue());
+    }
 }

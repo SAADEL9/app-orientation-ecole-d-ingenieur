@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface EcoleRepository extends JpaRepository<EcoleIngenieur, Long>, JpaSpecificationExecutor<EcoleIngenieur> {
@@ -14,4 +16,10 @@ public interface EcoleRepository extends JpaRepository<EcoleIngenieur, Long>, Jp
      */
     @EntityGraph(attributePaths = "filieres")
     Optional<EcoleIngenieur> findWithFilieresById(Long id);
+
+    /**
+     * Charge plusieurs écoles avec leurs filières (comparaison RF10).
+     */
+    @EntityGraph(attributePaths = "filieres")
+    List<EcoleIngenieur> findWithFilieresByIdIn(Collection<Long> ids);
 }

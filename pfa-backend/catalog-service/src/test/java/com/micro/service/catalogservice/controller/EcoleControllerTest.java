@@ -1,13 +1,16 @@
 package com.micro.service.catalogservice.controller;
 
 import com.micro.service.catalogservice.dto.CatalogueFilter;
+import com.micro.service.catalogservice.dto.ComparaisonEcolesResponse;
 import com.micro.service.catalogservice.dto.CritereAdmissionDto;
 import com.micro.service.catalogservice.dto.EcoleDetail;
 import com.micro.service.catalogservice.dto.EcoleResume;
 import com.micro.service.catalogservice.dto.FiliereAvecFormations;
 import com.micro.service.catalogservice.dto.FormationDto;
 import com.micro.service.catalogservice.entity.StatutEcole;
+import com.micro.service.catalogservice.exception.ComparaisonInvalideException;
 import com.micro.service.catalogservice.exception.RessourceIntrouvableException;
+import com.micro.service.catalogservice.service.ComparaisonService;
 import com.micro.service.catalogservice.service.EcoleService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -41,6 +44,9 @@ class EcoleControllerTest {
 
     @MockitoBean
     private EcoleService ecoleService;
+
+    @MockitoBean
+    private ComparaisonService comparaisonService;
 
     @Test
     void lister_sansParametres_utiliseLaPaginationEtLeTriParDefaut() throws Exception {
@@ -163,6 +169,45 @@ class EcoleControllerTest {
                 .andExpect(jsonPath("$.detail").value("École 99 introuvable"));
     }
 
+    @Test
+    void comparer_deuxIdentifiants_retourneLesEcolesDansLOrdreDemande() throws Exception {
+        when(comparaisonService.comparerEcoles(List.of(1L, 2L))).thenReturn(
+                new ComparaisonEcolesResponse(List.of(
+                        ecoleDetail(1L, "EMSI"),
+                        ecoleDetail(2L, "ENSA")
+                ))
+        );
+
+        mockMvc.perform(get("/catalog/ecoles/comparaison").param("ids", "1,2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ecoles[0].nom").value("EMSI"))
+                .andExpect(jsonPath("$.ecoles[1].nom").value("ENSA"));
+
+        verify(comparaisonService).comparerEcoles(List.of(1L, 2L));
+    }
+
+    @Test
+    void comparer_unSeulIdentifiant_retourne400() throws Exception {
+        when(comparaisonService.comparerEcoles(List.of(1L)))
+                .thenThrow(new ComparaisonInvalideException("La comparaison exige 2 ou 3 identifiants"));
+
+        mockMvc.perform(get("/catalog/ecoles/comparaison").param("ids", "1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Comparaison invalide"))
+                .andExpect(jsonPath("$.detail", containsString("2 ou 3")));
+    }
+
+    @Test
+    void comparer_identifiantInconnu_retourne404() throws Exception {
+        when(comparaisonService.comparerEcoles(List.of(1L, 9L)))
+                .thenThrow(new RessourceIntrouvableException("Écoles introuvables : 9"));
+
+        mockMvc.perform(get("/catalog/ecoles/comparaison").param("ids", "1,9"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Ressource introuvable"))
+                .andExpect(jsonPath("$.detail").value("Écoles introuvables : 9"));
+    }
+
     private Pageable capturerPageable() {
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(ecoleService).lister(any(CatalogueFilter.class), captor.capture());
@@ -181,6 +226,10 @@ class EcoleControllerTest {
     }
 
     private static EcoleDetail ecoleDetail() {
+        return ecoleDetail(1L, "EMSI");
+    }
+
+    private static EcoleDetail ecoleDetail(Long id, String nom) {
         CritereAdmissionDto critere = new CritereAdmissionDto(13.5, List.of("Mathématiques", "Physique"));
         FormationDto formation = new FormationDto(
                 100L, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur", critere
@@ -189,7 +238,7 @@ class EcoleControllerTest {
                 10L, "Génie informatique", List.of(formation)
         );
         return new EcoleDetail(
-                1L, "EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000, List.of(filiere)
+                id, nom, StatutEcole.PRIVE, "Casablanca", "Concours", 45000, List.of(filiere)
         );
     }
 }

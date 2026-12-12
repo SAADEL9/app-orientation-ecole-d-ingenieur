@@ -1,8 +1,10 @@
 package com.micro.service.catalogservice.controller;
 
 import com.micro.service.catalogservice.dto.CatalogueFilter;
+import com.micro.service.catalogservice.dto.ComparaisonFilieresResponse;
 import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
+import com.micro.service.catalogservice.service.ComparaisonService;
 import com.micro.service.catalogservice.service.FiliereService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/catalog/filieres")
 @RequiredArgsConstructor
@@ -27,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class FiliereController {
 
     private final FiliereService filiereService;
+    private final ComparaisonService comparaisonService;
 
     @GetMapping
     @Operation(
@@ -62,6 +67,31 @@ public class FiliereController {
         CatalogueFilter filtre = CatalogueFilter.depuis(statut, ville, filiere, fraisMax, niveau);
         Pageable pageable = PageableFactory.creer(page, size, sort, FiliereService.CHAMPS_TRIABLES);
         return filiereService.lister(filtre, pageable);
+    }
+
+    @GetMapping("/comparaison")
+    @Operation(
+            summary = "Comparer des filières",
+            description = "Compare de 2 à 3 filières : identifiants distincts, ordre de la réponse identique à celui des identifiants reçus."
+    )
+    @ApiResponse(responseCode = "200", description = "Comparaison des filières demandées")
+    @ApiResponse(
+            responseCode = "400",
+            description = "Identifiants invalides : 2 ou 3 identifiants distincts attendus",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Au moins une filière est introuvable",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))
+    )
+    public ComparaisonFilieresResponse comparer(
+            @Parameter(
+                    description = "Identifiants de 2 ou 3 filières distinctes, séparés par des virgules",
+                    example = "1,2"
+            )
+            @RequestParam List<Long> ids) {
+        return comparaisonService.comparerFilieres(ids);
     }
 
     @GetMapping("/{id}")

@@ -1,8 +1,10 @@
 package com.micro.service.catalogservice.controller;
 
 import com.micro.service.catalogservice.dto.CatalogueFilter;
+import com.micro.service.catalogservice.dto.ComparaisonEcolesResponse;
 import com.micro.service.catalogservice.dto.EcoleDetail;
 import com.micro.service.catalogservice.dto.EcoleResume;
+import com.micro.service.catalogservice.service.ComparaisonService;
 import com.micro.service.catalogservice.service.EcoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/catalog/ecoles")
 @RequiredArgsConstructor
@@ -27,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class EcoleController {
 
     private final EcoleService ecoleService;
+    private final ComparaisonService comparaisonService;
 
     @GetMapping
     @Operation(
@@ -62,6 +67,31 @@ public class EcoleController {
         CatalogueFilter filtre = CatalogueFilter.depuis(statut, ville, filiere, fraisMax, niveau);
         Pageable pageable = PageableFactory.creer(page, size, sort, EcoleService.CHAMPS_TRIABLES);
         return ecoleService.lister(filtre, pageable);
+    }
+
+    @GetMapping("/comparaison")
+    @Operation(
+            summary = "Comparer des écoles",
+            description = "Compare de 2 à 3 écoles : identifiants distincts, ordre de la réponse identique à celui des identifiants reçus."
+    )
+    @ApiResponse(responseCode = "200", description = "Comparaison des écoles demandées")
+    @ApiResponse(
+            responseCode = "400",
+            description = "Identifiants invalides : 2 ou 3 identifiants distincts attendus",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))
+    )
+    @ApiResponse(
+            responseCode = "404",
+            description = "Au moins une école est introuvable",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))
+    )
+    public ComparaisonEcolesResponse comparer(
+            @Parameter(
+                    description = "Identifiants de 2 ou 3 écoles distinctes, séparés par des virgules",
+                    example = "1,2"
+            )
+            @RequestParam List<Long> ids) {
+        return comparaisonService.comparerEcoles(ids);
     }
 
     @GetMapping("/{id}")

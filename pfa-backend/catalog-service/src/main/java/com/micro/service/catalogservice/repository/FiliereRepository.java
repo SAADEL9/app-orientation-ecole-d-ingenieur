@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.lang.Nullable;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface FiliereRepository extends JpaRepository<Filiere, Long>, JpaSpecificationExecutor<Filiere> {
@@ -18,6 +20,12 @@ public interface FiliereRepository extends JpaRepository<Filiere, Long>, JpaSpec
      */
     @EntityGraph(attributePaths = "ecole")
     Optional<Filiere> findWithEcoleById(Long id);
+
+    /**
+     * Charge plusieurs filières avec leur école (comparaison RF10).
+     */
+    @EntityGraph(attributePaths = "ecole")
+    List<Filiere> findWithEcoleByIdIn(Collection<Long> ids);
 
     /**
      * Liste paginée : l'école est chargée avec la filière pour éviter le N+1.

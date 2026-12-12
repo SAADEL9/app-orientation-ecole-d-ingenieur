@@ -1,13 +1,16 @@
 package com.micro.service.catalogservice.controller;
 
 import com.micro.service.catalogservice.dto.CatalogueFilter;
+import com.micro.service.catalogservice.dto.ComparaisonFilieresResponse;
 import com.micro.service.catalogservice.dto.CritereAdmissionDto;
 import com.micro.service.catalogservice.dto.EcoleResume;
 import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
 import com.micro.service.catalogservice.dto.FormationDto;
 import com.micro.service.catalogservice.entity.StatutEcole;
+import com.micro.service.catalogservice.exception.ComparaisonInvalideException;
 import com.micro.service.catalogservice.exception.RessourceIntrouvableException;
+import com.micro.service.catalogservice.service.ComparaisonService;
 import com.micro.service.catalogservice.service.FiliereService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -41,6 +44,9 @@ class FiliereControllerTest {
 
     @MockitoBean
     private FiliereService filiereService;
+
+    @MockitoBean
+    private ComparaisonService comparaisonService;
 
     @Test
     void lister_sansParametres_utiliseLaPaginationEtLeTriParDefaut() throws Exception {
@@ -137,6 +143,45 @@ class FiliereControllerTest {
                 .andExpect(jsonPath("$.detail").value("Filière 99 introuvable"));
     }
 
+    @Test
+    void comparer_deuxIdentifiants_retourneLesFilieresDansLOrdreDemande() throws Exception {
+        when(comparaisonService.comparerFilieres(List.of(2L, 1L))).thenReturn(
+                new ComparaisonFilieresResponse(List.of(
+                        filiereDetail(2L, "Génie civil"),
+                        filiereDetail(1L, "Génie informatique")
+                ))
+        );
+
+        mockMvc.perform(get("/catalog/filieres/comparaison").param("ids", "2,1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.filieres[0].nom").value("Génie civil"))
+                .andExpect(jsonPath("$.filieres[1].nom").value("Génie informatique"));
+
+        verify(comparaisonService).comparerFilieres(List.of(2L, 1L));
+    }
+
+    @Test
+    void comparer_quatreIdentifiants_retourne400() throws Exception {
+        when(comparaisonService.comparerFilieres(List.of(1L, 2L, 3L, 4L)))
+                .thenThrow(new ComparaisonInvalideException("La comparaison exige 2 ou 3 identifiants"));
+
+        mockMvc.perform(get("/catalog/filieres/comparaison").param("ids", "1,2,3,4"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Comparaison invalide"))
+                .andExpect(jsonPath("$.detail", containsString("2 ou 3")));
+    }
+
+    @Test
+    void comparer_identifiantInconnu_retourne404() throws Exception {
+        when(comparaisonService.comparerFilieres(List.of(1L, 9L)))
+                .thenThrow(new RessourceIntrouvableException("Filières introuvables : 9"));
+
+        mockMvc.perform(get("/catalog/filieres/comparaison").param("ids", "1,9"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Ressource introuvable"))
+                .andExpect(jsonPath("$.detail").value("Filières introuvables : 9"));
+    }
+
     private Pageable capturerPageable() {
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(filiereService).lister(any(CatalogueFilter.class), captor.capture());
@@ -156,11 +201,15 @@ class FiliereControllerTest {
     }
 
     private static FiliereDetail filiereDetail() {
+        return filiereDetail(10L, "Génie informatique");
+    }
+
+    private static FiliereDetail filiereDetail(Long id, String nom) {
         EcoleResume ecole = new EcoleResume(1L, "EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
         CritereAdmissionDto critere = new CritereAdmissionDto(14.0, List.of("Mathématiques"));
         FormationDto formation = new FormationDto(
                 100L, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur", critere
         );
-        return new FiliereDetail(10L, "Génie informatique", ecole, List.of(formation));
+        return new FiliereDetail(id, nom, ecole, List.of(formation));
     }
 }
