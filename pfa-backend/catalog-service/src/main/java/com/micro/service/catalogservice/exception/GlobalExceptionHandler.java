@@ -18,6 +18,13 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(ParametreInvalideException.class)
+    public ProblemDetail handleInvalidParameter(ParametreInvalideException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+        problem.setTitle("Paramètre invalide");
+        return problem;
+    }
+
     @ExceptionHandler(ComparaisonInvalideException.class)
     public ProblemDetail handleInvalidComparison(ComparaisonInvalideException exception) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());

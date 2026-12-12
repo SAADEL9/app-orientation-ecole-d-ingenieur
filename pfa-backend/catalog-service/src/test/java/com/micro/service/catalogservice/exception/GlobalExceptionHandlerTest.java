@@ -34,6 +34,17 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void handleInvalidParameter_parametreInvalide_retourneProblemDetail400() {
+        ProblemDetail problem = handler.handleInvalidParameter(
+                new ParametreInvalideException("Le tri par 'statut' n'est pas autorisé")
+        );
+
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(problem.getTitle()).isEqualTo("Paramètre invalide");
+        assertThat(problem.getDetail()).isEqualTo("Le tri par 'statut' n'est pas autorisé");
+    }
+
+    @Test
     void handleUnexpected_exceptionSpringAvecStatut_conserveLeStatut() {
         ProblemDetail problem = handler.handleUnexpected(
                 new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paramètre invalide")
