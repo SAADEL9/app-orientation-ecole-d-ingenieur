@@ -4,7 +4,6 @@ WORKDIR /build
 COPY pom.xml ./
 COPY .mvn .mvn
 COPY mvnw mvnw
-COPY mvnw.cmd mvnw.cmd
 COPY src ./src
 RUN chmod +x mvnw && ./mvnw -q -B clean package -DskipTests
 
