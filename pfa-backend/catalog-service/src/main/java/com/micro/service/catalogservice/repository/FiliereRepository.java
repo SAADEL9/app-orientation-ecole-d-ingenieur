@@ -1,0 +1,35 @@
+package com.micro.service.catalogservice.repository;
+
+import com.micro.service.catalogservice.entity.Filiere;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.lang.Nullable;
+
+import java.util.Optional;
+
+public interface FiliereRepository extends JpaRepository<Filiere, Long>, JpaSpecificationExecutor<Filiere> {
+
+    /**
+     * Charge une filière avec son école en une seule requête (fiche détaillée).
+     */
+    @EntityGraph(attributePaths = "ecole")
+    Optional<Filiere> findWithEcoleById(Long id);
+
+    /**
+     * Liste paginée : l'école est chargée avec la filière pour éviter le N+1.
+     */
+    @Override
+    @EntityGraph(attributePaths = "ecole")
+    Page<Filiere> findAll(Pageable pageable);
+
+    /**
+     * Liste paginée filtrée : même stratégie de chargement de l'école.
+     */
+    @Override
+    @EntityGraph(attributePaths = "ecole")
+    Page<Filiere> findAll(@Nullable Specification<Filiere> specification, Pageable pageable);
+}

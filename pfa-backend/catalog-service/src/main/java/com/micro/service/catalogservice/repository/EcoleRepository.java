@@ -1,0 +1,17 @@
+package com.micro.service.catalogservice.repository;
+
+import com.micro.service.catalogservice.entity.EcoleIngenieur;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+import java.util.Optional;
+
+public interface EcoleRepository extends JpaRepository<EcoleIngenieur, Long>, JpaSpecificationExecutor<EcoleIngenieur> {
+
+    /**
+     * Charge une école avec ses filières en une seule requête (fiche détaillée).
+     */
+    @EntityGraph(attributePaths = "filieres")
+    Optional<EcoleIngenieur> findWithFilieresById(Long id);
+}
