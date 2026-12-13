@@ -1,15 +1,15 @@
 {
   "frontend/angular.json": {
-    "mtime": 1795479560.93231,
-    "seen": 1796421173.707032,
-    "ast_hash": "771df8a0385f69c97ec53cc8e2aa9199",
-    "semantic_hash": "771df8a0385f69c97ec53cc8e2aa9199"
+    "mtime": 1797183087.040992,
+    "seen": 1797183983.1348057,
+    "ast_hash": "25ca16d47f599c0aa85576c12d19280b",
+    "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1795431404.0,
-    "seen": 1796421173.7070417,
-    "ast_hash": "bb2116e75bc1680da84b4fd862103beb",
-    "semantic_hash": "bb2116e75bc1680da84b4fd862103beb"
+    "mtime": 1797183912.4720013,
+    "seen": 1797183983.1348221,
+    "ast_hash": "1f5e1ae5ddbf7fe754dc1a5feb3bd012",
+    "semantic_hash": ""
   },
   "frontend/proxy.conf.json": {
     "mtime": 1795476091.2993944,
@@ -24,9 +24,9 @@
     "semantic_hash": "83eda898a45070aa49abc30c9315093e"
   },
   "frontend/src/app/app.routes.ts": {
-    "mtime": 1796497307.3523011,
-    "seen": 1796497390.6201541,
-    "ast_hash": "f276e57086d763ab7e2aa45d29c3ad8b",
+    "mtime": 1797183166.7649927,
+    "seen": 1797183983.1353188,
+    "ast_hash": "5750cf6d94ff073bd081a66ab3ccbe52",
     "semantic_hash": ""
   },
   "frontend/src/app/auth/auth.guard.ts": {
@@ -42,8 +42,8 @@
     "semantic_hash": "321e5b07be88cd47c043023129ca4bb2"
   },
   "frontend/src/app/auth/auth.service.ts": {
-    "mtime": 1796497300.9253008,
-    "seen": 1796497390.6204035,
+    "mtime": 1797102974.8788083,
+    "seen": 1797183983.1355917,
     "ast_hash": "2718b43b1a59e3ec7f07e7dd76eb837e",
     "semantic_hash": ""
   },
@@ -54,8 +54,8 @@
     "semantic_hash": "6e5114049c7932114df7973a42417052"
   },
   "frontend/src/app/auth/login/login.component.ts": {
-    "mtime": 1796497307.373301,
-    "seen": 1796497390.6205826,
+    "mtime": 1797102974.8806877,
+    "seen": 1797183983.1357522,
     "ast_hash": "7eef6446b284abd426da0483981c1b8d",
     "semantic_hash": ""
   },
@@ -90,9 +90,9 @@
     "semantic_hash": "e610bc330e5bccec9c38758d1ad0a35a"
   },
   "frontend/src/app/navbar/navbar.component.ts": {
-    "mtime": 1796495281.4802501,
-    "seen": 1796496951.5781057,
-    "ast_hash": "7c4fa3d1bb83a6a1dc3e2c697ceeb933",
+    "mtime": 1797183166.7939928,
+    "seen": 1797183983.1365788,
+    "ast_hash": "0ef446a1fb72df92270053826b754255",
     "semantic_hash": ""
   },
   "frontend/src/app/stats/stats.component.ts": {
@@ -138,22 +138,16 @@
     "semantic_hash": "ab50dd89da7da2346b28003352eeeeeb"
   },
   "pfa-backend/api-gateway/pom.xml": {
-    "mtime": 1795477824.2912154,
-    "seen": 1796421173.7071042,
-    "ast_hash": "c6e3014759ff9bf4bce652f51c1c6165",
-    "semantic_hash": "c6e3014759ff9bf4bce652f51c1c6165"
+    "mtime": 1797102974.909968,
+    "seen": 1797183983.1374397,
+    "ast_hash": "fbdee075a6bd05902261a04766fe498a",
+    "semantic_hash": ""
   },
   "pfa-backend/api-gateway/src/main/java/com/saad/apigateway/ApiGatewayApplication.java": {
     "mtime": 1795463066.279,
     "seen": 1796421173.7071066,
     "ast_hash": "fdc2cdb9d37ff63e11f6f194ce0d60ce",
     "semantic_hash": "fdc2cdb9d37ff63e11f6f194ce0d60ce"
-  },
-  "pfa-backend/api-gateway/src/main/java/com/saad/apigateway/GatewayController.java": {
-    "mtime": 1796495281.5152278,
-    "seen": 1796496951.5791512,
-    "ast_hash": "62d3197c0afab654ebb5fc19bf7994f5",
-    "semantic_hash": ""
   },
   "pfa-backend/api-gateway/src/test/java/com/saad/apigateway/ApiGatewayApplicationTests.java": {
     "mtime": 1795463066.255,
@@ -174,14 +168,14 @@
     "semantic_hash": "ab50dd89da7da2346b28003352eeeeeb"
   },
   "pfa-backend/auth-service/pom.xml": {
-    "mtime": 1796495769.694,
-    "seen": 1796496951.5797246,
-    "ast_hash": "311c5b6ce4fc679f95cca8fe9d566e25",
+    "mtime": 1797102974.909968,
+    "seen": 1797183983.138138,
+    "ast_hash": "b6fb40a19d723bb0300790815b6077f9",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/AuthServiceApplication.java": {
-    "mtime": 1796496237.743,
-    "seen": 1796496951.5797293,
+    "mtime": 1797102974.9110248,
+    "seen": 1797183983.1381443,
     "ast_hash": "a94f8a74f82aa323a2db808aa76dfc84",
     "semantic_hash": ""
   },
@@ -198,14 +192,14 @@
     "semantic_hash": "870f4cf4be4e5c6cd60c870032ae3462"
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/config/SecurityConfig.java": {
-    "mtime": 1796496528.633273,
-    "seen": 1796496951.5800717,
+    "mtime": 1797102974.9116607,
+    "seen": 1797183983.1386094,
     "ast_hash": "9b385f82175f789bd5220234fe0e4ab7",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/controller/AuthController.java": {
-    "mtime": 1796496760.6612813,
-    "seen": 1796496951.580076,
+    "mtime": 1797102974.9118083,
+    "seen": 1797183983.1386142,
     "ast_hash": "80d3553a5af7de27331154bc35fadc59",
     "semantic_hash": ""
   },
@@ -354,9 +348,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/catalog-service/pom.xml": {
-    "mtime": 1796470106.0479743,
-    "seen": 1796482052.1064591,
-    "ast_hash": "2a52a00cb2232de22d8370b6d88647a9",
+    "mtime": 1797102974.91705,
+    "seen": 1797183983.1412692,
+    "ast_hash": "23e24dedf528cfa14b3cd0cb83d1c7f4",
     "semantic_hash": ""
   },
   "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/CatalogServiceApplication.java": {
@@ -366,9 +360,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/CatalogServiceApplicationTests.java": {
-    "mtime": 1796470106.0489018,
-    "seen": 1796482052.1064663,
-    "ast_hash": "32bf54b75ddb3a49937a75a2f9dd7d25",
+    "mtime": 1797102974.9202592,
+    "seen": 1797183983.1414385,
+    "ast_hash": "fbbfaaf583a5e56ef8b7564d5cf679be",
     "semantic_hash": ""
   },
   "pfa-backend/config-service/mvnw": {
@@ -408,9 +402,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/eureka-service/src/main/java/com/micro/service/eurekaservice/EurekaServiceApplication.java": {
-    "mtime": 1796470106.0514545,
-    "seen": 1796482052.1064873,
-    "ast_hash": "558fadf7d4553dd509643b1bd1f0810e",
+    "mtime": 1797102974.9228084,
+    "seen": 1797183983.1419818,
+    "ast_hash": "21cd186d977ad53c93162e01860efc0c",
     "semantic_hash": ""
   },
   "pfa-backend/eureka-service/src/test/java/com/micro/service/eurekaservice/EurekaServiceApplicationTests.java": {
@@ -426,9 +420,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/profile-service/pom.xml": {
-    "mtime": 1796470106.052554,
-    "seen": 1796482052.1067147,
-    "ast_hash": "0f85726ad13962425b6dc305f11ecc9c",
+    "mtime": 1797182939.0589902,
+    "seen": 1797183983.1422539,
+    "ast_hash": "0025d61042abf5011c28792e1d8952be",
     "semantic_hash": ""
   },
   "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/ProfileServiceApplication.java": {
@@ -438,9 +432,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/profile-service/src/test/java/com/micro/service/profileservice/ProfileServiceApplicationTests.java": {
-    "mtime": 1796470106.0531728,
-    "seen": 1796482052.1067226,
-    "ast_hash": "98d24e663dc89ba307164ae4dba36673",
+    "mtime": 1797183005.739991,
+    "seen": 1797183983.1423821,
+    "ast_hash": "842fe68ad62bff5909866c83c89af472",
     "semantic_hash": ""
   },
   "pfa-backend/recommendation-service/mvnw": {
@@ -498,15 +492,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796422366.9876316,
-    "seen": 1796482052.1071417,
-    "ast_hash": "cadff3c0c838102266c86929627c8c85",
+    "mtime": 1797102974.8771763,
+    "seen": 1797183983.1433904,
+    "ast_hash": "8cd6710b3725a38dcaced7afb447d3e7",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1796495944.4002519,
-    "seen": 1796496951.584852,
-    "ast_hash": "d178718a90330c183425c3e2b41dfdc8",
+    "mtime": 1797182980.3819907,
+    "seen": 1797183983.1433952,
+    "ast_hash": "4bbd3928b3c36d17a2a533d2e212bf3f",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -522,9 +516,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/api-gateway/src/main/resources/application.yml": {
-    "mtime": 1795477830.6842158,
-    "seen": 1796482052.1071613,
-    "ast_hash": "201a1e9403f893a7e85af5fac4f3cad9",
+    "mtime": 1797102974.909968,
+    "seen": 1797183983.143514,
+    "ast_hash": "81e3de51c844fa86ab83c407972d7ee6",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/README.md": {
@@ -534,9 +528,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/resources/application.yml": {
-    "mtime": 1796496170.678,
-    "seen": 1796496951.585092,
-    "ast_hash": "71a9be6f6138faf15e57fb39463a25f0",
+    "mtime": 1797102974.9158068,
+    "seen": 1797183983.143575,
+    "ast_hash": "c9380719744e11ea2f35c68ca25b6fae",
     "semantic_hash": ""
   },
   "frontend/src/assets/hero.jpg": {
@@ -546,63 +540,597 @@
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/entities/PasswordResetToken.java": {
-    "mtime": 1796496501.856272,
-    "seen": 1796496951.5804377,
+    "mtime": 1797102974.9126694,
+    "seen": 1797183983.139004,
     "ast_hash": "bf7fd414839627ae633baba7b6413b12",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/records/ForgotPasswordRequest.java": {
-    "mtime": 1796496501.872272,
-    "seen": 1796496951.581013,
+    "mtime": 1797102974.9131052,
+    "seen": 1797183983.139805,
     "ast_hash": "b0fcb1412f82f8f17e49cea5aedb0c0f",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/records/MessageResponse.java": {
-    "mtime": 1796496501.872272,
-    "seen": 1796496951.5815318,
+    "mtime": 1797102974.9138513,
+    "seen": 1797183983.1401744,
     "ast_hash": "d7397f560f6fecb04e978d13ce05ab8a",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/records/ResetPasswordRequest.java": {
-    "mtime": 1796496501.872272,
-    "seen": 1796496951.581636,
+    "mtime": 1797102974.914566,
+    "seen": 1797183983.1402788,
     "ast_hash": "6124eb8f135451b63017675c9fd7f045",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/repository/PasswordResetTokenRepository.java": {
-    "mtime": 1796496501.856272,
-    "seen": 1796496951.581641,
+    "mtime": 1797102974.9150074,
+    "seen": 1797183983.1403806,
     "ast_hash": "141141efc52c8b8ac8b9b97df1adb2f0",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/service/PasswordResetMailer.java": {
-    "mtime": 1796496517.3402724,
-    "seen": 1796496951.5819337,
+    "mtime": 1797102974.9154084,
+    "seen": 1797183983.1406763,
     "ast_hash": "9b11b2eea74da755ef55e444defd4ea5",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/service/PasswordResetService.java": {
-    "mtime": 1796496517.3412726,
-    "seen": 1796496951.5819385,
+    "mtime": 1797102974.9158068,
+    "seen": 1797183983.1406813,
     "ast_hash": "4f4b81202fbeea274f7de99eddd3c981",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/test/java/com/saad/authservice/service/PasswordResetServiceTest.java": {
-    "mtime": 1796496548.1532736,
-    "seen": 1796496951.582325,
+    "mtime": 1797102974.916734,
+    "seen": 1797183983.1411054,
     "ast_hash": "3e88a90fdd48f1ca2fdaef000e956d6a",
     "semantic_hash": ""
   },
   "frontend/src/app/auth/forgot-password/forgot-password.component.ts": {
-    "mtime": 1796497300.9383008,
-    "seen": 1796497390.6204078,
+    "mtime": 1797102974.8788083,
+    "seen": 1797183983.1355958,
     "ast_hash": "30b574e691de6c80e1f53a712da10350",
     "semantic_hash": ""
   },
   "frontend/src/app/auth/reset-password/reset-password.component.ts": {
-    "mtime": 1796497300.9263008,
-    "seen": 1796497390.6208627,
+    "mtime": 1797102974.8818083,
+    "seen": 1797183983.1361134,
     "ast_hash": "fa40a99ab73ed688da546259e2e079a6",
+    "semantic_hash": ""
+  },
+  "frontend/karma.conf.js": {
+    "mtime": 1797183087.0339918,
+    "seen": 1797183983.1348155,
+    "ast_hash": "3f928dab9d1342e7ee08a647b1e25f67",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/i18n/fr.ts": {
+    "mtime": 1797183152.8279927,
+    "seen": 1797183983.1365736,
+    "ast_hash": "59a06e9dd9e4c9b8b5f685b10239765e",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/student-profile/student-profile.component.spec.ts": {
+    "mtime": 1797183184.152993,
+    "seen": 1797183983.1368756,
+    "ast_hash": "480289718bd50437db10bfdb391e0935",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/student-profile/student-profile.component.ts": {
+    "mtime": 1797183166.7699928,
+    "seen": 1797183983.1368804,
+    "ast_hash": "d0687eccbeff2f46b171911460d4ba41",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/student-profile/student-profile.service.spec.ts": {
+    "mtime": 1797183184.152993,
+    "seen": 1797183983.1368852,
+    "ast_hash": "779f970dabb784375d0d7c566b60a90e",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/student-profile/student-profile.service.ts": {
+    "mtime": 1797183152.8269928,
+    "seen": 1797183983.1369023,
+    "ast_hash": "a21bfbfb8e6edb0ad247ad0644e568b5",
+    "semantic_hash": ""
+  },
+  "frontend/src/test.ts": {
+    "mtime": 1797183930.1010015,
+    "seen": 1797183983.1370533,
+    "ast_hash": "f037acbbc51d4773cc4765ce304ee55e",
+    "semantic_hash": ""
+  },
+  "frontend/tsconfig.spec.json": {
+    "mtime": 1797183326.8319945,
+    "seen": 1797183983.1372952,
+    "ast_hash": "484d5dbb52031ac9025f85c506e0ff22",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/config/OpenApiConfig.java": {
+    "mtime": 1797102974.917441,
+    "seen": 1797183983.1413722,
+    "ast_hash": "cd24857c98ed5949142b45c16394976d",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/controller/EcoleController.java": {
+    "mtime": 1797102974.917441,
+    "seen": 1797183983.1413748,
+    "ast_hash": "5e8158fc227fe792de2ed7e58c6c8145",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/controller/FiliereController.java": {
+    "mtime": 1797102974.9176342,
+    "seen": 1797183983.1413765,
+    "ast_hash": "7aaf7a06e07dfb8dbc7019f3ecdb11b4",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/controller/PageableFactory.java": {
+    "mtime": 1797102974.9176342,
+    "seen": 1797183983.1413782,
+    "ast_hash": "19c6d55820a1278e84ef098f5c1c76be",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/controller/package-info.java": {
+    "mtime": 1797102974.9176342,
+    "seen": 1797183983.1413796,
+    "ast_hash": "cb5e8a4866d8b77a04975e0ea87ed7fb",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/CatalogueFilter.java": {
+    "mtime": 1797102974.9176342,
+    "seen": 1797183983.1413813,
+    "ast_hash": "c0a94732a2c79a927fbe9f38a15233e9",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/ComparaisonEcolesResponse.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.141383,
+    "ast_hash": "328ef0cede60d9c4575f8741323670c0",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/ComparaisonFilieresResponse.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.1413844,
+    "ast_hash": "c11aa061c1d03de45bdb1ff42a25ae01",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/CritereAdmissionDto.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.141386,
+    "ast_hash": "6baa53993888f602b219e7b6ad625cc1",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/EcoleDetail.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.1413875,
+    "ast_hash": "531979448ac029a97f756d368e8a5b3b",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/EcoleResume.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.1413896,
+    "ast_hash": "eca51325718ecf40254c0d48555ba960",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/FiliereAvecFormations.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.141391,
+    "ast_hash": "1338f419a5b74404fb6b4b777c1a176b",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/FiliereDetail.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.141393,
+    "ast_hash": "742718db4b2d88b4419842f1a7387383",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/FiliereResume.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.1413944,
+    "ast_hash": "87523267c340df9c4e902299c4767102",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/FormationDto.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.1413965,
+    "ast_hash": "a882719ebac7afaaf4ea2c58aab106d5",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/dto/package-info.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.1413982,
+    "ast_hash": "303d91254170b8ad53d69b1a337ff0e4",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/entity/CritereAdmission.java": {
+    "mtime": 1797102974.9178507,
+    "seen": 1797183983.1413999,
+    "ast_hash": "2b838501c523f3966241672d3079887b",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/entity/EcoleIngenieur.java": {
+    "mtime": 1797102974.9184675,
+    "seen": 1797183983.1414015,
+    "ast_hash": "f88784444b59f39ed549988ce74f888e",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/entity/Filiere.java": {
+    "mtime": 1797102974.9184675,
+    "seen": 1797183983.1414032,
+    "ast_hash": "a8147264d94292686913d4851db1f2ad",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/entity/Formation.java": {
+    "mtime": 1797102974.9184675,
+    "seen": 1797183983.1414046,
+    "ast_hash": "a82b531a039c0527ec9321f5a2aa02e7",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/entity/StatutEcole.java": {
+    "mtime": 1797102974.9184675,
+    "seen": 1797183983.1414063,
+    "ast_hash": "3a2a1fbd8eb0fb1a6b60a7386781d7be",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/exception/ComparaisonInvalideException.java": {
+    "mtime": 1797102974.9184675,
+    "seen": 1797183983.141408,
+    "ast_hash": "1eeabf0e2280751e407e16cf9d9c7dd5",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/exception/GlobalExceptionHandler.java": {
+    "mtime": 1797102974.9188814,
+    "seen": 1797183983.1414096,
+    "ast_hash": "dc4103bc7da824c9eff50c7c8d138769",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/exception/ParametreInvalideException.java": {
+    "mtime": 1797102974.9188814,
+    "seen": 1797183983.141411,
+    "ast_hash": "272e0ff7846a37cfca7d8f0ade1ef3c5",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/exception/RessourceIntrouvableException.java": {
+    "mtime": 1797102974.9188814,
+    "seen": 1797183983.141413,
+    "ast_hash": "f10d3da3350e6bc2f3118de8018a471c",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/mapper/EcoleMapper.java": {
+    "mtime": 1797102974.9188814,
+    "seen": 1797183983.1414144,
+    "ast_hash": "3dfad4e29e6564926bf8d416afb07147",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/mapper/FiliereMapper.java": {
+    "mtime": 1797102974.9191532,
+    "seen": 1797183983.141416,
+    "ast_hash": "49e5e8798b02125e5bbb5f130b9e8852",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/mapper/package-info.java": {
+    "mtime": 1797102974.9191532,
+    "seen": 1797183983.1414177,
+    "ast_hash": "7fb2442377edbd1d1f9e8bf4fafe6b8a",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/repository/EcoleRepository.java": {
+    "mtime": 1797102974.9191532,
+    "seen": 1797183983.14142,
+    "ast_hash": "315940f4a2dfd2d9bf0270457d1413e7",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/repository/FiliereRepository.java": {
+    "mtime": 1797102974.9194283,
+    "seen": 1797183983.1414213,
+    "ast_hash": "6564331f6c8464cbc7b64b2d70003092",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/repository/package-info.java": {
+    "mtime": 1797102974.9194283,
+    "seen": 1797183983.141423,
+    "ast_hash": "763193267af6dd53728180e7749d8479",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/service/ComparaisonService.java": {
+    "mtime": 1797102974.9194283,
+    "seen": 1797183983.1414247,
+    "ast_hash": "dd567d2d1eed2d3f7fa072a701fd68f6",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/service/EcoleService.java": {
+    "mtime": 1797102974.9196005,
+    "seen": 1797183983.141426,
+    "ast_hash": "4d1ca93e2de7bab40ce5ef568d1072a6",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/service/FiliereService.java": {
+    "mtime": 1797102974.9196005,
+    "seen": 1797183983.141428,
+    "ast_hash": "608ecf1571a9bf58caccd01cf8d423c0",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/service/package-info.java": {
+    "mtime": 1797102974.9196005,
+    "seen": 1797183983.1414297,
+    "ast_hash": "78844557f660e1ff6ec3e5515865af36",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/specification/EcoleSpecifications.java": {
+    "mtime": 1797102974.9196005,
+    "seen": 1797183983.1414313,
+    "ast_hash": "3916626af955f75e8d31f6d193ff472d",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/specification/FiliereSpecifications.java": {
+    "mtime": 1797102974.9198704,
+    "seen": 1797183983.1414328,
+    "ast_hash": "fb298c93b9acef6840d26c92aa4ad0fe",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/java/com/micro/service/catalogservice/specification/package-info.java": {
+    "mtime": 1797102974.9199488,
+    "seen": 1797183983.1414347,
+    "ast_hash": "e0159045dc0053a3935bf78addec2f19",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/CatalogParcoursIntegrationTest.java": {
+    "mtime": 1797102974.9202592,
+    "seen": 1797183983.141436,
+    "ast_hash": "c286665016922084055a6a31e70e4ff3",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/controller/EcoleControllerTest.java": {
+    "mtime": 1797102974.9202592,
+    "seen": 1797183983.1414406,
+    "ast_hash": "e58d231db2e732c274d327d8bd991df1",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/controller/FiliereControllerTest.java": {
+    "mtime": 1797102974.921041,
+    "seen": 1797183983.141442,
+    "ast_hash": "72096f8f14d4904d83d8493e74c92108",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/controller/PageableFactoryTest.java": {
+    "mtime": 1797102974.921041,
+    "seen": 1797183983.1414435,
+    "ast_hash": "8c9ca08cb2c0571203e4e1d9c62917c7",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/dto/CatalogueFilterTest.java": {
+    "mtime": 1797102974.921041,
+    "seen": 1797183983.1414452,
+    "ast_hash": "654dcde9c6795461d0be148cee1e7ab9",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/exception/GlobalExceptionHandlerTest.java": {
+    "mtime": 1797102974.921041,
+    "seen": 1797183983.1414468,
+    "ast_hash": "0692bcc5ea98faf03e7f844ed299b686",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/mapper/EcoleMapperTest.java": {
+    "mtime": 1797102974.921041,
+    "seen": 1797183983.1414485,
+    "ast_hash": "760f374354acc915fed3c3530c05a6d6",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/mapper/FiliereMapperTest.java": {
+    "mtime": 1797102974.9216459,
+    "seen": 1797183983.14145,
+    "ast_hash": "045478a52f69eb3d8606930681f6ea58",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/repository/EcoleRepositoryTest.java": {
+    "mtime": 1797102974.9216459,
+    "seen": 1797183983.1414518,
+    "ast_hash": "ab704bce39fcc479917fb40d45463130",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/repository/FiliereRepositoryTest.java": {
+    "mtime": 1797102974.9218783,
+    "seen": 1797183983.1414533,
+    "ast_hash": "2a6de46016eea04fcc56542ab20d7be3",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/service/ComparaisonServiceTest.java": {
+    "mtime": 1797102974.9218783,
+    "seen": 1797183983.141455,
+    "ast_hash": "829bd63a8f7478c4998f3e45f29d7ec4",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/service/EcoleServiceTest.java": {
+    "mtime": 1797102974.9220924,
+    "seen": 1797183983.1414566,
+    "ast_hash": "081f61755231d85175fbcee1d5c0d407",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/service/FiliereServiceTest.java": {
+    "mtime": 1797102974.9220924,
+    "seen": 1797183983.1414583,
+    "ast_hash": "a51e01426b2d59dadea0795d6a1c5c0b",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/specification/EcoleSpecificationsTest.java": {
+    "mtime": 1797102974.9220924,
+    "seen": 1797183983.1414597,
+    "ast_hash": "d7f9fc914c19fff2e0e95c7731a8a251",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/specification/FiliereSpecificationsTest.java": {
+    "mtime": 1797102974.9225113,
+    "seen": 1797183983.1414616,
+    "ast_hash": "35f146ff2efe60302705d43f996def9e",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/support/AbstractPostgresTest.java": {
+    "mtime": 1797102974.9225113,
+    "seen": 1797183983.141463,
+    "ast_hash": "99e5b14c2902653120823a0a434a3374",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/support/CatalogTestData.java": {
+    "mtime": 1797102974.9227161,
+    "seen": 1797183983.1414645,
+    "ast_hash": "25dc9b42dc43567678921dbb9aff5c27",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/java/com/micro/service/catalogservice/support/DockerDisponibleCondition.java": {
+    "mtime": 1797102974.9227161,
+    "seen": 1797183983.1414661,
+    "ast_hash": "c28767f4e929a551c97672d9666628ca",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/config/OpenApiConfig.java": {
+    "mtime": 1797182951.6379905,
+    "seen": 1797183983.1423552,
+    "ast_hash": "6f54067d6c81ace9b98e6b6cd8a7719c",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/config/SecurityConfig.java": {
+    "mtime": 1797182951.6329904,
+    "seen": 1797183983.142358,
+    "ast_hash": "c2dc317a7d429dc1cf1f33be66074582",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/controller/ProfileController.java": {
+    "mtime": 1797182980.3705633,
+    "seen": 1797183983.14236,
+    "ast_hash": "7db0f9bdda8324ba07cf7af0266e3ac9",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/dto/StudentProfileDto.java": {
+    "mtime": 1797182964.6839905,
+    "seen": 1797183983.1423619,
+    "ast_hash": "0eb488d6108b018167bdd8109cb2c568",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/dto/StudentProfileRequest.java": {
+    "mtime": 1797182964.6839905,
+    "seen": 1797183983.1423633,
+    "ast_hash": "4d0a2dc679f7d4e5202232da6a358b5c",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/entity/StudentProfile.java": {
+    "mtime": 1797182964.6729906,
+    "seen": 1797183983.1423655,
+    "ast_hash": "d448321342c9afbafdc87de3d7e11e13",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/mapper/StudentProfileMapper.java": {
+    "mtime": 1797182964.6839905,
+    "seen": 1797183983.142367,
+    "ast_hash": "2f5a0ae7eb20f486a4a9365641cb45b9",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/repository/StudentProfileRepository.java": {
+    "mtime": 1797182964.6779904,
+    "seen": 1797183983.1423752,
+    "ast_hash": "6c1270d158c9c1bffe24238076d4c489",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/security/IdentiteJwt.java": {
+    "mtime": 1797182964.6839905,
+    "seen": 1797183983.1423767,
+    "ast_hash": "410cb8bb61f67209739850d1ae843fe5",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/service/StudentProfileService.java": {
+    "mtime": 1797182980.3705633,
+    "seen": 1797183983.1423786,
+    "ast_hash": "b312777e0313ce71a5aa5c83875d1328",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/test/java/com/micro/service/profileservice/ProfileParcoursIntegrationTest.java": {
+    "mtime": 1797183062.3729827,
+    "seen": 1797183983.14238,
+    "ast_hash": "e5ad9f22d0e7b467bcfcd7a66959c6be",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/test/java/com/micro/service/profileservice/controller/ProfileControllerTest.java": {
+    "mtime": 1797183062.3730917,
+    "seen": 1797183983.1423838,
+    "ast_hash": "9f7bbf3926274d7b4b1ede850b89cc49",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/test/java/com/micro/service/profileservice/security/IdentiteJwtTest.java": {
+    "mtime": 1797183031.761838,
+    "seen": 1797183983.1423857,
+    "ast_hash": "02e7e0e2dd10ff2708dea8bc9f8f1bbb",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/test/java/com/micro/service/profileservice/service/StudentProfileServiceTest.java": {
+    "mtime": 1797183031.761838,
+    "seen": 1797183983.142387,
+    "ast_hash": "257218dedfa5a2721f438a99b2c3f7e3",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/test/java/com/micro/service/profileservice/support/AbstractPostgresTest.java": {
+    "mtime": 1797183005.722991,
+    "seen": 1797183983.1423886,
+    "ast_hash": "206bddf7f147e45ca02962fabb64e801",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/test/java/com/micro/service/profileservice/support/DockerDisponibleCondition.java": {
+    "mtime": 1797183005.730991,
+    "seen": 1797183983.1423903,
+    "ast_hash": "23928321dc446141af242e4338d50596",
+    "semantic_hash": ""
+  },
+  ".github/workflows/catalog-service-ci.yml": {
+    "mtime": 1797102974.8768995,
+    "seen": 1797183983.1433368,
+    "ast_hash": "a8bc862a7039ef78da994d4facbf8e64",
+    "semantic_hash": ""
+  },
+  "TASKS_catalog_consultation.md": {
+    "mtime": 1797102974.8771763,
+    "seen": 1797183983.1433928,
+    "ast_hash": "8fea90db6108c47ee870bb2bdd7b4547",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/README.md": {
+    "mtime": 1797102974.91705,
+    "seen": 1797183983.143577,
+    "ast_hash": "72f4343d2da9b6ddddb8d130261c029d",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/main/resources/application.yml": {
+    "mtime": 1797102974.9199488,
+    "seen": 1797183983.1435788,
+    "ast_hash": "cf075ea5050263cf4a6baf034fe5896c",
+    "semantic_hash": ""
+  },
+  "pfa-backend/catalog-service/src/test/resources/application-test.yml": {
+    "mtime": 1797102974.9227161,
+    "seen": 1797183983.1435807,
+    "ast_hash": "1b755435f9ba3393eb05c77be1bc3af9",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/main/resources/application.yml": {
+    "mtime": 1797182951.6395912,
+    "seen": 1797183983.1435828,
+    "ast_hash": "2623fbb6b6e467836df94f153ce89823",
+    "semantic_hash": ""
+  },
+  "pfa-backend/profile-service/src/test/resources/application-test.yml": {
+    "mtime": 1797183005.7198162,
+    "seen": 1797183983.1435847,
+    "ast_hash": "4b4fde96f38f663fb149e0eca4b677d1",
+    "semantic_hash": ""
+  },
+  "pfa-backend/recommendation-service/src/main/resources/application.yml": {
+    "mtime": 1797102974.9238083,
+    "seen": 1797183983.1435866,
+    "ast_hash": "5a525f2289a599f8d78b4dd183e26bf4",
+    "semantic_hash": ""
+  },
+  "pfa-backend/tracking-service/src/main/resources/application.yml": {
+    "mtime": 1797102974.9238083,
+    "seen": 1797183983.1435883,
+    "ast_hash": "d812f346d3140cfb738af1ce439d0cf2",
     "semantic_hash": ""
   }
 }

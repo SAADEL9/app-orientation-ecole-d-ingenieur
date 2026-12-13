@@ -1,6 +1,7 @@
 import { Component, signal, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { fr } from '../i18n/fr';
 
 @Component({
   selector: 'app-navbar',
@@ -22,6 +23,9 @@ import { AuthService } from '../auth/auth.service';
           <a href="#ecoles">Explorer les écoles</a>
           <a href="#filieres">Découvrir les filières</a>
           <a href="#comment">Comment ça marche ?</a>
+          @if (isAuthenticated) {
+            <a routerLink="/mon-profil">{{ text.nav.profile }}</a>
+          }
           @if (isAdmin) {
             <a routerLink="/admin">Admin</a>
           }
@@ -42,7 +46,7 @@ import { AuthService } from '../auth/auth.service';
             <input type="search" placeholder="Rechercher..." aria-label="Rechercher une école" />
           </label>
           @if (isAuthenticated) {
-            <span class="user">{{ userName }}</span>
+            <a class="user" routerLink="/mon-profil" [attr.aria-label]="text.nav.profile">{{ userName }}</a>
             <button class="btn primary small" (click)="logout()">Déconnexion</button>
           } @else {
             <a class="login" routerLink="/login">Connexion</a>
@@ -92,6 +96,7 @@ import { AuthService } from '../auth/auth.service';
 })
 export class NavbarComponent {
   open = signal(false);
+  readonly text = fr;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
