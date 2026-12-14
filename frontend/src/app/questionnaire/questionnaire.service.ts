@@ -1,4 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
 
 export interface QuestionnaireDraft {
   answers: Record<string, unknown>;
@@ -6,9 +8,12 @@ export interface QuestionnaireDraft {
 }
 
 const STORAGE_KEY = 'masari.questionnaire.draft.v1';
+const API = '/api/recommendation/questionnaire';
 
 @Injectable({ providedIn: 'root' })
 export class QuestionnaireService {
+  private readonly http = inject(HttpClient);
+
   saveDraft(draft: QuestionnaireDraft): void {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(draft)); } catch { /* Storage may be disabled or full. */ }
   }
@@ -25,10 +30,9 @@ export class QuestionnaireService {
     } catch { return null; }
   }
 
-  submit(answers: Record<string, unknown>): string {
-    const json = JSON.stringify(answers, null, 2);
-    console.log('Questionnaire d’orientation soumis :', JSON.parse(json));
-    try { localStorage.removeItem(STORAGE_KEY); } catch { /* Ignore unavailable storage. */ }
-    return json;
+  submit(answers: Record<string, unknown>): Observable<void> {
+    return this.http.post<void>(API, { answers }).pipe(
+      tap(() => { try { localStorage.removeItem(STORAGE_KEY); } catch { /* Ignore unavailable storage. */ } })
+    );
   }
 }

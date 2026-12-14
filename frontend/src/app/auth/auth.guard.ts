@@ -7,12 +7,13 @@ import { catchError, map, of } from 'rxjs';
  *  letting the user reach a protected route. */
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
+  const router = inject(Router);
   if (auth.isAuthenticated) {
     return true;
   }
   return auth.refresh().pipe(
     map(() => true),
-    catchError(() => of(false))
+    catchError(() => of(router.createUrlTree(['/login'])))
   );
 };
 

@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { QuestionnaireComponent } from './questionnaire.component';
 import { QuestionnaireService } from './questionnaire.service';
@@ -9,6 +11,7 @@ describe('QuestionnaireComponent', () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [QuestionnaireComponent, NoopAnimationsModule],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
 
@@ -90,4 +93,30 @@ describe('QuestionnaireComponent', () => {
     expect(control.value).toBeNull();
     expect(control.invalid).toBeTrue();
   }));
+
+  it('enregistre le questionnaire côté serveur et efface le brouillon', () => {
+    const component = TestBed.createComponent(QuestionnaireComponent).componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    const [profil, interets, contraintes, objectifs, apprentissage] = component.steps.map(step => component.stepGroup(step));
+
+    profil.patchValue({ niveau: 'Bachelier', typeBac: 'SM A', moyenne: 15, matieresFortes: ['Maths'], niveauMaths: 4, niveauSciences: 3 });
+    interets.patchValue({ domainesPreferes: ['IA'], activites: ['Programmer'] });
+    contraintes.patchValue({ typeEcole: 'Public', villes: ['Rabat'] });
+    objectifs.patchValue({ metierVise: 'Développeur', apresDiplome: 'Emploi', international: 4 });
+    apprentissage.patchValue({ theoriePratique: 3, importanceStages: 4, alternance: 'Oui' });
+    expect(component.form.valid).toBeTrue();
+    expect(localStorage.getItem('masari.questionnaire.draft.v1')).not.toBeNull();
+
+    component.submit();
+
+    const request = http.expectOne('/api/recommendation/questionnaire');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body.answers.profil.niveau).toBe('Bachelier');
+    request.flush({ id: '11111111-1111-1111-1111-111111111111', userId: null, submittedAt: '2026-12-14T10:00:00Z' }, { status: 201, statusText: 'Created' });
+
+    expect(component.submitting).toBeFalse();
+    expect(component.confirmation).toContain('enregistrées');
+    expect(localStorage.getItem('masari.questionnaire.draft.v1')).toBeNull();
+    http.verify();
+  });
 });

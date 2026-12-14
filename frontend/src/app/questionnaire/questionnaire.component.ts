@@ -137,7 +137,7 @@ const minArrayLength = (min: number): ValidatorFn => (control: AbstractControl):
                   @if (i < steps.length - 1) {
                     <button mat-flat-button color="primary" type="button" (click)="suivant()">Suivant <span aria-hidden="true">→</span></button>
                   } @else {
-                    <button mat-flat-button color="primary" type="submit">Voir mes recommandations</button>
+                    <button mat-flat-button color="primary" type="submit" [disabled]="submitting">Voir mes recommandations</button>
                   }
                 </div>
               </form>
@@ -198,6 +198,7 @@ export class QuestionnaireComponent implements AfterViewInit, OnDestroy {
   readonly form = new FormGroup(Object.fromEntries(this.steps.map(step => [step.id, this.makeStepGroup(step)])));
   activeIndex = 0;
   progress = 20;
+  submitting = false;
   savedMessage = 'Les réponses sont sauvegardées automatiquement.';
   confirmation = '';
   private readonly attemptedSteps = new Set<number>();
@@ -372,8 +373,18 @@ export class QuestionnaireComponent implements AfterViewInit, OnDestroy {
       if (firstInvalid >= 0 && this.stepper) this.stepper.selectedIndex = firstInvalid;
       return;
     }
-    this.service.submit(this.form.getRawValue());
-    this.confirmation = 'Merci ! Tes réponses sont prêtes. La fonctionnalité de recommandations sera bientôt disponible.';
-    this.savedMessage = 'Réponses envoyées';
+    this.submitting = true;
+    this.service.submit(this.form.getRawValue()).subscribe({
+      next: () => {
+        this.submitting = false;
+        this.confirmation = 'Merci ! Tes réponses ont été enregistrées. La fonctionnalité de recommandations sera bientôt disponible.';
+        this.savedMessage = 'Réponses envoyées';
+      },
+      error: () => {
+        this.submitting = false;
+        this.confirmation = '';
+        this.savedMessage = "L'envoi a échoué. Tes réponses restent sauvegardées dans ce navigateur.";
+      },
+    });
   }
 }

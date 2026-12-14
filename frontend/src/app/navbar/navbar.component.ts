@@ -21,8 +21,6 @@ import { fr } from '../i18n/fr';
 
         <nav class="links" [class.open]="open()" aria-label="Navigation principale">
           <a href="#ecoles">Explorer les écoles</a>
-          <a href="#filieres">Découvrir les filières</a>
-          <a href="#comment">Comment ça marche ?</a>
           <a class="questionnaire-cta" routerLink="/questionnaire">Questionnaire d’orientation</a>
           @if (isAuthenticated) {
             <a routerLink="/mon-profil">{{ text.nav.profile }}</a>
