@@ -17,5 +17,6 @@ export const routes: Routes = [
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
   { path: 'mon-profil', component: StudentProfileComponent, canActivate: [authGuard] },
+  { path: 'questionnaire', loadComponent: () => import('./questionnaire/questionnaire.component').then(m => m.QuestionnaireComponent) },
   { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
 ];

@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1797183912.4720013,
-    "seen": 1797183983.1348221,
-    "ast_hash": "1f5e1ae5ddbf7fe754dc1a5feb3bd012",
+    "mtime": 1797208337.9774568,
+    "seen": 1797208889.570049,
+    "ast_hash": "cbd957420876576d0d1c2cf88b5cb3f1",
     "semantic_hash": ""
   },
   "frontend/proxy.conf.json": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/app.routes.ts": {
-    "mtime": 1797183166.7649927,
-    "seen": 1797183983.1353188,
-    "ast_hash": "5750cf6d94ff073bd081a66ab3ccbe52",
+    "mtime": 1797210660.035066,
+    "seen": 1797210861.9378219,
+    "ast_hash": "f882dc9fd5cb032bee5793baf72ca52c",
     "semantic_hash": ""
   },
   "frontend/src/app/auth/auth.guard.ts": {
@@ -90,9 +90,9 @@
     "semantic_hash": "e610bc330e5bccec9c38758d1ad0a35a"
   },
   "frontend/src/app/navbar/navbar.component.ts": {
-    "mtime": 1797188731.3090553,
-    "seen": 1797193779.5773318,
-    "ast_hash": "2af3b9e168647b8154de7524065943c5",
+    "mtime": 1797209665.0070548,
+    "seen": 1797209870.1932201,
+    "ast_hash": "ccd4a8dc71cc4ee9e63b436d62158b8f",
     "semantic_hash": ""
   },
   "frontend/src/app/stats/stats.component.ts": {
@@ -108,10 +108,10 @@
     "semantic_hash": "dd4e7170c385c25e6b75adcf7c595963"
   },
   "frontend/src/main.ts": {
-    "mtime": 1795477131.5221777,
-    "seen": 1796421173.7070909,
-    "ast_hash": "6c9472cf673ec7a890562dd6cac7541b",
-    "semantic_hash": "6c9472cf673ec7a890562dd6cac7541b"
+    "mtime": 1797210660.035066,
+    "seen": 1797210861.9408286,
+    "ast_hash": "050aed9f0446f3096037fe53545e3147",
+    "semantic_hash": ""
   },
   "frontend/tsconfig.app.json": {
     "mtime": 1795431404.0,
@@ -1299,6 +1299,30 @@
     "mtime": 1797195216.2111282,
     "seen": 1797196003.9508727,
     "ast_hash": "9514eba7f091afa8d08066c18d3f2c3d",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/questionnaire/questionnaire.component.spec.ts": {
+    "mtime": 1797210195.5900607,
+    "seen": 1797210246.2220488,
+    "ast_hash": "65a5ff3c62c62676cbf42226430700c9",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/questionnaire/questionnaire.component.ts": {
+    "mtime": 1797210181.2210605,
+    "seen": 1797210246.2220547,
+    "ast_hash": "c371b88b1287b872d694038cf8f53eb0",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/questionnaire/questionnaire.config.ts": {
+    "mtime": 1797208274.706039,
+    "seen": 1797208889.5721772,
+    "ast_hash": "c5a884dc4be55a432d3bf1b36f6d7238",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/questionnaire/questionnaire.service.ts": {
+    "mtime": 1797208287.5480392,
+    "seen": 1797208889.5721788,
+    "ast_hash": "6e1d889fd14efde0daa1feb09e9595c2",
     "semantic_hash": ""
   }
 }

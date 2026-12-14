@@ -23,6 +23,7 @@ import { fr } from '../i18n/fr';
           <a href="#ecoles">Explorer les écoles</a>
           <a href="#filieres">Découvrir les filières</a>
           <a href="#comment">Comment ça marche ?</a>
+          <a class="questionnaire-cta" routerLink="/questionnaire">Questionnaire d’orientation</a>
           @if (isAuthenticated) {
             <a routerLink="/mon-profil">{{ text.nav.profile }}</a>
           }
@@ -70,6 +71,7 @@ import { fr } from '../i18n/fr';
     .bar { display: flex; align-items: center; gap: 28px; height: 72px; }
     .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
     .links { display: flex; gap: 26px; margin-left: 12px; font-size: 14px; font-weight: 600; a:hover { color: var(--teal); } }
+    .links .questionnaire-cta { padding: 9px 13px; margin-top: -9px; border-radius: 10px; background: var(--mint); color: var(--navy); white-space: nowrap; &:hover { background: #c8ece3; color: var(--navy); } }
     .mobile-actions { display: none; gap: 10px; align-items: center; }
     .user { font-size: 14px; font-weight: 600; color: var(--muted); margin-right: 6px; }
     .actions { margin-left: auto; display: flex; align-items: center; gap: 18px; }
@@ -89,6 +91,7 @@ import { fr } from '../i18n/fr';
       .burger { display: flex; }
       .links { display: none; position: absolute; top: 72px; left: 0; right: 0; flex-direction: column; gap: 4px; margin: 0; padding: 12px 20px 20px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 18px 30px rgba(14,31,77,.08);
         a { padding: 12px 0; font-size: 16px; }
+        .questionnaire-cta { margin: 4px 0; padding: 12px !important; text-align: center; }
         &.open { display: flex; }
         .mobile-actions { display: flex; gap: 10px; margin-top: 8px; .btn { flex: 1; justify-content: center; } } }
     }
