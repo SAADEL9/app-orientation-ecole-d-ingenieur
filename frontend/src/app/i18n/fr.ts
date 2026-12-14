@@ -1,0 +1,96 @@
+export const fr = {
+  common: {
+    required: 'Champ obligatoire.',
+    maxLength: 'Texte trop long.',
+    invalid: 'Valeur invalide.',
+    noteRange: 'La note doit être comprise entre 0 et 20.',
+    invalidYear: "Année d'obtention invalide.",
+    sessionExpired: 'Votre session a expiré. Reconnectez-vous.',
+    forbidden: 'Cet espace est réservé aux étudiants.',
+    serverUnavailable: 'Serveur indisponible. Réessayez plus tard.',
+    genericError: 'Une erreur est survenue. Réessayez.',
+  },
+  nav: {
+    profile: 'Mon profil',
+  },
+  profile: {
+    eyebrow: 'Votre parcours',
+    title: 'Mon profil',
+    intro:
+      'Retrouvez ici vos informations et vos relevés de notes. Cliquez sur « Modifier » pour mettre à jour vos informations.',
+    empty: "Votre profil n'est pas encore renseigné.",
+    emptyCta: 'Compléter mon profil',
+    sections: {
+      informations: 'Mes informations',
+      bac: 'A. Informations sur le baccalauréat',
+      autres: 'Autres informations',
+    },
+    fields: {
+      niveauEtudes: "Niveau d'études",
+      typeBacOuDiplome: 'Type de bac',
+      anneeBac: "Année d'obtention du bac",
+      mentionBac: 'Mention obtenue',
+      moyenneBac: 'Moyenne générale du bac',
+      moyenneExamenRegional: 'Moyenne examen régional',
+      moyenneExamenNational: 'Moyenne examen national',
+      moyenne: 'Moyenne des relevés',
+      ville: 'Ville',
+    },
+    placeholders: {
+      niveauEtudes: 'Ex. Bac+2, Licence…',
+      typeBacOuDiplome: 'Choisir un type de bac',
+      ville: 'Ex. Rabat',
+    },
+    hints: {
+      moyenne: 'Calculée automatiquement à partir de vos relevés de notes.',
+    },
+    actions: {
+      edit: 'Modifier',
+      save: 'Enregistrer',
+      saving: 'Enregistrement…',
+      cancel: 'Annuler',
+    },
+    messages: {
+      loading: 'Chargement de votre profil…',
+      saved: 'Profil enregistré.',
+      complete: 'Votre profil est à jour.',
+      noMoyenne: 'Ajoutez un relevé de notes pour calculer votre moyenne.',
+    },
+  },
+  transcripts: {
+    eyebrow: 'Scolarité',
+    title: 'Relevés de notes',
+    intro:
+      'Renseignez vos notes de 1ère et 2ème année Bac. La moyenne est calculée automatiquement à partir des notes et des coefficients.',
+    empty: 'Aucun relevé de notes pour le moment.',
+    actions: {
+      add: 'Ajouter un relevé',
+      edit: 'Modifier',
+      delete: 'Supprimer',
+      save: 'Enregistrer',
+      saving: 'Enregistrement…',
+      cancel: 'Annuler',
+      addSubject: 'Ajouter une matière',
+      removeSubject: 'Retirer la matière',
+    },
+    fields: {
+      year: 'Année / niveau',
+      subject: 'Matière',
+      grade: 'Note /20',
+      coefficient: 'Coefficient',
+    },
+    placeholders: {
+      year: 'Choisir une année',
+      subject: 'Ex. Mathématiques',
+    },
+    average: 'Moyenne du relevé',
+    editorTitle: 'Relevé — {annee}',
+    newTitle: 'Nouveau relevé',
+    confirmDelete: 'Supprimer ce relevé de notes ?',
+    messages: {
+      loading: 'Chargement des relevés…',
+      saved: 'Relevé enregistré.',
+      deleted: 'Relevé supprimé.',
+    },
+  },
+};
