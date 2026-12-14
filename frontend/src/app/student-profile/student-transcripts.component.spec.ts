@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ReleveNotesService, FiliereBac } from './releve-notes.service';
 import { StudentTranscriptsComponent } from './student-transcripts.component';
@@ -40,6 +40,15 @@ describe('StudentTranscriptsComponent', () => {
     expect(payload.filiereCode).toBe('1BAC-SM'); expect(payload.notes[0].matiereCode).toBe('MATH'); expect(payload.notes[0].note).toBe(18);
     expect(payload.notes[3].matiereCode).toBe('FR'); expect(payload.notes[3].typeEvaluation).toBe('EXAMEN_REGIONAL');
   });
+  it('affiche le type de Bac choisi dans le profil', fakeAsync(() => {
+    const fixture = creer();
+    fixture.componentRef.setInput('typeBacSelectionne', 'Sciences Mathématiques');
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+    const select = fixture.nativeElement.querySelector('.strand-picker select') as HTMLSelectElement;
+    expect(select.value).toBe('Sciences Mathématiques');
+  }));
   it('regroupe les notes du contrôle continu et les examens dans deux sections', () => {
     const fixture = creer(); const c = fixture.componentInstance;
     c.ajouter(); c.form.controls.filiereCode.setValue('1BAC-SM'); c.filiereChange(); fixture.detectChanges();

@@ -78,10 +78,10 @@
     "semantic_hash": ""
   },
   "frontend/src/app/hero/hero.component.ts": {
-    "mtime": 1795431514.0,
-    "seen": 1796421173.7070794,
-    "ast_hash": "c84cdda04495ef2bb216443bdc7e51c9",
-    "semantic_hash": "c84cdda04495ef2bb216443bdc7e51c9"
+    "mtime": 1797248081.9055002,
+    "seen": 1797248429.995819,
+    "ast_hash": "e054299a0e0080c6c5fb3683ec39a92e",
+    "semantic_hash": ""
   },
   "frontend/src/app/home/home.component.ts": {
     "mtime": 1795477117.499177,
@@ -96,21 +96,21 @@
     "semantic_hash": ""
   },
   "frontend/src/app/stats/stats.component.ts": {
-    "mtime": 1795431514.0,
-    "seen": 1796421173.7070863,
-    "ast_hash": "231167762e6350270230381ac88bd944",
-    "semantic_hash": "231167762e6350270230381ac88bd944"
+    "mtime": 1797248081.9035,
+    "seen": 1797248429.9963276,
+    "ast_hash": "9a2229ef2cbb572155a1b04d30c37d79",
+    "semantic_hash": ""
   },
   "frontend/src/app/steps/steps.component.ts": {
-    "mtime": 1795431514.0,
-    "seen": 1796421173.7070887,
-    "ast_hash": "dd4e7170c385c25e6b75adcf7c595963",
-    "semantic_hash": "dd4e7170c385c25e6b75adcf7c595963"
+    "mtime": 1797248081.9135,
+    "seen": 1797248429.99633,
+    "ast_hash": "52b3840a380a193d727e007e4161ce46",
+    "semantic_hash": ""
   },
   "frontend/src/main.ts": {
-    "mtime": 1797210660.035066,
-    "seen": 1797210861.9408286,
-    "ast_hash": "050aed9f0446f3096037fe53545e3147",
+    "mtime": 1797248312.0255055,
+    "seen": 1797248429.996865,
+    "ast_hash": "f6c2ed30d8000cd19626e428b224ffe9",
     "semantic_hash": ""
   },
   "frontend/tsconfig.app.json": {
@@ -1146,15 +1146,15 @@
     "semantic_hash": ""
   },
   "frontend/src/app/student-profile/student-transcripts.component.spec.ts": {
-    "mtime": 1797206605.8360202,
-    "seen": 1797206649.3437946,
-    "ast_hash": "dc96a7aba9c4a408fdcf4872b51e229f",
+    "mtime": 1797248136.4925015,
+    "seen": 1797248429.9968557,
+    "ast_hash": "1b2267edba232990a176ab7390d67993",
     "semantic_hash": ""
   },
   "frontend/src/app/student-profile/student-transcripts.component.ts": {
-    "mtime": 1797207037.8260252,
-    "seen": 1797207057.220576,
-    "ast_hash": "460f1ec94dc5b3d41d76851cf6ced1d5",
+    "mtime": 1797248041.226499,
+    "seen": 1797248429.9968605,
+    "ast_hash": "347bc9f7bdae1804577e0a716b9e7b14",
     "semantic_hash": ""
   },
   "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/controller/ReleveNotesController.java": {

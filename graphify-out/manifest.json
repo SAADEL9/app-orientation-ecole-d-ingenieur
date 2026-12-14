@@ -18,9 +18,9 @@
     "semantic_hash": "93e6094710f935f36cba8e6aa0f3ed20"
   },
   "frontend/src/app/app.component.ts": {
-    "mtime": 1797207506.5380304,
-    "seen": 1797207543.875335,
-    "ast_hash": "b3fe95aff0f46daf4b9cb7d3eda73cdd",
+    "mtime": 1797248567.4024353,
+    "seen": 1797248763.6794376,
+    "ast_hash": "298f1fa81368b1c5d300cb4ee7efdd01",
     "semantic_hash": ""
   },
   "frontend/src/app/app.routes.ts": {
@@ -72,16 +72,16 @@
     "semantic_hash": "b4fb7feff2cd0c746c1c12b4883c9fae"
   },
   "frontend/src/app/footer/footer.component.ts": {
-    "mtime": 1797207806.6430337,
-    "seen": 1797207825.5862691,
-    "ast_hash": "1c672ef35c9ad496a9af4dd40cc679b3",
+    "mtime": 1797248579.0115118,
+    "seen": 1797248763.680886,
+    "ast_hash": "265d90e05dbf7ad6f07d4614d305204c",
     "semantic_hash": ""
   },
   "frontend/src/app/hero/hero.component.ts": {
-    "mtime": 1795431514.0,
-    "seen": 1796421173.7070794,
-    "ast_hash": "c84cdda04495ef2bb216443bdc7e51c9",
-    "semantic_hash": "c84cdda04495ef2bb216443bdc7e51c9"
+    "mtime": 1797248081.9055002,
+    "seen": 1797248429.995819,
+    "ast_hash": "e054299a0e0080c6c5fb3683ec39a92e",
+    "semantic_hash": ""
   },
   "frontend/src/app/home/home.component.ts": {
     "mtime": 1795477117.499177,
@@ -96,21 +96,21 @@
     "semantic_hash": ""
   },
   "frontend/src/app/stats/stats.component.ts": {
-    "mtime": 1795431514.0,
-    "seen": 1796421173.7070863,
-    "ast_hash": "231167762e6350270230381ac88bd944",
-    "semantic_hash": "231167762e6350270230381ac88bd944"
+    "mtime": 1797248081.9035,
+    "seen": 1797248429.9963276,
+    "ast_hash": "9a2229ef2cbb572155a1b04d30c37d79",
+    "semantic_hash": ""
   },
   "frontend/src/app/steps/steps.component.ts": {
-    "mtime": 1795431514.0,
-    "seen": 1796421173.7070887,
-    "ast_hash": "dd4e7170c385c25e6b75adcf7c595963",
-    "semantic_hash": "dd4e7170c385c25e6b75adcf7c595963"
+    "mtime": 1797248081.9135,
+    "seen": 1797248429.99633,
+    "ast_hash": "52b3840a380a193d727e007e4161ce46",
+    "semantic_hash": ""
   },
   "frontend/src/main.ts": {
-    "mtime": 1797210660.035066,
-    "seen": 1797210861.9408286,
-    "ast_hash": "050aed9f0446f3096037fe53545e3147",
+    "mtime": 1797248312.0255055,
+    "seen": 1797248429.996865,
+    "ast_hash": "f6c2ed30d8000cd19626e428b224ffe9",
     "semantic_hash": ""
   },
   "frontend/tsconfig.app.json": {
@@ -1146,15 +1146,15 @@
     "semantic_hash": ""
   },
   "frontend/src/app/student-profile/student-transcripts.component.spec.ts": {
-    "mtime": 1797247346.7644827,
-    "seen": 1797247602.0724208,
-    "ast_hash": "39254e2831f7e21487ec2c880de96b71",
+    "mtime": 1797248136.4925015,
+    "seen": 1797248429.9968557,
+    "ast_hash": "1b2267edba232990a176ab7390d67993",
     "semantic_hash": ""
   },
   "frontend/src/app/student-profile/student-transcripts.component.ts": {
-    "mtime": 1797247342.7134826,
-    "seen": 1797247602.0724242,
-    "ast_hash": "2d84f11da505804db8db63a06b2bb261",
+    "mtime": 1797248041.226499,
+    "seen": 1797248429.9968605,
+    "ast_hash": "347bc9f7bdae1804577e0a716b9e7b14",
     "semantic_hash": ""
   },
   "pfa-backend/profile-service/src/main/java/com/micro/service/profileservice/controller/ReleveNotesController.java": {
@@ -1377,6 +1377,18 @@
     "mtime": 1797242395.9383652,
     "seen": 1797242986.7096155,
     "ast_hash": "285651ff3deee69b4251cb743b017354",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/chatbot/chatbot.component.spec.ts": {
+    "mtime": 1797248567.3895116,
+    "seen": 1797248763.680875,
+    "ast_hash": "43d83e3e9f5880d72781c10e565b7546",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/chatbot/chatbot.component.ts": {
+    "mtime": 1797248579.0115118,
+    "seen": 1797248763.6808805,
+    "ast_hash": "c89786ec4762b281bfb90e4ca5f2fe2e",
     "semantic_hash": ""
   }
 }

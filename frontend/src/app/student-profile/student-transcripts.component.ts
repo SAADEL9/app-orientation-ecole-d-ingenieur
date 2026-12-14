@@ -1,6 +1,6 @@
 import { Component, inject, Input, OnChanges, OnInit, output, signal, SimpleChanges } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
 import { fr } from '../i18n/fr';
 import { FiliereBac, MatiereBac, NiveauBac, NoteMatiere, ReleveNotes, ResumeAcademique, ReleveNotesService, TypeEvaluation } from './releve-notes.service';
@@ -24,7 +24,7 @@ const CODE_PAR_TYPE_BAC: Record<string, string> = {
 interface LigneNote { matiere: MatiereBac; evaluation: TypeEvaluation; index: number; }
 
 @Component({
-  selector: 'app-student-transcripts', standalone: true, imports: [ReactiveFormsModule],
+  selector: 'app-student-transcripts', standalone: true, imports: [ReactiveFormsModule, FormsModule],
   template: `
     <section class="transcripts">
       <header class="head"><div><p class="eyebrow">Scolarité</p><h2>Relevés du baccalauréat</h2>
@@ -32,7 +32,7 @@ interface LigneNote { matiere: MatiereBac; evaluation: TypeEvaluation; index: nu
         @if (!edition()) { <button class="btn primary" type="button" (click)="ajouter()" [disabled]="anneesDisponibles().length === 0">Ajouter un relevé</button> }
       </header>
       <label class="field strand-picker"><span>Type de Bac</span>
-        <select [value]="typeBacActif || typeBacSelectionne || ''" (change)="selectionnerTypeBac($any($event.target).value)">
+        <select [ngModel]="typeBacActif || typeBacSelectionne || ''" (ngModelChange)="selectionnerTypeBac($event)">
           <option value="">Choisir un type de Bac</option>
           @for (f of catalogue(); track f.code) { <option [value]="typeParCode(f.code)">{{ f.nom }}</option> }
         </select>

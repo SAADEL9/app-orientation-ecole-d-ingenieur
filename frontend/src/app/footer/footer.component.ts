@@ -49,7 +49,7 @@ import { RouterLink } from '@angular/router';
     .notice { padding-left: 22px; border-left: 2px solid #65d1c0; }
     .notice p { margin-top: 0; }
     .footer-rule { height: 1px; background: rgba(255,255,255,.16); }
-    .footer-bottom { display: flex; justify-content: space-between; gap: 12px; padding-block: 17px; color: #aebbd9; font-size: 12px; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 17px; padding-right: 76px; color: #aebbd9; font-size: 12px; }
     .footer-bottom a span { margin-left: 5px; color: #65d1c0; }
     @media (max-width: 700px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px 22px; padding-block: 36px; } .identity { grid-column: 1/-1; } .notice { padding-left: 14px; } }
     @media (max-width: 420px) { .footer-grid { grid-template-columns: 1fr; } .identity { grid-column: auto; } }
