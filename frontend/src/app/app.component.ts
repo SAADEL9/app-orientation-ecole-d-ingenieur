@@ -14,5 +14,9 @@ import { FooterComponent } from './footer/footer.component';
     </main>
     <app-footer />
   `,
+  styles: [`
+    :host { min-height: 100vh; display: flex; flex-direction: column; }
+    main { flex: 1; }
+  `],
 })
 export class AppComponent {}

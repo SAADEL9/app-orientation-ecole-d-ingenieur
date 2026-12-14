@@ -18,10 +18,10 @@
     "semantic_hash": "93e6094710f935f36cba8e6aa0f3ed20"
   },
   "frontend/src/app/app.component.ts": {
-    "mtime": 1795477131.5181777,
-    "seen": 1796421173.7070508,
-    "ast_hash": "83eda898a45070aa49abc30c9315093e",
-    "semantic_hash": "83eda898a45070aa49abc30c9315093e"
+    "mtime": 1797207506.5380304,
+    "seen": 1797207543.875335,
+    "ast_hash": "b3fe95aff0f46daf4b9cb7d3eda73cdd",
+    "semantic_hash": ""
   },
   "frontend/src/app/app.routes.ts": {
     "mtime": 1797183166.7649927,
@@ -72,10 +72,10 @@
     "semantic_hash": "b4fb7feff2cd0c746c1c12b4883c9fae"
   },
   "frontend/src/app/footer/footer.component.ts": {
-    "mtime": 1795431514.0,
-    "seen": 1796421173.707077,
-    "ast_hash": "48b3cc0559e8a680eb7bfb34acd3d912",
-    "semantic_hash": "48b3cc0559e8a680eb7bfb34acd3d912"
+    "mtime": 1797207806.6430337,
+    "seen": 1797207825.5862691,
+    "ast_hash": "1c672ef35c9ad496a9af4dd40cc679b3",
+    "semantic_hash": ""
   },
   "frontend/src/app/hero/hero.component.ts": {
     "mtime": 1795431514.0,
