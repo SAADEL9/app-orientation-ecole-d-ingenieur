@@ -21,6 +21,7 @@ const CODE_PAR_TYPE_BAC: Record<string, string> = {
   'Sciences et Technologies Électriques': '2BAC-STE',
   'Sciences et Technologies Mécaniques': '2BAC-STM',
 };
+interface LigneNote { matiere: MatiereBac; evaluation: TypeEvaluation; index: number; }
 
 @Component({
   selector: 'app-student-transcripts', standalone: true, imports: [ReactiveFormsModule],
@@ -64,16 +65,29 @@ const CODE_PAR_TYPE_BAC: Record<string, string> = {
               <option value="">Choisir une filière</option>@for (f of filieres(); track f.code) { <option [value]="f.code">{{ f.nom }}</option> }
             </select></label>
           </div>
-          @if (filiereSelectionnee(); as f) {
+          @if (filiereSelectionnee()) {
             <div class="notes" formArrayName="notes">
-              @for (matiere of f.matieres; track matiere.code; let mi = $index) {
-                @for (evaluation of evaluationsPour(matiere); track evaluation; let ei = $index) {
-                  <div class="note-row" [formGroupName]="indiceNote(mi, ei)">
-                    <div class="subject-evaluation"><strong>{{ matiere.nom }}</strong><span>{{ libelleEvaluation(evaluation) }}</span></div>
+              <div class="notes-section">
+                <h4 class="notes-title">Contrôle continu</h4>
+                @for (ligne of lignesNotes(true); track ligne.index) {
+                  <div class="note-row" [formGroupName]="ligne.index">
+                    <div class="subject-evaluation"><strong>{{ ligne.matiere.nom }}</strong></div>
                     <label class="field small"><span>Note /20</span><input type="number" min="0" max="20" step="0.01" formControlName="note" placeholder="Non passée" /></label>
-                    <button class="btn ghost clear-grade" type="button" (click)="notes.at(indiceNote(mi, ei)).get('note')?.setValue(null)" [attr.aria-label]="'Effacer la note ' + libelleEvaluation(evaluation) + ' : ' + matiere.nom">Effacer</button>
+                    <button class="btn ghost clear-grade" type="button" (click)="notes.at(ligne.index).get('note')?.setValue(null)" [attr.aria-label]="'Effacer la note de contrôle continu : ' + ligne.matiere.nom">Effacer</button>
                   </div>
                 }
+              </div>
+              @if (lignesNotes(false).length) {
+                <div class="notes-section">
+                  <h4 class="notes-title">Examens</h4>
+                  @for (ligne of lignesNotes(false); track ligne.index) {
+                    <div class="note-row" [formGroupName]="ligne.index">
+                      <div class="subject-evaluation"><strong>{{ ligne.matiere.nom }}</strong><span>{{ libelleEvaluation(ligne.evaluation) }}</span></div>
+                      <label class="field small"><span>Note /20</span><input type="number" min="0" max="20" step="0.01" formControlName="note" placeholder="Non passée" /></label>
+                      <button class="btn ghost clear-grade" type="button" (click)="notes.at(ligne.index).get('note')?.setValue(null)" [attr.aria-label]="'Effacer la note ' + libelleEvaluation(ligne.evaluation) + ' : ' + ligne.matiere.nom">Effacer</button>
+                    </div>
+                  }
+                </div>
               }
             </div>
           }
@@ -83,7 +97,16 @@ const CODE_PAR_TYPE_BAC: Record<string, string> = {
       @for (releve of releves(); track releve.id) {
         <article class="transcript-card"><header class="card-head"><div><h3>{{ nomFiliere(releve.filiereCode) }} — {{ releve.anneeScolaire }}</h3><p class="average">Moyenne : <strong>{{ fmt(releve.moyenne) }}</strong></p></div>
           <div class="card-actions"><button class="btn ghost" type="button" (click)="modifier(releve)">Modifier</button><button class="btn danger" type="button" (click)="supprimer(releve)">Supprimer</button></div></header>
-          <div class="table-scroll"><table><thead><tr><th>Matière</th><th>Note</th><th>Évaluation</th></tr></thead><tbody>@for (n of releve.notes; track n.id || n.matiereCode + n.typeEvaluation) {<tr><td>{{ n.matiere }}</td><td>{{ fmt(n.note) }}</td><td>{{ libelleEvaluation(n.typeEvaluation) }}</td></tr>}</tbody></table></div>
+          <div class="table-scroll"><table><thead><tr><th>Matière</th><th>Note</th><th>Évaluation</th></tr></thead><tbody>
+            @if (notesParType(releve, true).length) {
+              <tr class="group-row"><th colspan="3">Contrôle continu</th></tr>
+              @for (n of notesParType(releve, true); track n.id || n.matiereCode + n.typeEvaluation) {<tr><td>{{ n.matiere }}</td><td>{{ fmt(n.note) }}</td><td>{{ libelleEvaluation(n.typeEvaluation) }}</td></tr>}
+            }
+            @if (notesParType(releve, false).length) {
+              <tr class="group-row"><th colspan="3">Examens</th></tr>
+              @for (n of notesParType(releve, false); track n.id || n.matiereCode + n.typeEvaluation) {<tr><td>{{ n.matiere }}</td><td>{{ fmt(n.note) }}</td><td>{{ libelleEvaluation(n.typeEvaluation) }}</td></tr>}
+            }
+          </tbody></table></div>
         </article>
       }
       @if (error()) { <p class="error-banner" role="alert">{{ error() }}</p> }
@@ -91,7 +114,7 @@ const CODE_PAR_TYPE_BAC: Record<string, string> = {
   styles: [`
     .transcripts{margin-top:28px}.head,.card-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}.eyebrow{color:var(--teal);font-size:13px;font-weight:700;text-transform:uppercase}.intro,.average{color:var(--muted)}
     .transcript-card,.summary,.preview{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,3vw,26px);margin-bottom:16px}.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.summary-grid span{color:var(--muted)}.summary-grid strong{display:block;color:var(--navy);font-size:20px}.chip{display:inline-block;margin:4px;padding:5px 9px;background:var(--mint);border-radius:12px;font-size:13px}.subject-list{display:flex;flex-wrap:wrap;gap:4px}
-    .strand-picker{max-width:460px;margin:0 0 16px}.selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}.field input,.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit;font-weight:400}.notes{display:flex;flex-direction:column;gap:10px}.note-row{display:grid;grid-template-columns:minmax(150px,1fr) 130px 75px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.subject-evaluation{display:flex;flex-direction:column;gap:4px}.subject-evaluation span{color:var(--muted);font-size:13px}.small{max-width:130px}.clear-grade{align-self:end}.editor-actions,.card-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.btn.danger{color:#a01818}.error-banner{color:#a01818}.notice{padding:12px;background:var(--mint);border-radius:9px}@media(max-width:700px){.selectors{grid-template-columns:1fr}.note-row{grid-template-columns:1fr 1fr}.subject-evaluation{grid-column:1/-1}}
+    .strand-picker{max-width:460px;margin:0 0 16px}.selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}.field input,.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit;font-weight:400}.notes{display:flex;flex-direction:column;gap:10px}.notes-section{display:flex;flex-direction:column;gap:10px}.notes-title{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal)}.note-row{display:grid;grid-template-columns:minmax(150px,1fr) 130px 75px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.subject-evaluation{display:flex;flex-direction:column;gap:4px}.subject-evaluation span{color:var(--muted);font-size:13px}.small{max-width:130px}.clear-grade{align-self:end}.editor-actions,.card-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.group-row th{padding-top:16px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--teal)}.btn.danger{color:#a01818}.error-banner{color:#a01818}.notice{padding:12px;background:var(--mint);border-radius:9px}@media(max-width:700px){.selectors{grid-template-columns:1fr}.note-row{grid-template-columns:1fr 1fr}.subject-evaluation{grid-column:1/-1}}
   `],
 })
 export class StudentTranscriptsComponent implements OnInit, OnChanges {
@@ -133,9 +156,19 @@ export class StudentTranscriptsComponent implements OnInit, OnChanges {
       ? ['CONTROLE_CONTINU']
       : ['CONTROLE_CONTINU', matiere.evaluation];
   }
-  indiceNote(indiceMatiere: number, indiceEvaluation: number): number {
-    const matieres = this.filiereSelectionnee()?.matieres ?? [];
-    return matieres.slice(0, indiceMatiere).reduce((total, matiere) => total + this.evaluationsPour(matiere).length, 0) + indiceEvaluation;
+  lignesNotes(controle: boolean): LigneNote[] {
+    const lignes: LigneNote[] = [];
+    let index = 0;
+    for (const matiere of this.filiereSelectionnee()?.matieres ?? []) {
+      for (const evaluation of this.evaluationsPour(matiere)) {
+        if ((evaluation === 'CONTROLE_CONTINU') === controle) lignes.push({ matiere, evaluation, index });
+        index++;
+      }
+    }
+    return lignes;
+  }
+  notesParType(releve: ReleveNotes, controle: boolean) {
+    return releve.notes.filter(n => (n.typeEvaluation === 'CONTROLE_CONTINU') === controle);
   }
   groupeNote() { return this.fb.group({ matiereCode: '', matiere: '', note: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(20)]), noteMax: 20, coefficient: this.fb.control<number>(1, [Validators.required, Validators.min(0.01)]), typeEvaluation: this.fb.nonNullable.control<TypeEvaluation>('CONTROLE_CONTINU') }); }
   construireNotes() { this.notes.clear(); for (const m of this.filiereSelectionnee()?.matieres ?? []) for (const evaluation of this.evaluationsPour(m)) this.notes.push(this.groupePourMatiere(m, evaluation)); }

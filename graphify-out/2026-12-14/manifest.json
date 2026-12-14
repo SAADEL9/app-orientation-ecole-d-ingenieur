@@ -90,9 +90,9 @@
     "semantic_hash": "e610bc330e5bccec9c38758d1ad0a35a"
   },
   "frontend/src/app/navbar/navbar.component.ts": {
-    "mtime": 1797243807.4033988,
-    "seen": 1797244176.194313,
-    "ast_hash": "093e91ef96cd619562fa8693e8ffb738",
+    "mtime": 1797244312.6174107,
+    "seen": 1797244422.807701,
+    "ast_hash": "e9a4e78131ccfbd31a66fab881819996",
     "semantic_hash": ""
   },
   "frontend/src/app/stats/stats.component.ts": {

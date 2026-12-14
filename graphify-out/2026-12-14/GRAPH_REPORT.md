@@ -1,7 +1,7 @@
 # Graph Report - pfa  (2026-12-14)
 
 ## Corpus Check
-- 219 files · ~54,643 words
+- 219 files · ~54,607 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 67 file(s) not represented in the graph (top: (none) 37, .properties 18, .cmd 9)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `437b428c`
+- Built from commit: `ef22d986`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -289,7 +289,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `AuthService` be split into smaller, more focused modules?**
   _Cohesion score 0.11052631578947368 - nodes in this community are weakly interconnected._
 - **Why does `EcoleIngenieur` connect `EcoleIngenieur` to `.ecole`, `Filiere`, `PasswordResetService`, `org.junit.jupiter.api.Test`, `list`, `.toDetail`, `FiliereServiceTest.java`, `TASKS – Consultation du catalogue (RF6 à RF10) – `catalog-service``, `EcoleIngenieur.java`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `User` be split into smaller, more focused modules?**
   _Cohesion score 0.14112903225806453 - nodes in this community are weakly interconnected._
 - **Why does `@angular/core` connect `@angular/core` to `app.routes.ts`, `admin.component.ts`, `package.json`, `student-transcripts.component.ts`, `app.component.ts`, `google-sign-in-button.component.ts`, `student-profile.component.ts`?**

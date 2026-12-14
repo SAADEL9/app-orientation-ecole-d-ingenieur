@@ -40,6 +40,16 @@ describe('StudentTranscriptsComponent', () => {
     expect(payload.filiereCode).toBe('1BAC-SM'); expect(payload.notes[0].matiereCode).toBe('MATH'); expect(payload.notes[0].note).toBe(18);
     expect(payload.notes[3].matiereCode).toBe('FR'); expect(payload.notes[3].typeEvaluation).toBe('EXAMEN_REGIONAL');
   });
+  it('regroupe les notes du contrôle continu et les examens dans deux sections', () => {
+    const fixture = creer(); const c = fixture.componentInstance;
+    c.ajouter(); c.form.controls.filiereCode.setValue('1BAC-SM'); c.filiereChange(); fixture.detectChanges();
+    const sections = [...fixture.nativeElement.querySelectorAll('.notes-section')] as HTMLElement[];
+    expect(sections.map(s => s.querySelector('.notes-title')?.textContent?.trim())).toEqual(['Contrôle continu', 'Examens']);
+    expect(sections[0].querySelectorAll('.note-row').length).toBe(3);
+    expect(sections[1].querySelectorAll('.note-row').length).toBe(1);
+    expect(c.lignesNotes(true).map(l => l.index)).toEqual([0, 1, 2]);
+    expect(c.lignesNotes(false).map(l => l.index)).toEqual([3]);
+  });
   it('prépare le contrôle continu et l’examen national pour les matières de deuxième Bac', () => {
     const c = creer().componentInstance;
     expect(c.evaluationsPour({ code: 'MATH', nom: 'Mathématiques', categorie: 'MATHEMATIQUES', evaluation: 'EXAMEN_NATIONAL', coefficient: 1 }))
