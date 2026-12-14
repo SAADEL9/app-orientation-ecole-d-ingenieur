@@ -36,6 +36,7 @@ public class ProfileController {
     @Operation(
             summary = "Consulter son profil",
             description = "Retourne le profil de l'étudiant identifié par le JWT. "
+                    + "La moyenne est calculée à partir de ses relevés de notes. "
                     + "Si aucun profil n'existe encore, les champs sont nuls et complet vaut false."
     )
     @ApiResponse(responseCode = "200", description = "Profil de l'étudiant connecté")
@@ -57,12 +58,13 @@ public class ProfileController {
     @Operation(
             summary = "Modifier son profil",
             description = "Crée ou met à jour le profil de l'étudiant connecté. "
-                    + "La moyenne doit être comprise entre 0 et 20."
+                    + "La moyenne calculée n'est pas saisie ici : elle est calculée à partir des relevés de notes. "
+                    + "Les moyennes du bac (générale, examen régional, examen national) sont saisies entre 0 et 20."
     )
     @ApiResponse(responseCode = "200", description = "Profil enregistré")
     @ApiResponse(
             responseCode = "400",
-            description = "Champ obligatoire manquant, trop long, ou moyenne hors de l'intervalle 0–20",
+            description = "Champ obligatoire manquant, trop long ou note hors de l'intervalle 0–20",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class))
     )
     @ApiResponse(

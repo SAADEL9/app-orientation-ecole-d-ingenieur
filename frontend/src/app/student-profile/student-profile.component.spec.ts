@@ -4,30 +4,60 @@ import { of, throwError } from 'rxjs';
 import { fr } from '../i18n/fr';
 import { StudentProfileComponent } from './student-profile.component';
 import { StudentProfileService } from './student-profile.service';
+import { FiliereBac, ReleveNotesService } from './releve-notes.service';
 
 describe('StudentProfileComponent', () => {
-  let service: jasmine.SpyObj<StudentProfileService>;
+  let profilService: jasmine.SpyObj<StudentProfileService>;
+  let releveService: jasmine.SpyObj<ReleveNotesService>;
 
   const profil = {
-    niveauEtudes: 'Bac+2',
-    typeBacOuDiplome: 'Bac sciences maths',
+    typeBacOuDiplome: 'Sciences Mathématiques A',
+    anneeBac: 2024,
+    mentionBac: 'Très bien',
+    moyenneBac: 16.5,
+    moyenneExamenRegional: 15.75,
+    moyenneExamenNational: 17.25,
     moyenne: 15.5,
     ville: 'Rabat',
     complet: true,
     modifieLe: '2026-12-13T10:00:00Z',
   };
+  const filieres: FiliereBac[] = [
+    { code: '2BAC-SMA', nom: 'Sciences Mathématiques A (SMA)', niveau: 'DEUXIEME_BAC', matieres: [
+      { code: 'MATH', nom: 'Mathématiques', categorie: 'MATHEMATIQUES', evaluation: 'EXAMEN_NATIONAL', coefficient: 1 },
+      { code: 'PC', nom: 'Physique-Chimie', categorie: 'PHYSIQUE_CHIMIE', evaluation: 'EXAMEN_NATIONAL', coefficient: 1 },
+    ] },
+    { code: '2BAC-SMB', nom: 'Sciences Mathématiques B (SMB)', niveau: 'DEUXIEME_BAC', matieres: [
+      { code: 'MATH', nom: 'Mathématiques', categorie: 'MATHEMATIQUES', evaluation: 'EXAMEN_NATIONAL', coefficient: 1 },
+      { code: 'SI', nom: "Sciences de l'ingénieur", categorie: 'SCIENCES_INGENIEUR', evaluation: 'EXAMEN_NATIONAL', coefficient: 1 },
+    ] },
+  ];
 
   beforeEach(async () => {
-    service = jasmine.createSpyObj<StudentProfileService>('StudentProfileService', [
+    profilService = jasmine.createSpyObj<StudentProfileService>('StudentProfileService', [
       'charger',
       'enregistrer',
     ]);
-    service.charger.and.returnValue(of(profil));
-    service.enregistrer.and.returnValue(of(profil));
+    profilService.charger.and.returnValue(of(profil));
+    profilService.enregistrer.and.returnValue(of(profil));
+
+    releveService = jasmine.createSpyObj<ReleveNotesService>('ReleveNotesService', [
+      'filieres',
+      'lister',
+      'resume',
+      'enregistrer',
+      'supprimer',
+    ]);
+    releveService.filieres.and.returnValue(of(filieres));
+    releveService.lister.and.returnValue(of([]));
+    releveService.resume.and.returnValue(of({ moyenneGenerale: null, moyennePremiereBac: null, moyenneDeuxiemeBac: null, progression: null, moyennesParCategorie: [], meilleuresMatieres: [] }));
 
     await TestBed.configureTestingModule({
       imports: [StudentProfileComponent],
-      providers: [{ provide: StudentProfileService, useValue: service }],
+      providers: [
+        { provide: StudentProfileService, useValue: profilService },
+        { provide: ReleveNotesService, useValue: releveService },
+      ],
     }).compileComponents();
   });
 
@@ -37,52 +67,137 @@ describe('StudentProfileComponent', () => {
     return fixture;
   }
 
-  it('charge le profil et préremplit le formulaire', () => {
+  it('affiche les informations en lecture seule par défaut', () => {
     const fixture = creer();
-    const composant = fixture.componentInstance;
+    const texte = fixture.nativeElement.textContent as string;
 
-    expect(service.charger).toHaveBeenCalled();
-    expect(composant.form.value.niveauEtudes).toBe('Bac+2');
-    expect(composant.form.value.moyenne).toBe(15.5);
-    expect(composant.complet()).toBeTrue();
+    expect(profilService.charger).toHaveBeenCalled();
+    expect(fixture.componentInstance.edition()).toBeFalse();
+    expect(texte).toContain('Sciences Mathématiques A');
+    expect(texte).toContain('2024');
+    expect(texte).toContain('Très bien');
+    expect(texte).toContain('16,50 / 20');
+    expect(texte).toContain('15,75 / 20');
+    expect(texte).toContain('17,25 / 20');
+    expect(texte).toContain('Rabat');
+    expect(texte).toContain('15,50');
+    expect(texte).toContain(fr.profile.actions.edit);
   });
 
-  it('refuse une moyenne hors de l’intervalle 0–20', () => {
+  it('affiche le formulaire après un clic sur Modifier', () => {
     const fixture = creer();
     const composant = fixture.componentInstance;
 
-    composant.form.patchValue({ moyenne: 21 });
-    expect(composant.form.valid).toBeFalse();
+    composant.ouvrirEdition();
+    fixture.detectChanges();
 
-    composant.submit();
-
-    expect(composant.form.get('moyenne')?.touched).toBeTrue();
-    expect(service.enregistrer).not.toHaveBeenCalled();
+    expect(composant.edition()).toBeTrue();
+    expect(fixture.nativeElement.querySelector('form')).not.toBeNull();
   });
 
-  it('enregistre un formulaire valide', () => {
+  it('propose les types de bac dans une liste déroulante', () => {
     const fixture = creer();
     const composant = fixture.componentInstance;
 
-    composant.form.patchValue({ moyenne: 16.25, ville: 'Casablanca' });
+    composant.ouvrirEdition();
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('select') as HTMLSelectElement;
+    const options = Array.from(select.options).map((option) => option.value);
+
+    expect(options).toContain('Sciences Mathématiques A');
+    expect(options).toContain('Sciences et Technologies');
+    expect(options).toContain('Sciences Agronomiques');
+    expect(options).not.toContain('Sciences Économiques');
+    expect(options).not.toContain('Lettres');
+  });
+
+  it('affiche automatiquement les matières correspondant au type choisi', () => {
+    const fixture = creer();
+    const composant = fixture.componentInstance;
+    composant.ouvrirEdition();
+    composant.form.controls.typeBacOuDiplome.setValue('Sciences Mathématiques B');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain("Sciences de l'ingénieur");
+    expect(fixture.nativeElement.textContent).not.toContain('Physique-Chimie');
+  });
+
+  it('refuse un champ obligatoire vide', () => {
+    const fixture = creer();
+    const composant = fixture.componentInstance;
+
+    composant.ouvrirEdition();
+    composant.form.patchValue({ typeBacOuDiplome: '' });
     composant.submit();
 
-    expect(service.enregistrer).toHaveBeenCalledWith({
-      niveauEtudes: 'Bac+2',
-      typeBacOuDiplome: 'Bac sciences maths',
-      moyenne: 16.25,
+    expect(composant.form.get('typeBacOuDiplome')?.touched).toBeTrue();
+    expect(profilService.enregistrer).not.toHaveBeenCalled();
+  });
+
+  it('enregistre un formulaire valide sans envoyer de moyenne', () => {
+    const fixture = creer();
+    const composant = fixture.componentInstance;
+
+    composant.ouvrirEdition();
+    composant.form.patchValue({ ville: 'Casablanca' });
+    composant.submit();
+
+    expect(profilService.enregistrer).toHaveBeenCalledWith({
+      typeBacOuDiplome: 'Sciences Mathématiques A',
       ville: 'Casablanca',
+      anneeBac: 2024,
+      mentionBac: 'Très bien',
+      moyenneBac: 16.5,
+      moyenneExamenRegional: 15.75,
+      moyenneExamenNational: 17.25,
     });
+    expect(composant.edition()).toBeFalse();
     expect(composant.success()).toBeTrue();
+  });
+
+  it('refuse une moyenne hors de 0 et 20', () => {
+    const fixture = creer();
+    const composant = fixture.componentInstance;
+
+    composant.ouvrirEdition();
+    composant.form.patchValue({ moyenneExamenNational: 25 });
+    composant.submit();
+
+    expect(composant.form.get('moyenneExamenNational')?.touched).toBeTrue();
+    expect(profilService.enregistrer).not.toHaveBeenCalled();
+  });
+
+  it('affiche un état vide quand le profil est absent', () => {
+    profilService.charger.and.returnValue(
+      of({
+        typeBacOuDiplome: null,
+        anneeBac: null,
+        mentionBac: null,
+        moyenneBac: null,
+        moyenneExamenRegional: null,
+        moyenneExamenNational: null,
+        moyenne: null,
+        ville: null,
+        complet: false,
+        modifieLe: null,
+      })
+    );
+    const fixture = creer();
+    const texte = fixture.nativeElement.textContent as string;
+
+    expect(texte).toContain(fr.profile.empty);
+    expect(texte).toContain(fr.profile.emptyCta);
   });
 
   it('affiche le message adapté quand l’accès est refusé', () => {
     const fixture = creer();
     const composant = fixture.componentInstance;
-    service.enregistrer.and.returnValue(
+    profilService.enregistrer.and.returnValue(
       throwError(() => new HttpErrorResponse({ status: 403 }))
     );
 
+    composant.ouvrirEdition();
     composant.submit();
 
     expect(composant.error()).toBe(fr.common.forbidden);

@@ -31,11 +31,22 @@ public class StudentProfile {
     @Column(nullable = false, length = 150)
     private String typeBacOuDiplome;
 
-    @Column(nullable = false, precision = 4, scale = 2)
-    private BigDecimal moyenne;
-
     @Column(nullable = false, length = 100)
     private String ville;
+
+    private Integer anneeBac;
+
+    @Column(length = 50)
+    private String mentionBac;
+
+    @Column(precision = 4, scale = 2)
+    private BigDecimal moyenneBac;
+
+    @Column(precision = 4, scale = 2)
+    private BigDecimal moyenneExamenRegional;
+
+    @Column(precision = 4, scale = 2)
+    private BigDecimal moyenneExamenNational;
 
     @Column(nullable = false, updatable = false)
     private Instant creeLe;

@@ -74,7 +74,7 @@ class ProfileControllerTest {
         mockMvc.perform(get("/profile").with(jetonEtudiant()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complet").value(false))
-                .andExpect(jsonPath("$.niveauEtudes").doesNotExist());
+                .andExpect(jsonPath("$.niveauEtudes").value("Bac"));
 
         verify(profilService).obtenir(ETUDIANT);
     }
@@ -82,7 +82,9 @@ class ProfileControllerTest {
     @Test
     void enregistrer_avecDesValeursValides_renvoieLeProfilEnregistre() throws Exception {
         StudentProfileDto enregistre = new StudentProfileDto(
-                "Bac+2", "Bac sciences maths", new BigDecimal("15.50"), "Rabat", true,
+                "Bac", "Bac sciences maths", 2024, "Très bien",
+                new BigDecimal("16.50"), new BigDecimal("15.75"), new BigDecimal("17.25"),
+                new BigDecimal("15.50"), "Rabat", true,
                 Instant.parse("2026-12-13T10:00:00Z")
         );
         when(profilService.enregistrer(eq(ETUDIANT), any(StudentProfileRequest.class))).thenReturn(enregistre);
@@ -94,50 +96,43 @@ class ProfileControllerTest {
                                 {
                                   "niveauEtudes": "Bac+2",
                                   "typeBacOuDiplome": "Bac sciences maths",
-                                  "moyenne": 15.50,
-                                  "ville": "Rabat"
+                                  "ville": "Rabat",
+                                  "anneeBac": 2024,
+                                  "mentionBac": "Très bien",
+                                  "moyenneBac": 16.50,
+                                  "moyenneExamenRegional": 15.75,
+                                  "moyenneExamenNational": 17.25
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complet").value(true))
-                .andExpect(jsonPath("$.niveauEtudes").value("Bac+2"))
+                .andExpect(jsonPath("$.niveauEtudes").value("Bac"))
                 .andExpect(jsonPath("$.moyenne").value(15.50))
+                .andExpect(jsonPath("$.anneeBac").value(2024))
+                .andExpect(jsonPath("$.mentionBac").value("Très bien"))
+                .andExpect(jsonPath("$.moyenneBac").value(16.50))
+                .andExpect(jsonPath("$.moyenneExamenRegional").value(15.75))
+                .andExpect(jsonPath("$.moyenneExamenNational").value(17.25))
                 .andExpect(jsonPath("$.ville").value("Rabat"));
 
         ArgumentCaptor<StudentProfileRequest> captor = ArgumentCaptor.forClass(StudentProfileRequest.class);
         verify(profilService).enregistrer(eq(ETUDIANT), captor.capture());
-        assertThat(captor.getValue().moyenne()).isEqualByComparingTo("15.50");
+        assertThat(captor.getValue().niveauEtudes()).isEqualTo("Bac+2");
+        assertThat(captor.getValue().anneeBac()).isEqualTo(2024);
+        assertThat(captor.getValue().moyenneBac()).isEqualByComparingTo("16.50");
     }
 
     @Test
-    void enregistrer_avecUneMoyenneSuperieureA20_renvoie400() throws Exception {
+    void enregistrer_avecUneMoyenneHorsBornes_renvoie400() throws Exception {
         mockMvc.perform(put("/profile")
                         .with(jetonEtudiant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "niveauEtudes": "Bac+2",
-                                  "typeBacOuDiplome": "Bac sciences maths",
-                                  "moyenne": 20.01,
-                                  "ville": "Rabat"
-                                }
-                                """))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(profilService);
-    }
-
-    @Test
-    void enregistrer_avecUneMoyenneNegative_renvoie400() throws Exception {
-        mockMvc.perform(put("/profile")
-                        .with(jetonEtudiant())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "niveauEtudes": "Bac+2",
-                                  "typeBacOuDiplome": "Bac sciences maths",
-                                  "moyenne": -1,
-                                  "ville": "Rabat"
+                                  "niveauEtudes": "Bac",
+                                  "typeBacOuDiplome": "SVT",
+                                  "ville": "Rabat",
+                                  "moyenneBac": 25
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
@@ -152,9 +147,7 @@ class ProfileControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "niveauEtudes": "   ",
-                                  "typeBacOuDiplome": "Bac sciences maths",
-                                  "moyenne": 15,
+                                  "typeBacOuDiplome": "   ",
                                   "ville": "Rabat"
                                 }
                                 """))

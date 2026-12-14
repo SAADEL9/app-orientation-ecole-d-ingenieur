@@ -8,8 +8,12 @@ describe('StudentProfileService', () => {
   let http: HttpTestingController;
 
   const profil = {
-    niveauEtudes: 'Bac+2',
-    typeBacOuDiplome: 'Bac sciences maths',
+    typeBacOuDiplome: 'Sciences Mathématiques A',
+    anneeBac: 2024,
+    mentionBac: 'Très bien',
+    moyenneBac: 16.5,
+    moyenneExamenRegional: 15.75,
+    moyenneExamenNational: 17.25,
     moyenne: 15.5,
     ville: 'Rabat',
     complet: true,
@@ -39,10 +43,13 @@ describe('StudentProfileService', () => {
 
   it('enregistre le profil avec PUT et le corps attendu', () => {
     const payload = {
-      niveauEtudes: 'Bac+2',
-      typeBacOuDiplome: 'Bac sciences maths',
-      moyenne: 15.5,
+      typeBacOuDiplome: 'Sciences Mathématiques A',
       ville: 'Rabat',
+      anneeBac: 2024,
+      mentionBac: 'Très bien',
+      moyenneBac: 16.5,
+      moyenneExamenRegional: 15.75,
+      moyenneExamenNational: 17.25,
     };
 
     service.enregistrer(payload).subscribe();

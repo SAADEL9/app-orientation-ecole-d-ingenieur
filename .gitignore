@@ -77,6 +77,12 @@ qdrant_storage/
 nbproject/
 
 # ============================================
+# graphify
+# ============================================
+# Cache régénéré localement : pas besoin de le versionner.
+graphify-out/cache/
+
+# ============================================
 # OS files
 # ============================================
 .DS_Store

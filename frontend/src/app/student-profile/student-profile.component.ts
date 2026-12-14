@@ -1,16 +1,37 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { fr } from '../i18n/fr';
-import { StudentProfileService } from './student-profile.service';
+import { StudentProfile, StudentProfileService } from './student-profile.service';
+import { StudentTranscriptsComponent } from './student-transcripts.component';
 
-type ChampProfil = 'niveauEtudes' | 'typeBacOuDiplome' | 'moyenne' | 'ville';
+type ChampProfil =
+  | 'typeBacOuDiplome'
+  | 'ville'
+  | 'anneeBac'
+  | 'mentionBac'
+  | 'moyenneBac'
+  | 'moyenneExamenRegional'
+  | 'moyenneExamenNational';
+
+const TYPES_BAC = [
+  'Sciences Mathématiques',
+  'Sciences Expérimentales',
+  'Sciences et Technologies',
+  'Sciences Mathématiques A',
+  'Sciences Mathématiques B',
+  'Sciences Physiques',
+  'Sciences de la Vie et de la Terre',
+  'Sciences Agronomiques',
+  'Sciences et Technologies Électriques',
+  'Sciences et Technologies Mécaniques',
+];
 
 @Component({
   selector: 'app-student-profile',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, StudentTranscriptsComponent],
   template: `
     <section class="profile-page container">
       <header class="intro">
@@ -19,92 +40,215 @@ type ChampProfil = 'niveauEtudes' | 'typeBacOuDiplome' | 'moyenne' | 'ville';
         <p>{{ text.profile.intro }}</p>
       </header>
 
-      <div class="profile-card">
-        @if (loading()) {
+      @if (loading()) {
+        <div class="profile-card">
           <p role="status">{{ text.profile.messages.loading }}</p>
-        } @else {
-          @if (!complet()) {
-            <p class="notice">{{ text.profile.empty }}</p>
+        </div>
+      } @else {
+        <div class="profile-card">
+          @if (!edition()) {
+            <header class="card-head">
+              <h2>{{ text.profile.sections.informations }}</h2>
+              @if (complet()) {
+                <button class="btn ghost" type="button" (click)="ouvrirEdition()">
+                  {{ text.profile.actions.edit }}
+                </button>
+              }
+            </header>
+
+            @if (!complet()) {
+              <p class="notice">{{ text.profile.empty }}</p>
+              <button class="btn primary" type="button" (click)="ouvrirEdition()">
+                {{ text.profile.emptyCta }}
+              </button>
+            } @else {
+              <h3 class="section-title">{{ text.profile.sections.bac }}</h3>
+              <dl class="details">
+                <div>
+                  <dt>{{ text.profile.fields.typeBacOuDiplome }}</dt>
+                  <dd>{{ profil()?.typeBacOuDiplome ?? '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ text.profile.fields.anneeBac }}</dt>
+                  <dd>{{ profil()?.anneeBac ?? '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ text.profile.fields.mentionBac }}</dt>
+                  <dd>{{ profil()?.mentionBac ?? '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ text.profile.fields.moyenneBac }}</dt>
+                  <dd>{{ noteAffichee(profil()?.moyenneBac) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ text.profile.fields.moyenneExamenRegional }}</dt>
+                  <dd>{{ noteAffichee(profil()?.moyenneExamenRegional) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ text.profile.fields.moyenneExamenNational }}</dt>
+                  <dd>{{ noteAffichee(profil()?.moyenneExamenNational) }}</dd>
+                </div>
+              </dl>
+
+              <h3 class="section-title">{{ text.profile.sections.autres }}</h3>
+              <dl class="details">
+                <div>
+                  <dt>{{ text.profile.fields.ville }}</dt>
+                  <dd>{{ profil()?.ville ?? '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ text.profile.fields.moyenne }}</dt>
+                  <dd class="moyenne">{{ moyenneAffichee() }}</dd>
+                </div>
+              </dl>
+              <p class="hint">{{ text.profile.hints.moyenne }}</p>
+              @if (profil()?.moyenne == null) {
+                <p class="notice">{{ text.profile.messages.noMoyenne }}</p>
+              }
+            }
+          } @else {
+            <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+              <h2>{{ text.profile.sections.informations }}</h2>
+
+              <h3 class="section-title">{{ text.profile.sections.bac }}</h3>
+              <div class="grid">
+                <label class="field">
+                  <span>{{ text.profile.fields.typeBacOuDiplome }} <em aria-hidden="true">*</em></span>
+                  <select
+                    formControlName="typeBacOuDiplome"
+                    [attr.aria-invalid]="champInvalide('typeBacOuDiplome')"
+                  >
+                    <option value="" disabled>{{ text.profile.placeholders.typeBacOuDiplome }}</option>
+                    @for (type of typesBacAffiches(); track type) {
+                      <option [value]="type">{{ type }}</option>
+                    }
+                  </select>
+                  @if (champInvalide('typeBacOuDiplome')) {
+                    <small class="error">{{ messageErreurChamp('typeBacOuDiplome') }}</small>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>{{ text.profile.fields.anneeBac }}</span>
+                  <input
+                    type="number"
+                    formControlName="anneeBac"
+                    min="1950"
+                    [max]="anneeMax"
+                    step="1"
+                    inputmode="numeric"
+                    [attr.aria-invalid]="champInvalide('anneeBac')"
+                  />
+                  @if (champInvalide('anneeBac')) {
+                    <small class="error">{{ messageErreurChamp('anneeBac') }}</small>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>{{ text.profile.fields.mentionBac }}</span>
+                  <input
+                    type="text"
+                    formControlName="mentionBac"
+                    maxlength="50"
+                    [attr.aria-invalid]="champInvalide('mentionBac')"
+                    autocomplete="off"
+                  />
+                  @if (champInvalide('mentionBac')) {
+                    <small class="error">{{ messageErreurChamp('mentionBac') }}</small>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>{{ text.profile.fields.moyenneBac }}</span>
+                  <input
+                    type="number"
+                    formControlName="moyenneBac"
+                    min="0"
+                    max="20"
+                    step="0.01"
+                    inputmode="decimal"
+                    [attr.aria-invalid]="champInvalide('moyenneBac')"
+                  />
+                  @if (champInvalide('moyenneBac')) {
+                    <small class="error">{{ messageErreurChamp('moyenneBac') }}</small>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>{{ text.profile.fields.moyenneExamenRegional }}</span>
+                  <input
+                    type="number"
+                    formControlName="moyenneExamenRegional"
+                    min="0"
+                    max="20"
+                    step="0.01"
+                    inputmode="decimal"
+                    [attr.aria-invalid]="champInvalide('moyenneExamenRegional')"
+                  />
+                  @if (champInvalide('moyenneExamenRegional')) {
+                    <small class="error">{{ messageErreurChamp('moyenneExamenRegional') }}</small>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>{{ text.profile.fields.moyenneExamenNational }}</span>
+                  <input
+                    type="number"
+                    formControlName="moyenneExamenNational"
+                    min="0"
+                    max="20"
+                    step="0.01"
+                    inputmode="decimal"
+                    [attr.aria-invalid]="champInvalide('moyenneExamenNational')"
+                  />
+                  @if (champInvalide('moyenneExamenNational')) {
+                    <small class="error">{{ messageErreurChamp('moyenneExamenNational') }}</small>
+                  }
+                </label>
+              </div>
+
+              <h3 class="section-title">{{ text.profile.sections.autres }}</h3>
+              <div class="grid">
+                <label class="field">
+                  <span>{{ text.profile.fields.ville }} <em aria-hidden="true">*</em></span>
+                  <input
+                    type="text"
+                    formControlName="ville"
+                    [placeholder]="text.profile.placeholders.ville"
+                    [attr.aria-invalid]="champInvalide('ville')"
+                    autocomplete="address-level2"
+                  />
+                  @if (champInvalide('ville')) {
+                    <small class="error">{{ messageErreurChamp('ville') }}</small>
+                  }
+                </label>
+              </div>
+
+              <div class="actions">
+                <button class="btn ghost" type="button" (click)="annulerEdition()">
+                  {{ text.profile.actions.cancel }}
+                </button>
+                <button class="btn primary" type="submit" [disabled]="saving()">
+                  {{ saving() ? text.profile.actions.saving : text.profile.actions.save }}
+                </button>
+              </div>
+            </form>
           }
 
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="grid">
-              <label class="field">
-                <span>{{ text.profile.fields.niveauEtudes }} <em aria-hidden="true">*</em></span>
-                <input
-                  type="text"
-                  formControlName="niveauEtudes"
-                  [placeholder]="text.profile.placeholders.niveauEtudes"
-                  [attr.aria-invalid]="champInvalide('niveauEtudes')"
-                  autocomplete="off"
-                />
-                @if (champInvalide('niveauEtudes')) {
-                  <small class="error">{{ messageErreurChamp('niveauEtudes') }}</small>
-                }
-              </label>
+          @if (success()) {
+            <p class="success" role="status">{{ text.profile.messages.saved }}</p>
+          }
+          @if (error()) {
+            <p class="error-banner" role="alert">{{ error() }}</p>
+          }
+        </div>
 
-              <label class="field">
-                <span>{{ text.profile.fields.typeBacOuDiplome }} <em aria-hidden="true">*</em></span>
-                <input
-                  type="text"
-                  formControlName="typeBacOuDiplome"
-                  [placeholder]="text.profile.placeholders.typeBacOuDiplome"
-                  [attr.aria-invalid]="champInvalide('typeBacOuDiplome')"
-                  autocomplete="off"
-                />
-                @if (champInvalide('typeBacOuDiplome')) {
-                  <small class="error">{{ messageErreurChamp('typeBacOuDiplome') }}</small>
-                }
-              </label>
-
-              <label class="field">
-                <span>{{ text.profile.fields.moyenne }} <em aria-hidden="true">*</em></span>
-                <input
-                  type="number"
-                  formControlName="moyenne"
-                  min="0"
-                  max="20"
-                  step="0.01"
-                  inputmode="decimal"
-                  [attr.aria-invalid]="champInvalide('moyenne')"
-                  [attr.aria-describedby]="'moyenne-aide'"
-                />
-                <small id="moyenne-aide" class="hint">{{ text.profile.hints.moyenne }}</small>
-                @if (champInvalide('moyenne')) {
-                  <small class="error">{{ messageErreurChamp('moyenne') }}</small>
-                }
-              </label>
-
-              <label class="field">
-                <span>{{ text.profile.fields.ville }} <em aria-hidden="true">*</em></span>
-                <input
-                  type="text"
-                  formControlName="ville"
-                  [placeholder]="text.profile.placeholders.ville"
-                  [attr.aria-invalid]="champInvalide('ville')"
-                  autocomplete="address-level2"
-                />
-                @if (champInvalide('ville')) {
-                  <small class="error">{{ messageErreurChamp('ville') }}</small>
-                }
-              </label>
-            </div>
-
-            <div class="actions">
-              <button class="btn primary" type="submit" [disabled]="saving()">
-                {{ saving() ? text.profile.actions.saving : text.profile.actions.save }}
-              </button>
-            </div>
-
-            @if (success()) {
-              <p class="success" role="status">{{ text.profile.messages.saved }}</p>
-            }
-            @if (error()) {
-              <p class="error-banner" role="alert">{{ error() }}</p>
-            }
-          </form>
-        }
-      </div>
+        <app-student-transcripts
+          [typeBacSelectionne]="edition() ? form.controls.typeBacOuDiplome.value : profil()?.typeBacOuDiplome ?? null"
+          (typeBacSelectionneChange)="typeBacChoisi($event)"
+          (modifie)="rafraichirProfil()"
+        />
+      }
     </section>
   `,
   styles: [
@@ -115,20 +259,28 @@ type ChampProfil = 'niveauEtudes' | 'typeBacOuDiplome' | 'moyenne' | 'ville';
       h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 34px); }
       .intro p:last-child { margin: 0; color: var(--muted); line-height: 1.6; max-width: 640px; }
       .profile-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 36px); }
-      .notice { margin: 0 0 18px; padding: 12px 14px; border-radius: 10px; background: var(--mint); color: var(--navy); font-size: 14px; }
-      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+      h2 { margin: 0; font-size: 20px; }
+      .section-title { margin: 22px 0 0; font-size: 16px; color: var(--navy); }
+      .notice { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--mint); color: var(--navy); font-size: 14px; }
+      .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 0; }
+      .details div { margin: 0; }
+      dt { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+      dd { margin: 0; font-size: 17px; font-weight: 600; }
+      .moyenne { color: var(--teal); font-size: 22px; }
+      .hint { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
       .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
       .field em { color: #b00020; font-style: normal; }
-      .field input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 400; background: #fff; color: var(--text); }
-      .field input:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px rgba(27, 127, 158, .15); }
-      .field input[aria-invalid='true'] { border-color: #b00020; }
-      .hint { color: var(--muted); font-weight: 400; }
+      .field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 400; background: #fff; color: var(--text); }
+      .field input:focus, .field select:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px rgba(27, 127, 158, .15); }
+      .field input[aria-invalid='true'], .field select[aria-invalid='true'] { border-color: #b00020; }
       .error { color: #b00020; font-weight: 500; }
       .actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
       .success { margin: 16px 0 0; color: #136a3e; font-weight: 600; }
       .error-banner { margin: 16px 0 0; color: #b00020; font-weight: 600; }
       @media (max-width: 700px) {
-        .grid { grid-template-columns: 1fr; }
+        .grid, .details { grid-template-columns: 1fr; }
         .profile-page { margin: 20px auto; }
       }
     `,
@@ -142,23 +294,41 @@ export class StudentProfileComponent implements OnInit {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly success = signal(false);
-  readonly complet = signal(false);
   readonly error = signal('');
+  readonly edition = signal(false);
+  readonly profil = signal<StudentProfile | null>(null);
+  readonly complet = computed(() => this.profil()?.complet ?? false);
+  readonly anneeMax = new Date().getFullYear();
+  readonly typesBacAffiches = computed(() => {
+    const actuel = this.profil()?.typeBacOuDiplome;
+    return actuel && !TYPES_BAC.includes(actuel) ? [actuel, ...TYPES_BAC] : TYPES_BAC;
+  });
 
   readonly form = this.formBuilder.group({
-    niveauEtudes: ['', [Validators.required, Validators.maxLength(100)]],
     typeBacOuDiplome: ['', [Validators.required, Validators.maxLength(150)]],
-    moyenne: this.formBuilder.control<number | null>(null, [
-      Validators.required,
-      Validators.min(0),
-      Validators.max(20),
-    ]),
     ville: ['', [Validators.required, Validators.maxLength(100)]],
+    anneeBac: [null as number | null, [Validators.min(1950), Validators.max(this.anneeMax)]],
+    mentionBac: ['', [Validators.maxLength(50)]],
+    moyenneBac: [null as number | null, [Validators.min(0), Validators.max(20)]],
+    moyenneExamenRegional: [null as number | null, [Validators.min(0), Validators.max(20)]],
+    moyenneExamenNational: [null as number | null, [Validators.min(0), Validators.max(20)]],
   });
 
   ngOnInit() {
     this.charger();
-    this.form.valueChanges.subscribe(() => this.success.set(false));
+  }
+
+  ouvrirEdition() {
+    this.success.set(false);
+    this.error.set('');
+    this.remplirFormulaire(this.profil());
+    this.edition.set(true);
+  }
+
+  annulerEdition() {
+    this.edition.set(false);
+    this.remplirFormulaire(this.profil());
+    this.error.set('');
   }
 
   submit() {
@@ -174,25 +344,44 @@ export class StudentProfileComponent implements OnInit {
     this.saving.set(true);
     this.profilService
       .enregistrer({
-        niveauEtudes: valeurs.niveauEtudes ?? '',
         typeBacOuDiplome: valeurs.typeBacOuDiplome ?? '',
-        moyenne: Number(valeurs.moyenne),
         ville: valeurs.ville ?? '',
+        anneeBac: valeurs.anneeBac ?? null,
+        mentionBac: valeurs.mentionBac?.trim() || null,
+        moyenneBac: valeurs.moyenneBac ?? null,
+        moyenneExamenRegional: valeurs.moyenneExamenRegional ?? null,
+        moyenneExamenNational: valeurs.moyenneExamenNational ?? null,
       })
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: (profil) => {
-          this.complet.set(profil.complet);
-          this.form.patchValue({
-            niveauEtudes: profil.niveauEtudes ?? '',
-            typeBacOuDiplome: profil.typeBacOuDiplome ?? '',
-            moyenne: profil.moyenne,
-            ville: profil.ville ?? '',
-          });
+          this.profil.set(profil);
+          this.remplirFormulaire(profil);
+          this.edition.set(false);
           this.success.set(true);
         },
         error: (erreur: unknown) => this.error.set(this.messageErreur(erreur)),
       });
+  }
+
+  rafraichirProfil() {
+    this.charger(false);
+  }
+
+  typeBacChoisi(typeBac: string) {
+    if (this.edition()) {
+      this.form.controls.typeBacOuDiplome.setValue(typeBac);
+      this.form.controls.typeBacOuDiplome.markAsDirty();
+    }
+  }
+
+  moyenneAffichee(): string {
+    const moyenne = this.profil()?.moyenne;
+    return moyenne == null ? '—' : moyenne.toFixed(2).replace('.', ',');
+  }
+
+  noteAffichee(note: number | null | undefined): string {
+    return note == null ? '—' : `${note.toFixed(2).replace('.', ',')} / 20`;
   }
 
   champInvalide(champ: ChampProfil): boolean {
@@ -208,29 +397,43 @@ export class StudentProfileComponent implements OnInit {
     if (controle?.hasError('maxlength')) {
       return this.text.common.maxLength;
     }
+    if (controle?.hasError('min') || controle?.hasError('max')) {
+      return champ === 'anneeBac' ? this.text.common.invalidYear : this.text.common.noteRange;
+    }
     return this.text.common.invalid;
   }
 
-  private charger() {
-    this.loading.set(true);
-    this.error.set('');
+  private charger(montrerChargement = true) {
+    if (montrerChargement) {
+      this.loading.set(true);
+      this.error.set('');
+    }
     this.profilService
       .charger()
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (profil) => {
-          this.complet.set(profil.complet);
+          this.profil.set(profil);
           if (profil.complet) {
-            this.form.patchValue({
-              niveauEtudes: profil.niveauEtudes ?? '',
-              typeBacOuDiplome: profil.typeBacOuDiplome ?? '',
-              moyenne: profil.moyenne,
-              ville: profil.ville ?? '',
-            });
+            this.remplirFormulaire(profil);
           }
         },
         error: (erreur: unknown) => this.error.set(this.messageErreur(erreur)),
       });
+  }
+
+  private remplirFormulaire(profil: StudentProfile | null) {
+    this.form.patchValue({
+      typeBacOuDiplome: profil?.typeBacOuDiplome ?? '',
+      ville: profil?.ville ?? '',
+      anneeBac: profil?.anneeBac ?? null,
+      mentionBac: profil?.mentionBac ?? '',
+      moyenneBac: profil?.moyenneBac ?? null,
+      moyenneExamenRegional: profil?.moyenneExamenRegional ?? null,
+      moyenneExamenNational: profil?.moyenneExamenNational ?? null,
+    });
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
   }
 
   private messageErreur(erreur: unknown): string {

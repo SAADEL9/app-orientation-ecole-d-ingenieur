@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -16,11 +17,15 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 public class StudentProfileService {
 
+    private static final String NIVEAU_ETUDES_FIXE = "Bac";
+
     private final StudentProfileRepository profilRepository;
+    private final ReleveNotesService releveNotesService;
 
     public StudentProfileDto obtenir(UUID utilisateurId) {
+        BigDecimal moyenne = releveNotesService.moyenneGlobale(utilisateurId);
         return profilRepository.findById(utilisateurId)
-                .map(StudentProfileMapper::toDto)
+                .map(profil -> StudentProfileMapper.toDto(profil, moyenne))
                 .orElseGet(StudentProfileDto::vide);
     }
 
@@ -31,10 +36,19 @@ public class StudentProfileService {
             nouveau.setUtilisateurId(utilisateurId);
             return nouveau;
         });
-        profil.setNiveauEtudes(request.niveauEtudes().trim());
+        profil.setNiveauEtudes(NIVEAU_ETUDES_FIXE);
         profil.setTypeBacOuDiplome(request.typeBacOuDiplome().trim());
-        profil.setMoyenne(request.moyenne());
         profil.setVille(request.ville().trim());
-        return StudentProfileMapper.toDto(profilRepository.save(profil));
+        profil.setAnneeBac(request.anneeBac());
+        profil.setMentionBac(normaliser(request.mentionBac()));
+        profil.setMoyenneBac(request.moyenneBac());
+        profil.setMoyenneExamenRegional(request.moyenneExamenRegional());
+        profil.setMoyenneExamenNational(request.moyenneExamenNational());
+        StudentProfile enregistre = profilRepository.save(profil);
+        return StudentProfileMapper.toDto(enregistre, releveNotesService.moyenneGlobale(utilisateurId));
+    }
+
+    private static String normaliser(String valeur) {
+        return valeur == null || valeur.isBlank() ? null : valeur.trim();
     }
 }

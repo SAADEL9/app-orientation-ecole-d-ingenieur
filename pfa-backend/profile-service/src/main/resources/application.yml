@@ -42,3 +42,144 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Catalogue de référence des filières scientifiques et technologiques du Bac marocain.
+# Les matières, évaluations par défaut et coefficients sont des données configurables.
+# Coefficient 1 = valeur neutre initiale, à régler depuis ce catalogue selon le référentiel/session.
+# Le calendrier officiel 2026 confirme les matières des épreuves, mais ne publie pas les coefficients.
+catalogue-bac:
+  filieres:
+    - code: 1BAC-SM
+      nom: Sciences Mathématiques
+      niveau: PREMIERE_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: SVT, nom: Sciences de la Vie et de la Terre, categorie: SVT, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: HG, nom: Histoire-Géographie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 1BAC-SE
+      nom: Sciences Expérimentales
+      niveau: PREMIERE_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: SVT, nom: Sciences de la Vie et de la Terre, categorie: SVT, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: HG, nom: Histoire-Géographie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 1BAC-ST
+      nom: Sciences et Technologies
+      niveau: PREMIERE_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: SVT, nom: Sciences de la Vie et de la Terre, categorie: SVT, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: SI, nom: Sciences de l'ingénieur, categorie: SCIENCES_INGENIEUR, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: HG, nom: Histoire-Géographie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: EXAMEN_REGIONAL, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 2BAC-SMA
+      nom: Sciences Mathématiques A (SMA)
+      niveau: DEUXIEME_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: SVT, nom: Sciences de la Vie et de la Terre, categorie: SVT, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 2BAC-SMB
+      nom: Sciences Mathématiques B (SMB)
+      niveau: DEUXIEME_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: SI, nom: Sciences de l'ingénieur, categorie: SCIENCES_INGENIEUR, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 2BAC-PC
+      nom: Sciences Physiques (PC)
+      niveau: DEUXIEME_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: SVT, nom: Sciences de la Vie et de la Terre, categorie: SVT, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 2BAC-SVT
+      nom: Sciences de la Vie et de la Terre (SVT)
+      niveau: DEUXIEME_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: SVT, nom: Sciences de la Vie et de la Terre, categorie: SVT, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 2BAC-AGRO
+      nom: Sciences Agronomiques
+      niveau: DEUXIEME_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: SPA, nom: Sciences des plantes et des animaux, categorie: SCIENCES_AGRONOMIQUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 2BAC-STE
+      nom: Sciences et Technologies Électriques (STE)
+      niveau: DEUXIEME_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: SI, nom: Sciences de l'ingénieur, categorie: SCIENCES_INGENIEUR, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+    - code: 2BAC-STM
+      nom: Sciences et Technologies Mécaniques (STM)
+      niveau: DEUXIEME_BAC
+      matieres:
+        - { code: MATH, nom: Mathématiques, categorie: MATHEMATIQUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PC, nom: Physique-Chimie, categorie: PHYSIQUE_CHIMIE, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: SI, nom: Sciences de l'ingénieur, categorie: SCIENCES_INGENIEUR, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: FR, nom: Français, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: AR, nom: Arabe, categorie: LANGUES, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: ANG, nom: Anglais, categorie: LANGUES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: PHILO, nom: Philosophie, categorie: SCIENCES_HUMAINES, evaluation: EXAMEN_NATIONAL, coefficient: 1 }
+        - { code: ISLAM, nom: Éducation islamique, categorie: EDUCATION_ISLAMIQUE, evaluation: CONTROLE_CONTINU, coefficient: 1 }
+        - { code: EPS, nom: Éducation physique et sportive, categorie: EPS, evaluation: CONTROLE_CONTINU, coefficient: 1 }

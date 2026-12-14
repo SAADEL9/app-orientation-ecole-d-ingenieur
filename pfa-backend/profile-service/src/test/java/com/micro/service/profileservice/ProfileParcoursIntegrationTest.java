@@ -13,7 +13,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,53 +54,46 @@ class ProfileParcoursIntegrationTest extends AbstractPostgresTest {
                                 {
                                   "niveauEtudes": " Bac+2 ",
                                   "typeBacOuDiplome": "Bac sciences maths",
-                                  "moyenne": 16.25,
-                                  "ville": " Rabat "
+                                  "ville": " Rabat ",
+                                  "anneeBac": 2024,
+                                  "mentionBac": " Très bien ",
+                                  "moyenneBac": 16.50,
+                                  "moyenneExamenRegional": 15.75,
+                                  "moyenneExamenNational": 17.25
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complet").value(true))
-                .andExpect(jsonPath("$.niveauEtudes").value("Bac+2"))
-                .andExpect(jsonPath("$.moyenne").value(16.25))
-                .andExpect(jsonPath("$.ville").value("Rabat"));
+                .andExpect(jsonPath("$.niveauEtudes").value("Bac"))
+                .andExpect(jsonPath("$.ville").value("Rabat"))
+                .andExpect(jsonPath("$.anneeBac").value(2024))
+                .andExpect(jsonPath("$.mentionBac").value("Très bien"))
+                .andExpect(jsonPath("$.moyenneBac").value(16.50))
+                .andExpect(jsonPath("$.moyenneExamenRegional").value(15.75))
+                .andExpect(jsonPath("$.moyenneExamenNational").value(17.25));
 
         mockMvc.perform(get("/profile").with(etudiant(ETUDIANT_A)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complet").value(true))
-                .andExpect(jsonPath("$.typeBacOuDiplome").value("Bac sciences maths"));
+                .andExpect(jsonPath("$.typeBacOuDiplome").value("Bac sciences maths"))
+                .andExpect(jsonPath("$.moyenneBac").value(16.50));
 
         mockMvc.perform(get("/profile").with(etudiant(ETUDIANT_B)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complet").value(false))
-                .andExpect(jsonPath("$.niveauEtudes").doesNotExist());
+                .andExpect(jsonPath("$.niveauEtudes").value("Bac"));
 
         assertThat(profilRepository.findById(ETUDIANT_A)).isPresent();
         assertThat(profilRepository.findById(ETUDIANT_B)).isEmpty();
     }
 
     @Test
-    void moyenneHorsBornesEtChampsVidesSontRefuses() throws Exception {
+    void champsVidesSontRefuses() throws Exception {
         mockMvc.perform(put("/profile")
                         .with(etudiant(ETUDIANT_A))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"niveauEtudes":"Bac+2","typeBacOuDiplome":"Bac","moyenne":21,"ville":"Rabat"}
-                                """))
-                .andExpect(status().isBadRequest());
-
-        mockMvc.perform(put("/profile")
-                        .with(etudiant(ETUDIANT_A))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"niveauEtudes":"Bac+2","typeBacOuDiplome":"Bac","moyenne":-0.5,"ville":"Rabat"}
-                                """))
-                .andExpect(status().isBadRequest());
-
-        mockMvc.perform(put("/profile")
-                        .with(etudiant(ETUDIANT_A))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"niveauEtudes":"","typeBacOuDiplome":"Bac","moyenne":12,"ville":""}
+                                {"niveauEtudes":"","typeBacOuDiplome":"Bac","ville":""}
                                 """))
                 .andExpect(status().isBadRequest());
 
@@ -125,7 +117,7 @@ class ProfileParcoursIntegrationTest extends AbstractPostgresTest {
                         .with(etudiant(ETUDIANT_A))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"niveauEtudes":"Bac","typeBacOuDiplome":"Bac SVT","moyenne":12,"ville":"Fès"}
+                                {"niveauEtudes":"Bac","typeBacOuDiplome":"Bac SVT","ville":"Fès"}
                                 """))
                 .andExpect(status().isOk());
 
@@ -133,16 +125,13 @@ class ProfileParcoursIntegrationTest extends AbstractPostgresTest {
                         .with(etudiant(ETUDIANT_A))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"niveauEtudes":"Bac+1","typeBacOuDiplome":"Licence","moyenne":14.75,"ville":"Casablanca"}
+                                {"niveauEtudes":"Bac+1","typeBacOuDiplome":"Licence","ville":"Casablanca"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.niveauEtudes").value("Bac+1"))
+                .andExpect(jsonPath("$.niveauEtudes").value("Bac"))
                 .andExpect(jsonPath("$.ville").value("Casablanca"));
 
-        assertThat(profilRepository.findById(ETUDIANT_A))
-                .get()
-                .extracting(profil -> profil.getMoyenne())
-                .satisfies(moyenne -> assertThat((BigDecimal) moyenne).isEqualByComparingTo("14.75"));
+        assertThat(profilRepository.findById(ETUDIANT_A)).isPresent();
         assertThat(profilRepository.count()).isEqualTo(1);
     }
 

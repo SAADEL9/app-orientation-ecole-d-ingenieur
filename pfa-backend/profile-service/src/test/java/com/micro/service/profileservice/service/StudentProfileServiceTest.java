@@ -27,6 +27,9 @@ class StudentProfileServiceTest {
     @Mock
     private StudentProfileRepository profilRepository;
 
+    @Mock
+    private ReleveNotesService releveNotesService;
+
     @InjectMocks
     private StudentProfileService profilService;
 
@@ -39,65 +42,91 @@ class StudentProfileServiceTest {
         StudentProfileDto profil = profilService.obtenir(utilisateurId);
 
         assertThat(profil.complet()).isFalse();
-        assertThat(profil.niveauEtudes()).isNull();
+        assertThat(profil.niveauEtudes()).isEqualTo("Bac");
         assertThat(profil.moyenne()).isNull();
     }
 
     @Test
-    void retourneLeProfilExistant() {
-        StudentProfile entite = profil("Bac+2", "Bac sciences maths", "16.25", "Rabat");
+    void retourneLeProfilExistantAvecLaMoyenneDesReleves() {
+        StudentProfile entite = profil("Bac+2", "Bac sciences maths", "Rabat");
         when(profilRepository.findById(utilisateurId)).thenReturn(Optional.of(entite));
+        when(releveNotesService.moyenneGlobale(utilisateurId)).thenReturn(new BigDecimal("16.25"));
 
         StudentProfileDto profil = profilService.obtenir(utilisateurId);
 
         assertThat(profil.complet()).isTrue();
-        assertThat(profil.niveauEtudes()).isEqualTo("Bac+2");
+        assertThat(profil.niveauEtudes()).isEqualTo("Bac");
         assertThat(profil.moyenne()).isEqualByComparingTo("16.25");
         assertThat(profil.ville()).isEqualTo("Rabat");
+        assertThat(profil.anneeBac()).isEqualTo(2024);
+        assertThat(profil.mentionBac()).isEqualTo("Très bien");
+        assertThat(profil.moyenneBac()).isEqualByComparingTo("16.50");
+        assertThat(profil.moyenneExamenRegional()).isEqualByComparingTo("15.75");
+        assertThat(profil.moyenneExamenNational()).isEqualByComparingTo("17.25");
     }
 
     @Test
     void creeLeProfilEtNettoieLesEspaces() {
         when(profilRepository.findById(utilisateurId)).thenReturn(Optional.empty());
         when(profilRepository.save(any(StudentProfile.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(releveNotesService.moyenneGlobale(utilisateurId)).thenReturn(null);
 
         StudentProfileDto profil = profilService.enregistrer(utilisateurId,
-                new StudentProfileRequest("  Bac+2 ", " Bac sciences maths ", new BigDecimal("15.50"), " Rabat "));
+                new StudentProfileRequest("  Bac+2 ", " Bac sciences maths ", " Rabat ",
+                        2024, " Très bien ", new BigDecimal("16.50"),
+                        new BigDecimal("15.75"), new BigDecimal("17.25")));
 
         ArgumentCaptor<StudentProfile> captor = ArgumentCaptor.forClass(StudentProfile.class);
         verify(profilRepository).save(captor.capture());
         StudentProfile enregistre = captor.getValue();
         assertThat(enregistre.getUtilisateurId()).isEqualTo(utilisateurId);
-        assertThat(enregistre.getNiveauEtudes()).isEqualTo("Bac+2");
+        assertThat(enregistre.getNiveauEtudes()).isEqualTo("Bac");
         assertThat(enregistre.getTypeBacOuDiplome()).isEqualTo("Bac sciences maths");
         assertThat(enregistre.getVille()).isEqualTo("Rabat");
+        assertThat(enregistre.getAnneeBac()).isEqualTo(2024);
+        assertThat(enregistre.getMentionBac()).isEqualTo("Très bien");
+        assertThat(enregistre.getMoyenneBac()).isEqualByComparingTo("16.50");
+        assertThat(enregistre.getMoyenneExamenRegional()).isEqualByComparingTo("15.75");
+        assertThat(enregistre.getMoyenneExamenNational()).isEqualByComparingTo("17.25");
         assertThat(profil.complet()).isTrue();
+        assertThat(profil.moyenne()).isNull();
     }
 
     @Test
     void metAJourLeProfilExistantSansChangerLIdentifiant() {
-        StudentProfile existant = profil("Bac", "Bac SVT", "12.00", "Fès");
+        StudentProfile existant = profil("Bac", "Bac SVT", "Fès");
         when(profilRepository.findById(utilisateurId)).thenReturn(Optional.of(existant));
         when(profilRepository.save(existant)).thenReturn(existant);
+        when(releveNotesService.moyenneGlobale(utilisateurId)).thenReturn(new BigDecimal("14.75"));
 
         StudentProfileDto profil = profilService.enregistrer(utilisateurId,
-                new StudentProfileRequest("Bac+1", "Licence", new BigDecimal("14.75"), "Casablanca"));
+                new StudentProfileRequest("Bac+1", "Licence", "Casablanca",
+                        2025, "  Bien  ", new BigDecimal("14.00"), null, null));
 
         assertThat(existant.getUtilisateurId()).isEqualTo(utilisateurId);
-        assertThat(existant.getNiveauEtudes()).isEqualTo("Bac+1");
+        assertThat(existant.getNiveauEtudes()).isEqualTo("Bac");
         assertThat(existant.getTypeBacOuDiplome()).isEqualTo("Licence");
-        assertThat(existant.getMoyenne()).isEqualByComparingTo("14.75");
         assertThat(existant.getVille()).isEqualTo("Casablanca");
+        assertThat(existant.getAnneeBac()).isEqualTo(2025);
+        assertThat(existant.getMentionBac()).isEqualTo("Bien");
+        assertThat(existant.getMoyenneBac()).isEqualByComparingTo("14.00");
+        assertThat(existant.getMoyenneExamenRegional()).isNull();
+        assertThat(existant.getMoyenneExamenNational()).isNull();
         assertThat(profil.complet()).isTrue();
+        assertThat(profil.moyenne()).isEqualByComparingTo("14.75");
     }
 
-    private StudentProfile profil(String niveau, String diplome, String moyenne, String ville) {
+    private StudentProfile profil(String niveau, String diplome, String ville) {
         StudentProfile profil = new StudentProfile();
         profil.setUtilisateurId(utilisateurId);
         profil.setNiveauEtudes(niveau);
         profil.setTypeBacOuDiplome(diplome);
-        profil.setMoyenne(new BigDecimal(moyenne));
         profil.setVille(ville);
+        profil.setAnneeBac(2024);
+        profil.setMentionBac("Très bien");
+        profil.setMoyenneBac(new BigDecimal("16.50"));
+        profil.setMoyenneExamenRegional(new BigDecimal("15.75"));
+        profil.setMoyenneExamenNational(new BigDecimal("17.25"));
         profil.setModifieLe(Instant.parse("2026-12-13T10:00:00Z"));
         return profil;
     }
