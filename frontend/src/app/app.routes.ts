@@ -8,9 +8,19 @@ import { ResetPasswordComponent } from './auth/reset-password/reset-password.com
 import { AdminComponent } from './admin/admin.component';
 import { StudentProfileComponent } from './student-profile/student-profile.component';
 import { adminGuard, authGuard } from './auth/auth.guard';
+import { CatalogListComponent } from './catalog/catalog-list.component';
+import { CatalogDetailComponent } from './catalog/catalog-detail.component';
+import { CatalogComparisonComponent } from './catalog/catalog-comparison.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
+  { path: 'catalogue', redirectTo: 'catalogue/ecoles', pathMatch: 'full' },
+  { path: 'catalogue/comparer/ecoles', component: CatalogComparisonComponent, data: { kind: 'ecoles' } },
+  { path: 'catalogue/comparer/filieres', component: CatalogComparisonComponent, data: { kind: 'filieres' } },
+  { path: 'catalogue/ecoles/:id', component: CatalogDetailComponent, data: { kind: 'ecoles' } },
+  { path: 'catalogue/filieres/:id', component: CatalogDetailComponent, data: { kind: 'filieres' } },
+  { path: 'catalogue/ecoles', component: CatalogListComponent, data: { kind: 'ecoles' } },
+  { path: 'catalogue/filieres', component: CatalogListComponent, data: { kind: 'filieres' } },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },

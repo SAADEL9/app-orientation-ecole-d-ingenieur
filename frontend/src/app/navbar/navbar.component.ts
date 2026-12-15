@@ -20,7 +20,7 @@ import { fr } from '../i18n/fr';
         </a>
 
         <nav class="links" [class.open]="open()" aria-label="Navigation principale">
-          <a href="#ecoles">Explorer les écoles</a>
+          <a routerLink="/catalogue/ecoles">Explorer les écoles</a>
           @if (isAuthenticated) {
             <a routerLink="/questionnaire">Questionnaire d’orientation</a>
             <a routerLink="/mon-profil">{{ text.nav.profile }}</a>
@@ -40,10 +40,10 @@ import { fr } from '../i18n/fr';
         </nav>
 
         <div class="actions">
-          <label class="search">
+          <a class="search" routerLink="/catalogue/ecoles" aria-label="Explorer le catalogue">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <input type="search" placeholder="Rechercher..." aria-label="Rechercher une école" />
-          </label>
+            <span>Explorer</span>
+          </a>
           @if (isAuthenticated) {
             <a class="user" routerLink="/mon-profil" [attr.aria-label]="text.nav.profile">{{ userName }}</a>
             <button class="btn primary small" (click)="logout()">Déconnexion</button>
@@ -72,9 +72,9 @@ import { fr } from '../i18n/fr';
     .mobile-actions { display: none; gap: 10px; align-items: center; }
     .user { font-size: 14px; font-weight: 600; color: var(--muted); margin-right: 6px; }
     .actions { margin-left: auto; display: flex; align-items: center; gap: 18px; }
-    .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; color: var(--muted);
+    .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; color: var(--muted); font-size:13px; font-weight:600;
       svg { width: 16px; height: 16px; }
-      input { border: 0; outline: 0; background: transparent; font: inherit; font-size: 13px; width: 110px; color: var(--text); } }
+      &:hover { border-color:rgba(27,127,158,.45); color:var(--teal-dark); } }
     .login { font-weight: 600; font-size: 14px; &:hover { color: var(--teal); } }
     .small { padding: 9px 16px; font-size: 14px; border-radius: 10px; }
     .burger { display: none; margin-left: auto; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: #fff; flex-direction: column; justify-content: center; gap: 5px; padding: 0 11px;

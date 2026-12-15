@@ -20,8 +20,8 @@ import { RouterLink } from '@angular/router';
         </section>
         <nav class="footer-links" aria-label="Liens de pied de page">
           <h2>Explorer</h2>
-          <a routerLink="/" fragment="ecoles">Écoles d’ingénieurs</a>
-          <a routerLink="/" fragment="filieres">Filières</a>
+          <a routerLink="/catalogue/ecoles">Écoles d’ingénieurs</a>
+          <a routerLink="/catalogue/filieres">Filières</a>
           <a routerLink="/" fragment="comment">Comment ça marche ?</a>
         </nav>
         <section class="notice">
