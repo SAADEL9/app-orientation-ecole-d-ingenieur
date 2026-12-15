@@ -1,0 +1,375 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { CatalogService } from './catalog.service';
+import { ComparisonSelectionService } from './comparison-selection.service';
+import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, StatutEcole } from './catalog.models';
+
+@Component({
+  selector: 'app-catalog-list',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink],
+  template: `
+    <section class="catalog-page container">
+      <header class="page-heading">
+        <p class="eyebrow">Masari · Orientation post-bac</p>
+        <h1>{{ kind === 'ecoles' ? 'Écoles d’ingénieurs' : 'Filières' }}</h1>
+        <p>Explore les formations et établissements pour trouver ceux qui correspondent à ton parcours.</p>
+      </header>
+
+      <nav class="catalog-tabs" aria-label="Type de catalogue">
+        <a routerLink="/catalogue/ecoles" [class.active]="kind === 'ecoles'">Écoles</a>
+        <a routerLink="/catalogue/filieres" [class.active]="kind === 'filieres'">Filières</a>
+      </nav>
+
+      <form class="filter-panel" [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+        <div class="filter-heading">
+          <div><h2>Affiner la recherche</h2><p>Les critères sélectionnés sont combinés.</p></div>
+          <button class="text-button" type="button" (click)="clearFilters()">Effacer les filtres</button>
+        </div>
+        <div class="filter-grid">
+          <label class="field">
+            <span>Statut</span>
+            <select formControlName="statut">
+              <option value="">Tous</option>
+              <option value="PUBLIC">Public</option>
+              <option value="PRIVE">Privé</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Ville</span>
+            <input formControlName="ville" type="text" placeholder="Ex. Rabat" autocomplete="address-level2">
+          </label>
+          <label class="field">
+            <span>Filière</span>
+            <input formControlName="filiere" type="text" placeholder="Ex. Informatique">
+          </label>
+          <label class="field">
+            <span>Frais maximum (DH/an)</span>
+            <input formControlName="fraisMax" type="number" min="0" step="1000" inputmode="numeric" placeholder="Sans limite">
+          </label>
+          <label class="field">
+            <span>Niveau de formation</span>
+            <input formControlName="niveau" type="text" placeholder="Ex. Cycle ingénieur">
+          </label>
+          <label class="field">
+            <span>Trier par</span>
+            <select formControlName="sort">
+              @if (kind === 'ecoles') {
+                <option value="nom,asc">Nom (A à Z)</option>
+                <option value="nom,desc">Nom (Z à A)</option>
+                <option value="ville,asc">Ville (A à Z)</option>
+                <option value="fraisScolaire,asc">Frais (croissants)</option>
+                <option value="fraisScolaire,desc">Frais (décroissants)</option>
+              } @else {
+                <option value="nom,asc">Nom (A à Z)</option>
+                <option value="nom,desc">Nom (Z à A)</option>
+              }
+            </select>
+          </label>
+        </div>
+        <div class="filter-actions">
+          <p>Recherche publique · aucun compte requis</p>
+          <button class="btn primary" type="submit">Afficher les résultats</button>
+        </div>
+      </form>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <h2 id="results-title">Résultats</h2>
+            @if (!loading()) { <p>{{ totalElements }} résultat{{ totalElements === 1 ? '' : 's' }}</p> }
+          </div>
+          @if (selection.ids(kind).length > 0) {
+            <div class="compare-action">
+              <span>{{ selection.ids(kind).length }}/3 sélectionné{{ selection.ids(kind).length > 1 ? 's' : '' }}</span>
+              @if (selection.ids(kind).length >= 2) {
+                <button class="btn primary" type="button" (click)="compare()">Comparer</button>
+              }
+            </div>
+          }
+        </div>
+
+        @if (loading()) {
+          <div class="state-card" role="status"><span class="loader" aria-hidden="true"></span>Chargement du catalogue…</div>
+        } @else if (error()) {
+          <div class="state-card error-state" role="alert">
+            <h3>Le catalogue est momentanément indisponible</h3>
+            <p>{{ error() }}</p>
+            <button class="btn outline" type="button" (click)="reload()">Réessayer</button>
+          </div>
+        } @else if (kind === 'ecoles' && schools().length === 0 || kind === 'filieres' && programs().length === 0) {
+          <div class="state-card">
+            <h3>Aucun résultat pour ces critères</h3>
+            <p>Modifie ou efface les filtres pour afficher d’autres établissements et formations.</p>
+            <button class="btn outline" type="button" (click)="clearFilters()">Effacer les filtres</button>
+          </div>
+        } @else if (kind === 'ecoles') {
+          <div class="card-grid">
+            @for (school of schools(); track school.id) {
+              <article class="catalog-card">
+                <div class="card-topline">
+                  <span class="badge" [class.private]="school.statut === 'PRIVE'">{{ school.statut === 'PUBLIC' ? 'Public' : 'Privé' }}</span>
+                  <button class="select-button" type="button"
+                    [class.selected]="selection.contains('ecoles', school.id)"
+                    [disabled]="!selection.contains('ecoles', school.id) && selection.isFull('ecoles')"
+                    (click)="toggleSelection('ecoles', school.id)"
+                    [attr.aria-pressed]="selection.contains('ecoles', school.id)">
+                    {{ selection.contains('ecoles', school.id) ? 'Sélectionnée ✓' : 'Comparer +' }}
+                  </button>
+                </div>
+                <h3>{{ school.nom }}</h3>
+                <p class="location"><span aria-hidden="true">⌖</span> {{ school.ville }}</p>
+                <dl class="facts">
+                  <div><dt>Concours</dt><dd>{{ school.typeConcours || 'Non renseigné' }}</dd></div>
+                  <div><dt>Frais annuels</dt><dd>{{ formatFees(school.fraisScolaire) }}</dd></div>
+                </dl>
+                <a class="detail-link" [routerLink]="['/catalogue/ecoles', school.id]">Voir la fiche <span aria-hidden="true">→</span></a>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="card-grid">
+            @for (program of programs(); track program.id) {
+              <article class="catalog-card">
+                <div class="card-topline">
+                  <span class="badge">Filière</span>
+                  <button class="select-button" type="button"
+                    [class.selected]="selection.contains('filieres', program.id)"
+                    [disabled]="!selection.contains('filieres', program.id) && selection.isFull('filieres')"
+                    (click)="toggleSelection('filieres', program.id)"
+                    [attr.aria-pressed]="selection.contains('filieres', program.id)">
+                    {{ selection.contains('filieres', program.id) ? 'Sélectionnée ✓' : 'Comparer +' }}
+                  </button>
+                </div>
+                <h3>{{ program.nom }}</h3>
+                <p class="school-name">{{ program.ecole.nom }}</p>
+                <p class="location"><span aria-hidden="true">⌖</span> {{ program.ecole.ville }}</p>
+                <dl class="facts">
+                  <div><dt>École</dt><dd>{{ program.ecole.statut === 'PUBLIC' ? 'Publique' : 'Privée' }}</dd></div>
+                  <div><dt>Frais annuels</dt><dd>{{ formatFees(program.ecole.fraisScolaire) }}</dd></div>
+                </dl>
+                <a class="detail-link" [routerLink]="['/catalogue/filieres', program.id]">Voir la fiche <span aria-hidden="true">→</span></a>
+              </article>
+            }
+          </div>
+        }
+
+        @if (!loading() && !error() && totalPages > 1) {
+          <nav class="pagination" aria-label="Pagination des résultats">
+            <button class="btn outline" type="button" (click)="goToPage(pageNumber - 1)" [disabled]="pageNumber === 0">Précédent</button>
+            <span>Page {{ pageNumber + 1 }} sur {{ totalPages }}</span>
+            <button class="btn outline" type="button" (click)="goToPage(pageNumber + 1)" [disabled]="pageNumber + 1 >= totalPages">Suivant</button>
+          </nav>
+        }
+      </section>
+    </section>
+  `,
+  styles: [`
+    :host { display:block; color:var(--navy); }
+    .catalog-page { padding:42px 0 80px; }
+    .page-heading { margin:0 auto 28px; max-width:760px; text-align:center; }
+    .eyebrow { margin:0 0 8px; color:var(--teal); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(32px,5vw,46px); letter-spacing:-.04em; }
+    .page-heading>p:last-child { margin:12px 0 0; color:var(--muted); line-height:1.6; }
+    .catalog-tabs { display:flex; justify-content:center; gap:8px; margin:0 0 24px; }
+    .catalog-tabs a { padding:10px 20px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--muted); font-size:14px; font-weight:700; }
+    .catalog-tabs a.active { border-color:var(--navy); background:var(--navy); color:#fff; }
+    .filter-panel { padding:24px; border:1px solid var(--line); border-radius:20px; background:#fff; box-shadow:0 16px 48px rgba(14,31,77,.06); }
+    .filter-heading,.results-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    h2 { margin:0; font-size:20px; letter-spacing:-.02em; }
+    .filter-heading p,.results-heading p { margin:5px 0 0; color:var(--muted); font-size:13px; }
+    .text-button { padding:8px 0; border:0; background:none; color:var(--teal-dark); font:inherit; font-size:13px; font-weight:700; }
+    .filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:22px; }
+    .field { display:flex; flex-direction:column; gap:7px; color:var(--navy); font-size:13px; font-weight:700; }
+    .field input,.field select { width:100%; min-height:44px; padding:10px 12px; border:1px solid #ccd6e8; border-radius:10px; outline:none; background:#fff; color:var(--navy); font:inherit; font-size:14px; font-weight:400; }
+    .field input:focus,.field select:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,127,158,.13); }
+    .filter-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:18px; margin-top:18px; border-top:1px solid var(--line); }
+    .filter-actions p { margin:0; color:var(--muted); font-size:12px; }
+    .filter-actions .btn { justify-content:center; }
+    .results { margin-top:38px; }
+    .results-heading { margin-bottom:18px; }
+    .compare-action { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; font-weight:700; }
+    .card-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .catalog-card { display:flex; flex-direction:column; min-width:0; padding:22px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(180deg,#fff,#fbfcff); transition:transform .2s,border-color .2s,box-shadow .2s; }
+    .catalog-card:hover { transform:translateY(-3px); border-color:rgba(27,127,158,.35); box-shadow:0 24px 48px -34px rgba(14,31,77,.45); }
+    .card-topline { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .badge { display:inline-flex; padding:6px 10px; border-radius:999px; background:var(--mint); color:#105744; font-size:11px; font-weight:800; }
+    .badge.private { background:#fff1df; color:#8a4c08; }
+    .select-button { padding:6px 9px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--navy); font:inherit; font-size:11px; font-weight:700; }
+    .select-button.selected { border-color:var(--teal); background:#eef9f7; color:var(--teal-dark); }
+    .select-button:disabled { cursor:not-allowed; opacity:.5; }
+    .catalog-card h3 { margin:20px 0 8px; font-size:19px; line-height:1.35; letter-spacing:-.02em; }
+    .location,.school-name { margin:0 0 12px; color:var(--muted); font-size:13px; }
+    .location span { color:var(--teal); font-size:17px; }
+    .facts { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 0; margin:5px 0 14px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .facts div { min-width:0; }
+    .facts dt { margin-bottom:5px; color:var(--muted); font-size:11px; }
+    .facts dd { margin:0; overflow-wrap:anywhere; color:var(--navy); font-size:13px; font-weight:700; }
+    .detail-link { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:2px; color:var(--teal-dark); font-size:14px; font-weight:800; }
+    .detail-link span { font-size:20px; transition:transform .2s; }
+    .detail-link:hover span { transform:translateX(4px); }
+    .state-card { padding:38px 20px; border:1px solid var(--line); border-radius:18px; background:#fff; text-align:center; color:var(--muted); }
+    .state-card h3 { margin:0 0 8px; color:var(--navy); }
+    .state-card p { margin:0 auto 18px; max-width:560px; line-height:1.6; }
+    .error-state { border-color:#f1c7c4; background:#fffafa; }
+    .loader { display:inline-block; width:15px; height:15px; margin-right:10px; border:2px solid var(--line); border-top-color:var(--teal); border-radius:50%; vertical-align:-3px; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .pagination { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:28px; color:var(--muted); font-size:13px; font-weight:700; }
+    .pagination .btn { padding:9px 14px; font-size:13px; }
+    .pagination button:disabled { cursor:not-allowed; opacity:.45; }
+    @media(max-width:900px) { .card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:600px) {
+      .catalog-page { padding:30px 0 52px; }
+      .filter-panel { padding:17px; border-radius:15px; }
+      .filter-heading,.results-heading { align-items:flex-start; }
+      .filter-grid,.card-grid { grid-template-columns:1fr; }
+      .filter-actions { align-items:stretch; flex-direction:column; }
+      .filter-actions .btn { width:100%; }
+      .compare-action { flex-wrap:wrap; justify-content:flex-end; }
+      .pagination { gap:8px; }
+      .pagination .btn { padding:8px 10px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .loader { animation:none; } .catalog-card,.detail-link span { transition:none; } }
+  `],
+})
+export class CatalogListComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly catalog = inject(CatalogService);
+  readonly selection = inject(ComparisonSelectionService);
+  readonly kind: CatalogKind = this.route.snapshot.data['kind'] === 'filieres' ? 'filieres' : 'ecoles';
+  readonly loading = signal(false);
+  readonly error = signal('');
+  readonly schools = signal<EcoleResume[]>([]);
+  readonly programs = signal<FiliereResume[]>([]);
+  readonly filtersForm = new FormGroup({
+    statut: new FormControl<'' | StatutEcole>('', { nonNullable: true }),
+    ville: new FormControl('', { nonNullable: true }),
+    filiere: new FormControl('', { nonNullable: true }),
+    fraisMax: new FormControl<number | null>(null),
+    niveau: new FormControl('', { nonNullable: true }),
+    sort: new FormControl('nom,asc', { nonNullable: true }),
+  });
+  pageNumber = 0;
+  totalPages = 0;
+  totalElements = 0;
+  private readonly pageSize = 20;
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const statut = params.get('statut');
+      const fraisMax = Number(params.get('fraisMax'));
+      const page = Number(params.get('page'));
+      const size = Number(params.get('size'));
+      const sort = params.get('sort') || 'nom,asc';
+      this.pageNumber = Number.isInteger(page) && page >= 0 ? page : 0;
+      this.filtersForm.patchValue({
+        statut: statut === 'PUBLIC' || statut === 'PRIVE' ? statut : '',
+        ville: params.get('ville') ?? '',
+        filiere: params.get('filiere') ?? '',
+        fraisMax: Number.isFinite(fraisMax) && params.has('fraisMax') ? fraisMax : null,
+        niveau: params.get('niveau') ?? '',
+        sort,
+      }, { emitEvent: false });
+      this.load({
+        statut: this.filtersForm.controls.statut.value,
+        ville: this.filtersForm.controls.ville.value,
+        filiere: this.filtersForm.controls.filiere.value,
+        fraisMax: this.filtersForm.controls.fraisMax.value ?? '',
+        niveau: this.filtersForm.controls.niveau.value,
+        page: this.pageNumber,
+        size: Number.isInteger(size) && size > 0 && size <= 100 ? size : this.pageSize,
+        sort,
+      });
+    });
+  }
+
+  applyFilters(): void {
+    const form = this.filtersForm.getRawValue();
+    const queryParams: Record<string, string | number> = {
+      page: 0,
+      size: this.pageSize,
+      sort: form.sort,
+    };
+    if (form.statut) queryParams['statut'] = form.statut;
+    if (form.ville.trim()) queryParams['ville'] = form.ville.trim();
+    if (form.filiere.trim()) queryParams['filiere'] = form.filiere.trim();
+    if (form.fraisMax !== null) queryParams['fraisMax'] = form.fraisMax;
+    if (form.niveau.trim()) queryParams['niveau'] = form.niveau.trim();
+    this.router.navigate([], { relativeTo: this.route, queryParams });
+  }
+
+  clearFilters(): void {
+    this.filtersForm.reset({ statut: '', ville: '', filiere: '', fraisMax: null, niveau: '', sort: 'nom,asc' });
+    this.router.navigate([], { relativeTo: this.route, queryParams: { page: 0, size: this.pageSize, sort: 'nom,asc' } });
+  }
+
+  reload(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const statut = params.get('statut');
+    const frais = params.get('fraisMax');
+    this.load({
+      statut: statut === 'PUBLIC' || statut === 'PRIVE' ? statut : '',
+      ville: params.get('ville') ?? '',
+      filiere: params.get('filiere') ?? '',
+      fraisMax: frais === null ? '' : Number(frais),
+      niveau: params.get('niveau') ?? '',
+      page: this.pageNumber,
+      size: this.pageSize,
+      sort: params.get('sort') ?? 'nom,asc',
+    });
+  }
+
+  goToPage(page: number): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { ...this.route.snapshot.queryParams, page },
+    });
+  }
+
+  toggleSelection(kind: CatalogKind, id: number): void {
+    this.selection.toggle(kind, id);
+  }
+
+  compare(): void {
+    const ids = this.selection.ids(this.kind);
+    if (ids.length < 2) return;
+    this.router.navigate(['/catalogue/comparer', this.kind], { queryParams: { ids: ids.join(',') } });
+  }
+
+  formatFees(amount: number | null): string {
+    if (amount === null) return 'Non renseignés';
+    return new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD', maximumFractionDigits: 0 }).format(amount);
+  }
+
+  private load(filters: CatalogFilters): void {
+    this.loading.set(true);
+    this.error.set('');
+    const errorHandler = () => this.error.set('Impossible de charger les résultats. Vérifie que le backend catalogue est démarré, puis réessaie.');
+    if (this.kind === 'ecoles') {
+      this.catalog.ecoles(filters).pipe(finalize(() => this.loading.set(false))).subscribe({
+        next: (page) => {
+          this.schools.set(page.content);
+          this.setPageInfo(page);
+        },
+        error: errorHandler,
+      });
+    } else {
+      this.catalog.filieres(filters).pipe(finalize(() => this.loading.set(false))).subscribe({
+        next: (page) => {
+          this.programs.set(page.content);
+          this.setPageInfo(page);
+        },
+        error: errorHandler,
+      });
+    }
+  }
+
+  private setPageInfo(page: PageResult<unknown>): void {
+    this.pageNumber = page.number;
+    this.totalPages = page.totalPages;
+    this.totalElements = page.totalElements;
+  }
+}
