@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -13,7 +13,15 @@ import { ComparisonSelectionService } from './comparison-selection.service';
   imports: [NgTemplateOutlet, RouterLink],
   template: `
     <section class="detail-page container">
-      <a class="back-link" [routerLink]="['/catalogue', kind]">← Retour au catalogue</a>
+      <nav class="breadcrumb" aria-label="Fil d’Ariane">
+        <a routerLink="/catalogue">Catalogue</a>
+        <span aria-hidden="true">/</span>
+        <a [routerLink]="['/catalogue', kind]">{{ kind === 'ecoles' ? 'Écoles' : 'Filières' }}</a>
+        @if (currentName()) {
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ currentName() }}</span>
+        }
+      </nav>
 
       @if (loading()) {
         <div class="state-card" role="status"><span class="loader" aria-hidden="true"></span>Chargement de la fiche…</div>
@@ -21,7 +29,14 @@ import { ComparisonSelectionService } from './comparison-selection.service';
         <div class="state-card" role="alert">
           <h1>{{ notFound() ? 'Fiche introuvable' : 'Impossible de charger cette fiche' }}</h1>
           <p>{{ error() }}</p>
-          <a class="btn primary" [routerLink]="['/catalogue', kind]">Revenir au catalogue</a>
+          <div class="state-actions">
+            @if (!notFound() && lastId !== null) {
+              <button class="btn primary" type="button" (click)="retry()">Réessayer</button>
+              <a class="btn outline" [routerLink]="['/catalogue', kind]">Revenir au catalogue</a>
+            } @else {
+              <a class="btn primary" [routerLink]="['/catalogue', kind]">Revenir au catalogue</a>
+            }
+          </div>
         </div>
       } @else if (kind === 'ecoles') {
         @if (school(); as item) {
@@ -135,7 +150,11 @@ import { ComparisonSelectionService } from './comparison-selection.service';
   styles: [`
     :host { display:block; color:var(--navy); }
     .detail-page { padding:34px 0 80px; }
-    .back-link { display:inline-block; margin-bottom:22px; color:var(--teal-dark); font-size:14px; font-weight:700; }
+    .breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:22px; color:var(--muted); font-size:13px; }
+    .breadcrumb a { color:var(--teal-dark); font-weight:700; }
+    .breadcrumb a:hover { text-decoration:underline; text-underline-offset:3px; }
+    .breadcrumb [aria-current="page"] { overflow:hidden; max-width:48ch; color:var(--navy); font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+    .state-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
     .detail-header { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding:28px; border:1px solid var(--line); border-radius:22px; background:radial-gradient(500px 220px at 90% 0,rgba(27,127,158,.1),transparent 70%),#fff; box-shadow:0 16px 48px rgba(14,31,77,.06); }
     .eyebrow { margin:0 0 8px; color:var(--teal); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
     h1 { margin:0; font-size:clamp(30px,5vw,44px); line-height:1.12; letter-spacing:-.04em; }
@@ -192,17 +211,25 @@ export class CatalogDetailComponent implements OnInit {
   readonly notFound = signal(false);
   readonly school = signal<EcoleDetail | null>(null);
   readonly program = signal<FiliereDetail | null>(null);
+  readonly currentName = computed(() => (this.kind === 'ecoles' ? this.school()?.nom : this.program()?.nom) ?? '');
+  lastId: number | null = null;
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const id = Number(params.get('id'));
       if (!Number.isSafeInteger(id) || id < 1) {
+        this.lastId = null;
         this.loading.set(false);
+        this.notFound.set(true);
         this.error.set('L’identifiant demandé est invalide.');
         return;
       }
       this.load(id);
     });
+  }
+
+  retry(): void {
+    if (this.lastId !== null) this.load(this.lastId);
   }
 
   toggleCompare(id: number): void {
@@ -220,6 +247,7 @@ export class CatalogDetailComponent implements OnInit {
   }
 
   private load(id: number): void {
+    this.lastId = id;
     this.loading.set(true);
     this.error.set('');
     this.notFound.set(false);

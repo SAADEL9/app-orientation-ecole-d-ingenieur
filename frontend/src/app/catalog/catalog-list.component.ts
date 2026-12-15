@@ -19,8 +19,10 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
       </header>
 
       <nav class="catalog-tabs" aria-label="Type de catalogue">
-        <a routerLink="/catalogue/ecoles" [class.active]="kind === 'ecoles'">Écoles</a>
-        <a routerLink="/catalogue/filieres" [class.active]="kind === 'filieres'">Filières</a>
+        <a routerLink="/catalogue/ecoles" queryParamsHandling="preserve"
+          [class.active]="kind === 'ecoles'" [attr.aria-current]="kind === 'ecoles' ? 'page' : null">Écoles</a>
+        <a routerLink="/catalogue/filieres" queryParamsHandling="preserve"
+          [class.active]="kind === 'filieres'" [attr.aria-current]="kind === 'filieres' ? 'page' : null">Filières</a>
       </nav>
 
       <form class="filter-panel" [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
@@ -79,11 +81,12 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
         <div class="results-heading">
           <div>
             <h2 id="results-title">Résultats</h2>
-            @if (!loading()) { <p>{{ totalElements }} résultat{{ totalElements === 1 ? '' : 's' }}</p> }
+            @if (!loading()) { <p aria-live="polite">{{ totalElements }} résultat{{ totalElements === 1 ? '' : 's' }}</p> }
           </div>
           @if (selection.ids(kind).length > 0) {
             <div class="compare-action">
-              <span>{{ selection.ids(kind).length }}/3 sélectionné{{ selection.ids(kind).length > 1 ? 's' : '' }}</span>
+              <span aria-live="polite">{{ selection.ids(kind).length }}/3 sélectionné{{ selection.ids(kind).length > 1 ? 's' : '' }}</span>
+              @if (selection.isFull(kind)) { <span class="limit-hint">Limite de 3 atteinte</span> }
               @if (selection.ids(kind).length >= 2) {
                 <button class="btn primary" type="button" (click)="compare()">Comparer</button>
               }
@@ -115,6 +118,7 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
                     [class.selected]="selection.contains('ecoles', school.id)"
                     [disabled]="!selection.contains('ecoles', school.id) && selection.isFull('ecoles')"
                     (click)="toggleSelection('ecoles', school.id)"
+                    [attr.aria-label]="(selection.contains('ecoles', school.id) ? 'Retirer ' : 'Ajouter ') + school.nom + (selection.contains('ecoles', school.id) ? ' de' : ' à') + ' la comparaison'"
                     [attr.aria-pressed]="selection.contains('ecoles', school.id)">
                     {{ selection.contains('ecoles', school.id) ? 'Sélectionnée ✓' : 'Comparer +' }}
                   </button>
@@ -139,6 +143,7 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
                     [class.selected]="selection.contains('filieres', program.id)"
                     [disabled]="!selection.contains('filieres', program.id) && selection.isFull('filieres')"
                     (click)="toggleSelection('filieres', program.id)"
+                    [attr.aria-label]="(selection.contains('filieres', program.id) ? 'Retirer ' : 'Ajouter ') + program.nom + (selection.contains('filieres', program.id) ? ' de' : ' à') + ' la comparaison'"
                     [attr.aria-pressed]="selection.contains('filieres', program.id)">
                     {{ selection.contains('filieres', program.id) ? 'Sélectionnée ✓' : 'Comparer +' }}
                   </button>
@@ -156,11 +161,21 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
           </div>
         }
 
-        @if (!loading() && !error() && totalPages > 1) {
+        @if (!loading() && !error() && totalElements > 0) {
           <nav class="pagination" aria-label="Pagination des résultats">
-            <button class="btn outline" type="button" (click)="goToPage(pageNumber - 1)" [disabled]="pageNumber === 0">Précédent</button>
-            <span>Page {{ pageNumber + 1 }} sur {{ totalPages }}</span>
-            <button class="btn outline" type="button" (click)="goToPage(pageNumber + 1)" [disabled]="pageNumber + 1 >= totalPages">Suivant</button>
+            <div class="pager">
+              <button class="btn outline" type="button" (click)="goToPage(pageNumber - 1)" [disabled]="pageNumber === 0">Précédent</button>
+              <span>Page {{ pageNumber + 1 }} sur {{ totalPages || 1 }}</span>
+              <button class="btn outline" type="button" (click)="goToPage(pageNumber + 1)" [disabled]="pageNumber + 1 >= totalPages">Suivant</button>
+            </div>
+            <label class="page-size">
+              <span>Résultats par page</span>
+              <select [value]="pageSize" (change)="changePageSize($event)">
+                @for (size of pageSizes; track size) {
+                  <option [value]="size">{{ size }}</option>
+                }
+              </select>
+            </label>
           </nav>
         }
       </section>
@@ -191,6 +206,7 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
     .results { margin-top:38px; }
     .results-heading { margin-bottom:18px; }
     .compare-action { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; font-weight:700; }
+    .limit-hint { padding:4px 9px; border-radius:999px; background:#fff1df; color:#8a4c08; font-size:11px; font-weight:800; }
     .card-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
     .catalog-card { display:flex; flex-direction:column; min-width:0; padding:22px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(180deg,#fff,#fbfcff); transition:transform .2s,border-color .2s,box-shadow .2s; }
     .catalog-card:hover { transform:translateY(-3px); border-color:rgba(27,127,158,.35); box-shadow:0 24px 48px -34px rgba(14,31,77,.45); }
@@ -216,9 +232,13 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
     .error-state { border-color:#f1c7c4; background:#fffafa; }
     .loader { display:inline-block; width:15px; height:15px; margin-right:10px; border:2px solid var(--line); border-top-color:var(--teal); border-radius:50%; vertical-align:-3px; animation:spin .8s linear infinite; }
     @keyframes spin { to { transform:rotate(360deg); } }
-    .pagination { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:28px; color:var(--muted); font-size:13px; font-weight:700; }
+    .pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:18px; margin-top:28px; color:var(--muted); font-size:13px; font-weight:700; }
+    .pager { display:flex; align-items:center; gap:18px; }
     .pagination .btn { padding:9px 14px; font-size:13px; }
     .pagination button:disabled { cursor:not-allowed; opacity:.45; }
+    .page-size { display:flex; align-items:center; gap:8px; }
+    .page-size select { padding:8px 10px; border:1px solid #ccd6e8; border-radius:10px; background:#fff; color:var(--navy); font:inherit; font-size:13px; font-weight:700; }
+    .page-size select:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,127,158,.13); }
     @media(max-width:900px) { .card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:600px) {
       .catalog-page { padding:30px 0 52px; }
@@ -229,6 +249,7 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
       .filter-actions .btn { width:100%; }
       .compare-action { flex-wrap:wrap; justify-content:flex-end; }
       .pagination { gap:8px; }
+      .pager { flex-wrap:wrap; justify-content:center; gap:8px; }
       .pagination .btn { padding:8px 10px; }
     }
     @media(prefers-reduced-motion:reduce) { .loader { animation:none; } .catalog-card,.detail-link span { transition:none; } }
@@ -255,7 +276,8 @@ export class CatalogListComponent implements OnInit {
   pageNumber = 0;
   totalPages = 0;
   totalElements = 0;
-  private readonly pageSize = 20;
+  pageSize = 20;
+  readonly pageSizes = [10, 20, 50, 100];
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
@@ -265,6 +287,7 @@ export class CatalogListComponent implements OnInit {
       const size = Number(params.get('size'));
       const sort = params.get('sort') || 'nom,asc';
       this.pageNumber = Number.isInteger(page) && page >= 0 ? page : 0;
+      this.pageSize = Number.isInteger(size) && size > 0 && size <= 100 ? size : 20;
       this.filtersForm.patchValue({
         statut: statut === 'PUBLIC' || statut === 'PRIVE' ? statut : '',
         ville: params.get('ville') ?? '',
@@ -280,7 +303,7 @@ export class CatalogListComponent implements OnInit {
         fraisMax: this.filtersForm.controls.fraisMax.value ?? '',
         niveau: this.filtersForm.controls.niveau.value,
         page: this.pageNumber,
-        size: Number.isInteger(size) && size > 0 && size <= 100 ? size : this.pageSize,
+        size: this.pageSize,
         sort,
       });
     });
@@ -326,6 +349,15 @@ export class CatalogListComponent implements OnInit {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { ...this.route.snapshot.queryParams, page },
+    });
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    const size = Number.isInteger(value) && value > 0 && value <= 100 ? value : 20;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { ...this.route.snapshot.queryParams, page: 0, size },
     });
   }
 
