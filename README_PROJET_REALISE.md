@@ -31,6 +31,11 @@ registre Eureka, avec PostgreSQL comme base de donnees.
   - sauvegarde locale dans `localStorage`;
   - envoi des reponses au backend.
 - Interface d'administration pour consulter les utilisateurs et modifier leurs roles.
+- Catalogue des ecoles et filieres dans Angular:
+  - listes filtrables, triables et paginees avec filtres conserves dans l'URL;
+  - fiches detaillees d'ecole et de filiere;
+  - selection de deux ou trois elements et comparateur cote a cote;
+  - etats de chargement, erreur, absence de resultat et fiche introuvable.
 
 ### Authentification et autorisations
 
@@ -71,6 +76,29 @@ Le module `catalog-service` contient une API complete pour:
 - documenter les endpoints avec OpenAPI et Swagger.
 
 Les services utilisent des specifications JPA pour construire les filtres dynamiques.
+
+### Catalogue dans l'application Angular
+
+Les pages catalogue sont publiques (aucun `authGuard`) et n'appellent que la
+gateway, sous `/api/catalog`:
+
+| Route | Contenu |
+|---|---|
+| `/catalogue/ecoles` | Liste des ecoles: filtres statut, ville, filiere, frais maximum et niveau, tri, pagination |
+| `/catalogue/filieres` | Liste des filieres avec les informations de l'ecole parente |
+| `/catalogue/ecoles/:id` | Fiche ecole: synthese, filieres, formations et criteres d'admission |
+| `/catalogue/filieres/:id` | Fiche filiere: ecole parente, formations et criteres |
+| `/catalogue/comparer/ecoles?ids=1,2` | Comparaison tabulaire de deux ou trois ecoles |
+| `/catalogue/comparer/filieres?ids=1,2,3` | Comparaison de deux ou trois filieres |
+
+Les filtres, le tri, la page et la taille de page restent dans les query params
+pour permettre le retour arriere et le partage d'un lien. La selection de
+comparaison est limitee a trois elements et les identifiants retenus sont
+conserves dans l'URL de la page de comparaison.
+
+Les composants reutilisent la palette et les styles globaux (`styles.scss`) et
+n'affichent que les champs reellement fournis par l'API: pas d'adresse, de logo,
+de site web ni d'image inventes.
 
 ### Profil academique et releves de notes
 
@@ -170,8 +198,7 @@ enregistrés dans Eureka.
 - Testcontainers
 - Tests unitaires de controleurs, services, repositories et specifications
 - Tests d'integration PostgreSQL pour les parcours catalogue et profil
-- Jasmine pour certaines specifications Angular
-
+- Jasmine et Karma pour les services et composants Angular, catalogue inclus
 ### DevOps
 
 - Docker
@@ -284,7 +311,6 @@ TASKS_catalog_consultation.md
 - moteur de recommandation automatique absent;
 - affichage des recommandations personnalisees dans Angular incomplet;
 - historique des soumissions du questionnaire a ajouter;
-- pages Angular completes pour parcourir et comparer le catalogue;
 - service `tracking-service` non implemente;
 - `config-service` non utilise dans le demarrage principal;
 - securisation complete pour un environnement de production;
@@ -297,13 +323,12 @@ TASKS_catalog_consultation.md
 
 1. Implementer le moteur de recommandation a partir du profil, des releves et des
    reponses du questionnaire.
-2. Connecter les composants Angular aux endpoints du catalogue.
-3. Ajouter une consultation de l'historique des recommandations.
-4. Developper le suivi des choix d'orientation dans `tracking-service`.
-5. Remplacer `ddl-auto: update` par des migrations versionnees.
-6. Ajouter un pipeline CI pour chaque service.
-7. Renforcer la configuration HTTPS, les secrets et les politiques CORS en production.
-8. Ajouter des tests bout-en-bout couvrant inscription, connexion, questionnaire,
+2. Ajouter une consultation de l'historique des recommandations.
+3. Developper le suivi des choix d'orientation dans `tracking-service`.
+4. Remplacer `ddl-auto: update` par des migrations versionnees.
+5. Ajouter un pipeline CI pour chaque service.
+6. Renforcer la configuration HTTPS, les secrets et les politiques CORS en production.
+7. Ajouter des tests bout-en-bout couvrant inscription, connexion, questionnaire,
    profil et catalogue.
 
 ## Resume
