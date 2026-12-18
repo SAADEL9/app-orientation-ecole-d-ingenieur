@@ -44,7 +44,7 @@ services:
       postgres:
         condition: service_healthy
       eureka-service:
-        condition: service_started
+        condition: service_healthy
       mailpit:
         condition: service_started
     restart: unless-stopped
@@ -59,7 +59,7 @@ services:
       auth-service:
         condition: service_started
       eureka-service:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
 
   catalog-service:
@@ -75,7 +75,7 @@ services:
       postgres:
         condition: service_healthy
       eureka-service:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
 
   profile-service:
@@ -92,7 +92,7 @@ services:
       postgres:
         condition: service_healthy
       eureka-service:
-        condition: service_started
+        condition: service_healthy
       auth-service:
         condition: service_started
     restart: unless-stopped
@@ -111,7 +111,7 @@ services:
       postgres:
         condition: service_healthy
       eureka-service:
-        condition: service_started
+        condition: service_healthy
       auth-service:
         condition: service_started
     restart: unless-stopped
@@ -129,12 +129,18 @@ services:
       postgres:
         condition: service_healthy
       eureka-service:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
   eureka-service:
     build: pfa-backend/eureka-service
     ports:
       - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8761/actuator/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
   frontend:
     build: frontend

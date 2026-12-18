@@ -6,7 +6,7 @@ COPY .mvn .mvn
 COPY mvnw mvnw
 COPY mvnw.cmd mvnw.cmd
 COPY src src
-RUN chmod +x mvnw && ./mvnw package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 chmod +x mvnw && ./mvnw package -DskipTests
 
 # Run stage
 FROM eclipse-temurin:21-jre

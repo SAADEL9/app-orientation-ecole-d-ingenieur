@@ -1,9 +1,9 @@
-# Graph Report - pfa  (2026-12-15)
+# Graph Report - pfa  (2026-12-18)
 
 ## Corpus Check
-- 237 files · ~68,266 words
+- 237 files · ~68,289 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 67 file(s) not represented in the graph (top: (none) 37, .properties 18, .cmd 9)
+- Unclassified: 68 file(s) not represented in the graph (top: (none) 38, .properties 18, .cmd 9)
 
 ## Summary
 - 1655 nodes · 4529 edges · 98 communities (51 shown, 47 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8a71a30e`
+- Built from commit: `a150e48e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -341,13 +341,13 @@ Nodes (3): NiveauBac, DEUXIEME_BAC, PREMIERE_BAC
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Étape 5 : comparaison, RF10` connect `9. Étapes` to `CatalogKind`, `ReleveNotesController.java`?**
-  _High betweenness centrality (0.267) - this node is a cross-community bridge._
+  _High betweenness centrality (0.268) - this node is a cross-community bridge._
 - **What connects `@angular/animations`, `@angular/compiler`, `tslib` to the rest of the system?**
   _45 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `AuthService` be split into smaller, more focused modules?**
   _Cohesion score 0.11052631578947368 - nodes in this community are weakly interconnected._
 - **Why does `ComparaisonService` connect `ReleveNotesController.java` to `ReleveNotesService`, `.ecole`, `9. Étapes`, `list`, `EcoleControllerTest.java`, `.comparerEcoles`, `EcoleControllerTest`, `RessourceIntrouvableException`, `FiliereServiceTest.java`, `FiliereControllerTest`?**
-  _High betweenness centrality (0.263) - this node is a cross-community bridge._
+  _High betweenness centrality (0.264) - this node is a cross-community bridge._
 - **Should `AuthController` be split into smaller, more focused modules?**
   _Cohesion score 0.13763440860215054 - nodes in this community are weakly interconnected._
 - **Why does `CatalogKind` connect `CatalogKind` to `CatalogComparisonComponent`, `catalog-testing.ts`, `catalog.models.ts`, `CatalogListComponent`?**
