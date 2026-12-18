@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 import { StatsComponent } from '../stats/stats.component';
 
 @Component({
@@ -19,16 +20,16 @@ import { StatsComponent } from '../stats/stats.component';
         </p>
 
         <div class="cta">
-          <a class="btn primary" routerLink="/questionnaire">
+          <a class="btn primary" [routerLink]="isAuthenticated ? '/questionnaire' : '/register'">
             Commencer maintenant
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <button class="video" type="button">
-            <span class="play" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+          <a class="secondary" routerLink="/catalogue/ecoles">
+            <span class="badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
-            Voir la vidéo
-          </button>
+            Explorer les écoles
+          </a>
         </div>
 
         <app-stats />
@@ -55,9 +56,9 @@ import { StatsComponent } from '../stats/stats.component';
     .lead { margin: 0 0 30px; color: var(--muted); font-size: 17px; line-height: 1.6; max-width: 440px; }
     .cta { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-bottom: 38px; }
     .cta .btn.primary { padding: 14px 26px; box-shadow: 0 18px 36px -20px rgba(14,31,77,.65); }
-    .video { display: inline-flex; align-items: center; gap: 12px; border: 0; background: none; font-weight: 600; font-size: 15px; color: var(--navy);
-      &:hover .play { background: var(--navy); color: #fff; } }
-    .play { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--navy); display: grid; place-items: center; transition: background .2s, color .2s;
+    .secondary { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; color: var(--navy);
+      &:hover .badge { background: var(--navy); color: #fff; } }
+    .badge { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--navy); display: grid; place-items: center; transition: background .2s, color .2s;
       svg { width: 18px; height: 18px; } }
     .visual { position: relative; border-radius: 30px; padding: 10px; background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(217,243,236,.92)); box-shadow: 0 40px 80px -42px rgba(14,31,77,.5);
       img { width: 100%; height: auto; border-radius: 22px; } }
@@ -71,8 +72,14 @@ import { StatsComponent } from '../stats/stats.component';
     @media (max-width: 520px) {
       .cta { gap: 14px; }
       .cta .btn.primary { width: 100%; justify-content: center; }
-      .video { margin: 0 auto; }
+      .secondary { margin: 0 auto; }
     }
   `],
 })
-export class HeroComponent {}
+export class HeroComponent {
+  private readonly auth = inject(AuthService);
+
+  get isAuthenticated() {
+    return this.auth.isAuthenticated;
+  }
+}
