@@ -1,0 +1,16 @@
+# Build/test tooling only; not shipped in the production image.
+[[PackageOverrides]]
+ecosystem = "npm"
+group = "dev"
+vulnerability.ignore = true
+reason = "Build and test tooling only; not shipped in the application image"
+
+# shortcut: Angular 18 is EOL and has unfixed high-severity advisories; upgrade to Angular 21+ before this date.
+[[PackageOverrides]]
+name = "@angular/.*"
+nameIsRegex = true
+version = "18.2.14"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-03-31
+reason = "Angular 18 is end-of-life; tracked for a major upgrade to Angular 21+"

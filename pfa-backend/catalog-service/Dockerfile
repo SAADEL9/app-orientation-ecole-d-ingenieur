@@ -11,5 +11,7 @@ RUN --mount=type=cache,target=/root/.m2 chmod +x mvnw && ./mvnw -q -B clean pack
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /build/target/*.jar app.jar
+RUN useradd --uid 1001 --no-create-home --shell /usr/sbin/nologin appuser
+USER appuser
 EXPOSE 8082
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

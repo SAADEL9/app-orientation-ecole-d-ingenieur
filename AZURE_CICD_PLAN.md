@@ -810,7 +810,7 @@ volumes:
 	}
 
 	handle {
-		reverse_proxy frontend:80
+		reverse_proxy frontend:8080
 	}
 }
 ```

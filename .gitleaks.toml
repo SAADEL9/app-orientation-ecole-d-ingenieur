@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "graphify cache index contains hashed paths that trigger generic-api-key"
+paths = ['''graphify-out/cache/''']
