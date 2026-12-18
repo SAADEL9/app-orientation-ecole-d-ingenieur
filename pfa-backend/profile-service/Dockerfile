@@ -8,7 +8,11 @@ RUN --mount=type=cache,target=/root/.m2 mvn -q -B clean package -DskipTests
 # Étape 2 : exécution
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+# hadolint ignore=DL3005
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 1001 --no-create-home --shell /usr/sbin/nologin appuser
 COPY --from=build /app/target/*.jar app.jar
-RUN useradd --uid 1001 --no-create-home --shell /usr/sbin/nologin appuser
 USER appuser
 ENTRYPOINT ["java", "-jar", "app.jar"]
