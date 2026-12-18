@@ -2,11 +2,11 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw mvnw
-COPY mvnw.cmd mvnw.cmd
 COPY src src
-RUN --mount=type=cache,target=/root/.m2 chmod +x mvnw && ./mvnw package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -ntp package -DskipTests \
+    || (sleep 5 && mvn -B -ntp package -DskipTests) \
+    || (sleep 10 && mvn -B -ntp package -DskipTests)
 
 # Run stage
 FROM eclipse-temurin:21-jre
