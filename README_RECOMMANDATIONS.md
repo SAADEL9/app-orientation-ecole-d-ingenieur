@@ -708,7 +708,7 @@ curl http://localhost:8080/api/recommendation/recommandations
 
 - [x] Étape 0 — Cadrage et gel du contrat
 - [x] Étape 1 — Catalogue : domaines, alternance, endpoint de référence
-- [ ] Étape 2 — Questionnaire typé et versionné
+- [x] Étape 2 — Questionnaire typé et versionné
 - [ ] Étape 3 — Clients Feign catalogue et profil
 - [ ] Étape 4 — Moteur de score (US15)
 - [ ] Étape 5 — Pondérations utilisateur (US17)
