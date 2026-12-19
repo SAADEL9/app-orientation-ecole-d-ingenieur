@@ -706,8 +706,8 @@ curl http://localhost:8080/api/recommendation/recommandations
 
 ## 11. Journal d'avancement
 
-- [ ] Étape 0 — Cadrage et gel du contrat
-- [ ] Étape 1 — Catalogue : domaines, alternance, endpoint de référence
+- [x] Étape 0 — Cadrage et gel du contrat
+- [x] Étape 1 — Catalogue : domaines, alternance, endpoint de référence
 - [ ] Étape 2 — Questionnaire typé et versionné
 - [ ] Étape 3 — Clients Feign catalogue et profil
 - [ ] Étape 4 — Moteur de score (US15)
