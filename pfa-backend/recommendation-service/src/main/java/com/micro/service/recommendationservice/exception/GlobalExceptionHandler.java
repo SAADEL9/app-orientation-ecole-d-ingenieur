@@ -26,12 +26,24 @@ public class GlobalExceptionHandler {
 
     public static final String CODE_QUESTIONNAIRE_INVALIDE = "QUESTIONNAIRE_INVALIDE";
     public static final String CODE_QUESTIONNAIRE_ABSENT = "QUESTIONNAIRE_ABSENT";
+    public static final String CODE_CATALOGUE_INDISPONIBLE = "CATALOGUE_INDISPONIBLE";
 
     @ExceptionHandler(QuestionnaireAbsentException.class)
     public ProblemDetail handleQuestionnaireAbsent(QuestionnaireAbsentException exception) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
         problem.setTitle("Questionnaire absent");
         problem.setProperty("code", CODE_QUESTIONNAIRE_ABSENT);
+        return problem;
+    }
+
+    @ExceptionHandler(CatalogueIndisponibleException.class)
+    public ProblemDetail handleCatalogueIndisponible(CatalogueIndisponibleException exception) {
+        String detail = exception.getMessage() != null
+                ? exception.getMessage()
+                : CatalogueIndisponibleException.MESSAGE_PAR_DEFAUT;
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, detail);
+        problem.setTitle("Catalogue indisponible");
+        problem.setProperty("code", CODE_CATALOGUE_INDISPONIBLE);
         return problem;
     }
 
