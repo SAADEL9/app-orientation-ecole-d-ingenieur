@@ -1,5 +1,7 @@
 package com.micro.service.recommendationservice.exception;
 
+import com.micro.service.recommendationservice.dto.PonderationRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -27,6 +29,7 @@ public class GlobalExceptionHandler {
     public static final String CODE_QUESTIONNAIRE_INVALIDE = "QUESTIONNAIRE_INVALIDE";
     public static final String CODE_QUESTIONNAIRE_ABSENT = "QUESTIONNAIRE_ABSENT";
     public static final String CODE_CATALOGUE_INDISPONIBLE = "CATALOGUE_INDISPONIBLE";
+    public static final String CODE_PONDERATION_INVALIDE = "PONDERATION_INVALIDE";
 
     @ExceptionHandler(QuestionnaireAbsentException.class)
     public ProblemDetail handleQuestionnaireAbsent(QuestionnaireAbsentException exception) {
@@ -47,6 +50,12 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(PonderationInvalideException.class)
+    public ProblemDetail handlePonderationInvalide(PonderationInvalideException exception) {
+        return ponderationInvalide(exception.getChamps(),
+                exception.getMessage() != null ? exception.getMessage() : "Un ou plusieurs poids sont invalides");
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidation(MethodArgumentNotValidException exception) {
         Map<String, String> champs = new LinkedHashMap<>();
@@ -54,11 +63,14 @@ public class GlobalExceptionHandler {
             String message = erreur.getDefaultMessage() != null ? erreur.getDefaultMessage() : "Valeur invalide";
             champs.putIfAbsent(erreur.getField(), message);
         }
+        if (exception.getBindingResult().getTarget() instanceof PonderationRequest) {
+            return ponderationInvalide(champs, "Un ou plusieurs poids sont invalides");
+        }
         return questionnaireInvalide(champs, "Un ou plusieurs champs sont invalides");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ProblemDetail handleUnreadable(HttpMessageNotReadableException exception) {
+    public ProblemDetail handleUnreadable(HttpMessageNotReadableException exception, HttpServletRequest request) {
         Map<String, String> champs = new LinkedHashMap<>();
         Throwable cause = exception.getCause();
         while (cause != null && !(cause instanceof JacksonException)) {
@@ -73,7 +85,30 @@ public class GlobalExceptionHandler {
                 champs.put(champ, "Valeur invalide");
             }
         }
+        if (requetePonderation(request)) {
+            return ponderationInvalide(champs,
+                    "Le corps de la requête est illisible ou contient une valeur invalide");
+        }
         return questionnaireInvalide(champs, "Le corps de la requête est illisible ou contient une valeur invalide");
+    }
+
+    private boolean requetePonderation(HttpServletRequest request) {
+        String uri = request == null ? null : request.getRequestURI();
+        return uri != null && (uri.equals("/recommendation/ponderation")
+                || uri.startsWith("/recommendation/ponderation/"));
+    }
+
+    private ProblemDetail ponderationInvalide(Map<String, String> champs, String message) {
+        String detail = champs.isEmpty()
+                ? message
+                : message + " : " + String.join(", ", champs.keySet());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+        problem.setTitle("Pondération invalide");
+        problem.setProperty("code", CODE_PONDERATION_INVALIDE);
+        if (!champs.isEmpty()) {
+            problem.setProperty("champs", champs);
+        }
+        return problem;
     }
 
     private ProblemDetail questionnaireInvalide(Map<String, String> champs, String message) {
