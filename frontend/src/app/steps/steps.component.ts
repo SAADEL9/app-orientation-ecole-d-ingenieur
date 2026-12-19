@@ -21,7 +21,7 @@ import { Component } from '@angular/core';
     </section>
   `,
   styles: [`
-    .steps { padding: 26px 0 96px; }
+    .steps { padding: 26px 0 56px; }
     .eyebrow { margin: 0 0 8px; color: var(--teal); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     h2 { margin: 0 0 10px; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.025em; }
     .sub { margin: 0 0 34px; color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 560px; }

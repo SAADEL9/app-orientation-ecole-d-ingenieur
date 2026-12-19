@@ -37,8 +37,9 @@ catalog of engineering schools and programs.
 - Public, paginated lists of engineering schools and programs with filters
   (status, city, program, tuition, entry level).
 - Detailed school/program pages and comparison of 2–3 schools or programs.
+- Angular catalogue at `/catalogue/ecoles` and `/catalogue/filieres`, with
+  detail and comparison pages; the home page previews a few schools.
 - OpenAPI/Swagger documentation.
-- The HTTP API is complete; the Angular catalog pages are not wired yet.
 
 ### Scaffolding
 - `recommendation-service` stores questionnaire submissions but does not yet
@@ -270,7 +271,6 @@ local password, so they receive no reset email.
 - Generate school and program recommendations from the stored questionnaire
   answers, and let students review past submissions.
 - Implement `tracking-service` for the student journey and analytics.
-- Connect the catalog API to the Angular UI (explore, filters, compare).
 - Replace `ddl-auto: update` with Flyway migrations; harden production config.
 - Extend CI to every module.
 

@@ -1,0 +1,288 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ---------------------------------------------------------------- discovery
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      java: ${{ steps.find.outputs.java }}
+      angular: ${{ steps.find.outputs.angular }}
+      python: ${{ steps.find.outputs.python }}
+      docker: ${{ steps.find.outputs.docker }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: find
+        run: |
+          find_dirs() {
+            find . -mindepth 2 -name "$1" \
+              -not -path '*/node_modules/*' -not -path '*/.*' \
+              -not -path './pfa-backend/pom.xml' \
+              -not -path './pfa-backend/config-service/*' \
+              -printf '%h\n' \
+              | sed 's|^\./||' | sort -u
+          }
+          to_json() { jq -R . | jq -sc .; }
+          # One image per folder with a Dockerfile; the Angular app is always named "frontend".
+          docker=$(find_dirs Dockerfile | while read -r d; do
+            if [ -f "$d/angular.json" ]; then n=frontend; else n=$(basename "$d" | tr '[:upper:]' '[:lower:]'); fi
+            jq -nc --arg dir "$d" --arg name "$n" '{dir:$dir,name:$name}'
+          done | jq -sc .)
+          {
+            echo "java=$(find_dirs pom.xml | to_json)"
+            echo "angular=$(find_dirs angular.json | to_json)"
+            echo "python=$(find_dirs requirements.txt | to_json)"
+            echo "docker=${docker:-[]}"
+          } >> "$GITHUB_OUTPUT"
+
+  # ----------------------------------------------------------- security gates
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks
+        run: .github/scripts/install-tool.sh https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e gitleaks
+      - name: Scan Git history for secrets
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --verbose .
+
+  workflow-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Audit workflows (unpinned actions, script injection, excess permissions)
+        run: |
+          pip install zizmor==1.33.1
+          zizmor --min-severity medium .github/workflows
+
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Semgrep (blocks on ERROR severity)
+        run: |
+          pip install semgrep==1.190.0
+          semgrep scan --config p/default --config p/owasp-top-ten --severity ERROR --error --metrics=off .
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install OSV-Scanner
+        run: .github/scripts/install-tool.sh https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8 osv-scanner
+      - name: Scan Maven, npm and pip lockfiles (blocks on CVSS >= 7)
+        run: |
+          osv-scanner scan source --recursive --config=osv-scanner.toml --format json --output-file osv.json . || true
+          count=$(jq '[.results[]?.packages[]?.groups[]? | select((.max_severity // "0" | tonumber) >= 7)] | length' osv.json)
+          echo "High/critical vulnerability groups: $count"
+          test "$count" -eq 0
+
+  docker-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install hadolint
+        run: .github/scripts/install-tool.sh https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64 a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244 hadolint
+      - name: Lint Dockerfiles
+        run: |
+          find . -name Dockerfile -not -path '*/node_modules/*' -print0 \
+            | xargs -0 -r hadolint --failure-threshold warning --ignore DL3008 --ignore DL3018
+      - name: Production compose is valid and exposes only Caddy
+        if: ${{ hashFiles('deploy/docker-compose.prod.yml') != '' && hashFiles('deploy/.env.example') != '' }}
+        run: |
+          export IMAGE_TAG=ci
+          docker compose --env-file deploy/.env.example -f deploy/docker-compose.prod.yml config --format json > compose.json
+          jq -e '[.services | to_entries[] | select(.key != "caddy" and ((.value.ports // []) | length > 0))] | length == 0' compose.json
+          jq -e '[.services[] | select(.build)] | length == 0' compose.json
+
+  # --------------------------------------------------------------------- tests
+  test-java:
+    needs: detect
+    if: needs.detect.outputs.java != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.detect.outputs.java) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Start Postgres for tests that use localhost:5432
+        if: matrix.dir == 'pfa-backend/auth-service' || matrix.dir == 'pfa-backend/recommendation-service' || matrix.dir == 'pfa-backend/tracking-service'
+        run: |
+          docker run -d --name pg-test -p 5432:5432 \
+            -e POSTGRES_PASSWORD=postgres \
+            -v "$PWD/infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" \
+            postgres:16
+          for i in $(seq 1 30); do
+            if docker exec pg-test pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1 \
+               && docker exec pg-test psql -U auth -d auth_db -c 'select 1' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs pg-test
+          exit 1
+      - name: Generate development RSA keys for auth-service tests
+        if: matrix.dir == 'pfa-backend/auth-service'
+        run: bash pfa-backend/auth-service/generate-dev-keys.sh
+      - name: Test (Docker is available, so Testcontainers works)
+        env:
+          DIR: ${{ matrix.dir }}
+        run: mvn -B -ntp -f "$DIR/pom.xml" verify
+      - name: Keep reports when tests fail
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ strategy.job-index }}
+          path: '**/target/surefire-reports'
+          if-no-files-found: ignore
+
+  test-angular:
+    needs: detect
+    if: needs.detect.outputs.angular != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.detect.outputs.angular) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+      - run: npm ci
+      - name: Unit tests
+        run: |
+          if grep -q '"karma"' package.json; then
+            npm test -- --watch=false --browsers=ChromeHeadlessNoSandbox
+          else
+            npm test -- --watch=false
+          fi
+      - run: npm run build
+
+  test-python:
+    needs: detect
+    if: needs.detect.outputs.python != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.detect.outputs.python) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest
+
+  # ------------------------------------------------------------------- images
+  images:
+    needs: [detect, test-java, test-angular, test-python, secrets, workflow-security, dependencies, sast, docker-config]
+    if: ${{ !failure() && !cancelled() && needs.detect.outputs.docker != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.detect.outputs.docker) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: meta
+        env:
+          NAME: ${{ matrix.image.name }}
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}-${NAME}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build (kept local for scanning)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.image.dir }}
+          load: true
+          tags: ${{ steps.meta.outputs.image }}
+          cache-from: type=gha,scope=${{ matrix.image.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}
+      - name: Scan image (blocks on critical vulnerabilities that have a fix)
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+        run: |
+          .github/scripts/install-tool.sh https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538 grype
+          grype "docker:$IMAGE" --fail-on critical --only-fixed
+      - name: Log in to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push (main only) with SBOM and provenance
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.image.dir }}
+          push: true
+          tags: ${{ steps.meta.outputs.image }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=${{ matrix.image.name }}
+
+  # One required check for branch protection.
+  ci-ok:
+    if: always()
+    needs: [detect, secrets, workflow-security, sast, dependencies, docker-config, test-java, test-angular, test-python, images]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
