@@ -6,7 +6,7 @@
 -- les endpoints (filtres, fiches détaillées, comparaison).
 --
 -- Prérequis : le schéma doit déjà exister. Démarrez une fois catalog-service
--- (spring.jpa.hibernate.ddl-auto=update crée les cinq tables), puis exécutez :
+-- (spring.jpa.hibernate.ddl-auto=update crée les tables), puis exécutez :
 --
 --   docker compose exec -T postgres psql -U catalog -d catalog_db \
 --       < infra/postgres/seed-catalog.sql
@@ -15,17 +15,19 @@
 -- avec des identifiants fixes (1 à 5 pour les écoles, etc.).
 --
 -- Contenu : 5 écoles fictives (3 publiques / 2 privées, 4 villes, frais de 0 à
--- 60 000), 9 filières, 10 formations, 8 critères et 21 matières clés. Cas
+-- 60 000), 9 filières (chacune avec ses domaines d'ingénierie), 10 formations
+-- (dont une en alternance), 8 critères et 21 matières clés. Cas
 -- couverts : filtrer par statut/ville/filière/frais/niveau, ouvrir une fiche,
--- comparer 2 ou 3 écoles/filières, et vérifier l'absence de doublons (une
--- filière porte deux formations de niveau « Cycle ingénieur »).
+-- comparer 2 ou 3 écoles/filières, vérifier l'absence de doublons (une
+-- filière porte deux formations de niveau « Cycle ingénieur ») et alimenter le
+-- moteur de recommandation (GET /catalog/filieres/reference).
 -- =============================================================================
 
 SET client_encoding = 'UTF8';
 
 BEGIN;
 
-TRUNCATE TABLE critere_matiere_cle, critere_admission, formation, filiere, ecole_ingenieur
+TRUNCATE TABLE critere_matiere_cle, critere_admission, formation, filiere_domaine, filiere, ecole_ingenieur
     RESTART IDENTITY CASCADE;
 
 -- ---------------------------------------------------------------------------
@@ -54,20 +56,36 @@ INSERT INTO filiere (id, nom, ecole_id) VALUES
     (9, 'Génie mécanique', 5);
 
 -- ---------------------------------------------------------------------------
--- Formations (10) : la filière 4 porte deux formations de niveau « Cycle
--- ingénieur » pour vérifier l'absence de doublons dans les pages.
+-- Domaines des filières. La colonne stocke le nom de l'énumération Java
+-- (majuscules) ; l'API expose les codes en minuscules (dev, genie_civil, ...).
 -- ---------------------------------------------------------------------------
-INSERT INTO formation (id, nom, niveau, duree, description, filiere_id) VALUES
-    (1,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en informatique', 1),
-    (2,  'Cycle préparatoire', 'Cycle préparatoire', 2, 'Tronc commun scientifique', 2),
-    (3,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en génie électrique', 3),
-    (4,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en informatique', 4),
-    (5,  'Cycle ingénieur en alternance', 'Cycle ingénieur', 5, 'Formation d''ingénieur en alternance', 4),
-    (6,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en génie industriel', 5),
-    (7,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en informatique', 6),
-    (8,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur biomédical', 7),
-    (9,  'Cycle préparatoire', 'Cycle préparatoire', 2, 'Tronc commun scientifique', 8),
-    (10, 'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en génie mécanique', 9);
+INSERT INTO filiere_domaine (filiere_id, domaine) VALUES
+    (1, 'DEV'), (1, 'DATA'), (1, 'IA'), (1, 'CYBER'),
+    (2, 'GENIE_CIVIL'),
+    (3, 'ELECTRIQUE'), (3, 'ENERGIE'),
+    (4, 'DEV'), (4, 'DATA'), (4, 'IA'), (4, 'CYBER'),
+    (5, 'INDUSTRIEL'),
+    (6, 'DEV'), (6, 'DATA'), (6, 'IA'), (6, 'CYBER'),
+    (7, 'BIOMEDICAL'), (7, 'DATA'), (7, 'IA'),
+    (8, 'GENIE_CIVIL'),
+    (9, 'MECANIQUE');
+
+-- ---------------------------------------------------------------------------
+-- Formations (10) : la filière 4 porte deux formations de niveau « Cycle
+-- ingénieur » pour vérifier l'absence de doublons dans les pages. La
+-- formation 5 est proposée en alternance.
+-- ---------------------------------------------------------------------------
+INSERT INTO formation (id, nom, niveau, duree, description, filiere_id, alternance) VALUES
+    (1,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en informatique', 1, false),
+    (2,  'Cycle préparatoire', 'Cycle préparatoire', 2, 'Tronc commun scientifique', 2, false),
+    (3,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en génie électrique', 3, false),
+    (4,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en informatique', 4, false),
+    (5,  'Cycle ingénieur en alternance', 'Cycle ingénieur', 5, 'Formation d''ingénieur en alternance', 4, true),
+    (6,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en génie industriel', 5, false),
+    (7,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en informatique', 6, false),
+    (8,  'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur biomédical', 7, false),
+    (9,  'Cycle préparatoire', 'Cycle préparatoire', 2, 'Tronc commun scientifique', 8, false),
+    (10, 'Cycle ingénieur', 'Cycle ingénieur', 5, 'Formation d''ingénieur en génie mécanique', 9, false);
 
 -- ---------------------------------------------------------------------------
 -- Critères d'admission (8) et matières clés.

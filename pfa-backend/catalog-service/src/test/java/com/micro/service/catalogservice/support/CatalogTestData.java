@@ -1,12 +1,15 @@
 package com.micro.service.catalogservice.support;
 
 import com.micro.service.catalogservice.entity.CritereAdmission;
+import com.micro.service.catalogservice.entity.DomaineFiliere;
 import com.micro.service.catalogservice.entity.EcoleIngenieur;
 import com.micro.service.catalogservice.entity.Filiere;
 import com.micro.service.catalogservice.entity.Formation;
 import com.micro.service.catalogservice.entity.StatutEcole;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
@@ -58,6 +61,10 @@ public final class CatalogTestData {
         return critere;
     }
 
+    public static void definirDomaines(Filiere filiere, DomaineFiliere... domaines) {
+        filiere.setDomaines(new LinkedHashSet<>(Arrays.asList(domaines)));
+    }
+
     /**
      * Jeu de données contrôlé pour les filtres RF7 : trois écoles aux
      * caractéristiques distinctes. FST porte deux formations de même niveau
@@ -67,18 +74,25 @@ public final class CatalogTestData {
     public static List<EcoleIngenieur> ecolesPourFiltres() {
         EcoleIngenieur emsi = ecole("EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
         Filiere infoEmsi = ajouterFiliere(emsi, "Génie informatique");
+        definirDomaines(infoEmsi, DomaineFiliere.DEV, DomaineFiliere.DATA);
         ajouterFormation(infoEmsi, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur");
         Filiere civilEmsi = ajouterFiliere(emsi, "Génie civil");
+        definirDomaines(civilEmsi, DomaineFiliere.GENIE_CIVIL);
         ajouterFormation(civilEmsi, "Cycle préparatoire", "Cycle préparatoire", 2, "Tronc commun");
 
         EcoleIngenieur ensa = ecole("ENSA", StatutEcole.PUBLIC, "Rabat", "Concours", 0);
         Filiere elecEnsa = ajouterFiliere(ensa, "Génie électrique");
+        definirDomaines(elecEnsa, DomaineFiliere.ELECTRIQUE, DomaineFiliere.ENERGIE);
         ajouterFormation(elecEnsa, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur");
 
         EcoleIngenieur fst = ecole("FST", StatutEcole.PUBLIC, "Fès", "Dossier", 3000);
         Filiere infoFst = ajouterFiliere(fst, "Génie informatique");
+        definirDomaines(infoFst, DomaineFiliere.DEV, DomaineFiliere.DATA);
         ajouterFormation(infoFst, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur");
-        ajouterFormation(infoFst, "Cycle ingénieur en alternance", "Cycle ingénieur", 5, "Formation en alternance");
+        Formation alternance = ajouterFormation(
+                infoFst, "Cycle ingénieur en alternance", "Cycle ingénieur", 5, "Formation en alternance"
+        );
+        alternance.setAlternance(true);
 
         return List.of(emsi, ensa, fst);
     }
@@ -91,6 +105,8 @@ public final class CatalogTestData {
         EcoleIngenieur ecole = ecole("EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
 
         Filiere genieInformatique = ajouterFiliere(ecole, "Génie informatique");
+        definirDomaines(genieInformatique, DomaineFiliere.DEV, DomaineFiliere.DATA,
+                DomaineFiliere.IA, DomaineFiliere.CYBER);
         Formation cycleIngenieur = ajouterFormation(
                 genieInformatique,
                 "Cycle ingénieur",
@@ -101,6 +117,7 @@ public final class CatalogTestData {
         definirCritere(cycleIngenieur, 13.5, "Mathématiques", "Physique");
 
         Filiere genieCivil = ajouterFiliere(ecole, "Génie civil");
+        definirDomaines(genieCivil, DomaineFiliere.GENIE_CIVIL);
         ajouterFormation(genieCivil, "Cycle préparatoire", "Cycle préparatoire", 2,
                 "Tronc commun scientifique");
 

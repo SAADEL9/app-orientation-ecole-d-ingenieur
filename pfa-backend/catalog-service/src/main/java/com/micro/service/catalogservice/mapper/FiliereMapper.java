@@ -6,10 +6,13 @@ import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
 import com.micro.service.catalogservice.dto.FormationDto;
 import com.micro.service.catalogservice.entity.CritereAdmission;
+import com.micro.service.catalogservice.entity.DomaineFiliere;
 import com.micro.service.catalogservice.entity.Filiere;
 import com.micro.service.catalogservice.entity.Formation;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Mapping manuel {@link Filiere} vers les DTO exposés par l'API.
@@ -23,7 +26,8 @@ public final class FiliereMapper {
         return new FiliereResume(
                 filiere.getId(),
                 filiere.getNom(),
-                EcoleMapper.toResume(filiere.getEcole())
+                EcoleMapper.toResume(filiere.getEcole()),
+                toDomaines(filiere.getDomaines())
         );
     }
 
@@ -32,6 +36,7 @@ public final class FiliereMapper {
                 filiere.getId(),
                 filiere.getNom(),
                 EcoleMapper.toResume(filiere.getEcole()),
+                toDomaines(filiere.getDomaines()),
                 toFormations(filiere)
         );
     }
@@ -40,6 +45,7 @@ public final class FiliereMapper {
         return new FiliereAvecFormations(
                 filiere.getId(),
                 filiere.getNom(),
+                toDomaines(filiere.getDomaines()),
                 toFormations(filiere)
         );
     }
@@ -51,7 +57,8 @@ public final class FiliereMapper {
                 formation.getNiveau(),
                 formation.getDuree(),
                 formation.getDescription(),
-                toCritere(formation.getCritere())
+                toCritere(formation.getCritere()),
+                formation.getAlternance()
         );
     }
 
@@ -64,6 +71,19 @@ public final class FiliereMapper {
                 : List.copyOf(critere.getMatieresCle());
 
         return new CritereAdmissionDto(critere.getMoyenneMin(), matieresCle);
+    }
+
+    /**
+     * Expose les domaines dans l'ordre de déclaration de l'énumération pour un
+     * rendu stable, quel que soit l'ordre de chargement depuis la base.
+     */
+    public static List<DomaineFiliere> toDomaines(Set<DomaineFiliere> domaines) {
+        if (domaines == null || domaines.isEmpty()) {
+            return List.of();
+        }
+        return domaines.stream()
+                .sorted(Comparator.comparingInt(DomaineFiliere::ordinal))
+                .toList();
     }
 
     private static List<FormationDto> toFormations(Filiere filiere) {

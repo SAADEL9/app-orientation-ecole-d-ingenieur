@@ -7,6 +7,7 @@ import com.micro.service.catalogservice.dto.EcoleDetail;
 import com.micro.service.catalogservice.dto.EcoleResume;
 import com.micro.service.catalogservice.dto.FiliereAvecFormations;
 import com.micro.service.catalogservice.dto.FormationDto;
+import com.micro.service.catalogservice.entity.DomaineFiliere;
 import com.micro.service.catalogservice.entity.StatutEcole;
 import com.micro.service.catalogservice.exception.ComparaisonInvalideException;
 import com.micro.service.catalogservice.exception.RessourceIntrouvableException;
@@ -232,10 +233,10 @@ class EcoleControllerTest {
     private static EcoleDetail ecoleDetail(Long id, String nom) {
         CritereAdmissionDto critere = new CritereAdmissionDto(13.5, List.of("Mathématiques", "Physique"));
         FormationDto formation = new FormationDto(
-                100L, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur", critere
+                100L, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur", critere, false
         );
         FiliereAvecFormations filiere = new FiliereAvecFormations(
-                10L, "Génie informatique", List.of(formation)
+                10L, "Génie informatique", List.of(DomaineFiliere.DEV), List.of(formation)
         );
         return new EcoleDetail(
                 id, nom, StatutEcole.PRIVE, "Casablanca", "Concours", 45000, List.of(filiere)

@@ -28,6 +28,17 @@ public interface FiliereRepository extends JpaRepository<Filiere, Long>, JpaSpec
     List<Filiere> findWithEcoleByIdIn(Collection<Long> ids);
 
     /**
+     * Référentiel complet, trié par identifiant, pour le moteur de
+     * recommandation. L'école, les formations et leurs critères sont chargés
+     * en une requête ; les domaines (collection) sont chargés par lots grâce à
+     * {@code hibernate.default_batch_fetch_size}. Ne pas joindre deux
+     * collections dans le même graphe : le produit cartésien dupliquerait les
+     * formations.
+     */
+    @EntityGraph(attributePaths = {"ecole", "formations", "formations.critere"})
+    List<Filiere> findAllByOrderByIdAsc();
+
+    /**
      * Liste paginée : l'école est chargée avec la filière pour éviter le N+1.
      */
     @Override

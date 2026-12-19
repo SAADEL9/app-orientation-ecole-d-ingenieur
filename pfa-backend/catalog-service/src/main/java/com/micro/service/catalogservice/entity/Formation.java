@@ -36,6 +36,12 @@ public class Formation {
     @Column(columnDefinition = "text")
     private String description;
 
+    /**
+     * Formation disponible en alternance. Nul lorsque l'information n'est pas
+     * renseignée pour la formation.
+     */
+    private Boolean alternance;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "filiere_id", nullable = false)
     private Filiere filiere;

@@ -106,4 +106,41 @@ class FiliereRepositoryTest extends AbstractPostgresTest {
         assertThat(filieres).hasSize(2);
         assertThat(filieres).allSatisfy(filiere -> assertThat(util.isLoaded(filiere, "ecole")).isTrue());
     }
+
+    @Test
+    void findAllByOrderByIdAsc_chargeEcoleDomainesFormationsEtCriteresDansLOrdre() {
+        EcoleIngenieur emsi = CatalogTestData.ecoleComplete();
+        Filiere informatique = emsi.getFilieres().get(0);
+        Filiere civil = emsi.getFilieres().get(1);
+        EcoleIngenieur ensa = CatalogTestData.ecole("ENSA", StatutEcole.PUBLIC, "Rabat", "Concours", 0);
+        CatalogTestData.ajouterFiliere(ensa, "Génie électrique");
+        ecoleRepository.saveAllAndFlush(List.of(emsi, ensa));
+        Long informatiqueId = informatique.getId();
+        Long civilId = civil.getId();
+        Long electriqueId = ensa.getFilieres().get(0).getId();
+        entityManager.clear();
+
+        List<Filiere> filieres = filiereRepository.findAllByOrderByIdAsc();
+
+        PersistenceUnitUtil util = entityManager.getEntityManagerFactory().getPersistenceUnitUtil();
+        assertThat(filieres).hasSize(3);
+        assertThat(filieres).extracting(Filiere::getId)
+                .containsExactly(informatiqueId, civilId, electriqueId);
+        assertThat(filieres).allSatisfy(filiere -> {
+            assertThat(util.isLoaded(filiere, "ecole")).isTrue();
+            assertThat(util.isLoaded(filiere, "formations")).isTrue();
+        });
+
+        Filiere rechargee = filieres.get(0);
+        assertThat(rechargee.getEcole().getNom()).isEqualTo("EMSI");
+        assertThat(rechargee.getDomaines()).containsExactlyInAnyOrder(
+                com.micro.service.catalogservice.entity.DomaineFiliere.DEV,
+                com.micro.service.catalogservice.entity.DomaineFiliere.DATA,
+                com.micro.service.catalogservice.entity.DomaineFiliere.IA,
+                com.micro.service.catalogservice.entity.DomaineFiliere.CYBER
+        );
+        assertThat(rechargee.getFormations()).hasSize(1);
+        assertThat(rechargee.getFormations().get(0).getCritere()).isNotNull();
+        assertThat(rechargee.getFormations().get(0).getCritere().getMoyenneMin()).isEqualTo(13.5);
+    }
 }
