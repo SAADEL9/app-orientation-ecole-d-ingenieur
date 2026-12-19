@@ -710,7 +710,7 @@ curl http://localhost:8080/api/recommendation/recommandations
 - [x] Étape 1 — Catalogue : domaines, alternance, endpoint de référence
 - [x] Étape 2 — Questionnaire typé et versionné
 - [x] Étape 3 — Clients Feign catalogue et profil
-- [ ] Étape 4 — Moteur de score (US15)
+- [x] Étape 4 — Moteur de score (US15)
 - [ ] Étape 5 — Pondérations utilisateur (US17)
 - [ ] Étape 6 — API de classement (US14)
 - [ ] Étape 7 — Points d'attention et conditions d'accès (US16)
