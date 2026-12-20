@@ -11,6 +11,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import tools.jackson.core.JacksonException;
 
 import java.util.LinkedHashMap;
@@ -30,6 +31,8 @@ public class GlobalExceptionHandler {
     public static final String CODE_QUESTIONNAIRE_ABSENT = "QUESTIONNAIRE_ABSENT";
     public static final String CODE_CATALOGUE_INDISPONIBLE = "CATALOGUE_INDISPONIBLE";
     public static final String CODE_PONDERATION_INVALIDE = "PONDERATION_INVALIDE";
+    public static final String CODE_PAGINATION_INVALIDE = "PAGINATION_INVALIDE";
+    public static final String CODE_PARAMETRE_INVALIDE = "PARAMETRE_INVALIDE";
 
     @ExceptionHandler(QuestionnaireAbsentException.class)
     public ProblemDetail handleQuestionnaireAbsent(QuestionnaireAbsentException exception) {
@@ -54,6 +57,32 @@ public class GlobalExceptionHandler {
     public ProblemDetail handlePonderationInvalide(PonderationInvalideException exception) {
         return ponderationInvalide(exception.getChamps(),
                 exception.getMessage() != null ? exception.getMessage() : "Un ou plusieurs poids sont invalides");
+    }
+
+    @ExceptionHandler(PaginationInvalideException.class)
+    public ProblemDetail handlePaginationInvalide(PaginationInvalideException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+        problem.setTitle("Pagination invalide");
+        problem.setProperty("code", CODE_PAGINATION_INVALIDE);
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
+        String parametre = exception.getName();
+        boolean pagination = "page".equals(parametre) || "size".equals(parametre);
+        String detail = pagination
+                ? "Le paramètre " + parametre + " doit être un entier"
+                : "Le paramètre " + parametre + " est invalide";
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+        if (pagination) {
+            problem.setTitle("Pagination invalide");
+            problem.setProperty("code", CODE_PAGINATION_INVALIDE);
+        } else {
+            problem.setTitle("Paramètre invalide");
+            problem.setProperty("code", CODE_PARAMETRE_INVALIDE);
+        }
+        return problem;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -95,7 +124,9 @@ public class GlobalExceptionHandler {
     private boolean requetePonderation(HttpServletRequest request) {
         String uri = request == null ? null : request.getRequestURI();
         return uri != null && (uri.equals("/recommendation/ponderation")
-                || uri.startsWith("/recommendation/ponderation/"));
+                || uri.startsWith("/recommendation/ponderation/")
+                || uri.equals("/recommendation/recommandations/apercu")
+                || uri.startsWith("/recommendation/recommandations/apercu/"));
     }
 
     private ProblemDetail ponderationInvalide(Map<String, String> champs, String message) {

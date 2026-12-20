@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.micro.service.recommendationservice.dto.DerniereSoumissionResponse;
 import com.micro.service.recommendationservice.dto.QuestionnaireSubmissionResponse;
+import com.micro.service.recommendationservice.dto.ReponsesQuestionnaire;
 import com.micro.service.recommendationservice.entity.QuestionnaireSubmission;
 import com.micro.service.recommendationservice.exception.QuestionnaireAbsentException;
 import com.micro.service.recommendationservice.repository.QuestionnaireSubmissionRepository;
@@ -106,6 +107,42 @@ class QuestionnaireServiceTest {
         assertThatThrownBy(() -> service.derniere(ETUDIANT))
                 .isInstanceOf(QuestionnaireAbsentException.class)
                 .hasMessage("Aucun questionnaire n'a été enregistré pour ce compte");
+    }
+
+    @Test
+    void derniereReponses_relitLeJsonStockeEnObjetType() throws Exception {
+        QuestionnaireService service = new QuestionnaireService(repository, objectMapper);
+        QuestionnaireSubmission submission = soumission(2);
+        submission.setAnswers(objectMapper.writeValueAsString(QuestionnaireTestData.reponsesValides()));
+        when(repository.findFirstByUserIdOrderBySubmittedAtDescIdDesc(ETUDIANT))
+                .thenReturn(Optional.of(submission));
+
+        ReponsesQuestionnaire reponses = service.derniereReponses(ETUDIANT);
+
+        assertThat(reponses).isEqualTo(QuestionnaireTestData.reponsesValides());
+    }
+
+    @Test
+    void derniereReponses_sansSoumission_leveQuestionnaireAbsentException() {
+        QuestionnaireService service = new QuestionnaireService(repository, objectMapper);
+        when(repository.findFirstByUserIdOrderBySubmittedAtDescIdDesc(ETUDIANT)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.derniereReponses(ETUDIANT))
+                .isInstanceOf(QuestionnaireAbsentException.class)
+                .hasMessage("Aucun questionnaire n'a été enregistré pour ce compte");
+    }
+
+    @Test
+    void derniereReponses_jsonIllisible_leveIllegalStateException() {
+        QuestionnaireService service = new QuestionnaireService(repository, objectMapper);
+        QuestionnaireSubmission submission = soumission(2);
+        submission.setAnswers("{\"moyenne\":");
+        when(repository.findFirstByUserIdOrderBySubmittedAtDescIdDesc(ETUDIANT))
+                .thenReturn(Optional.of(submission));
+
+        assertThatThrownBy(() -> service.derniereReponses(ETUDIANT))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Le questionnaire enregistré est illisible");
     }
 
     private QuestionnaireSubmission soumission(Integer version) {

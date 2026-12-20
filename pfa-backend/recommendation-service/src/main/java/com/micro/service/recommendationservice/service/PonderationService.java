@@ -37,20 +37,37 @@ public class PonderationService {
 
     @Transactional
     public PonderationDto enregistrer(UUID userId, PonderationRequest requete) {
-        verifier(requete);
+        Ponderation ponderation = convertir(requete);
         PonderationUtilisateur entite = repository.findById(userId)
                 .orElseGet(() -> {
                     PonderationUtilisateur nouvelle = new PonderationUtilisateur();
                     nouvelle.setUserId(userId);
                     return nouvelle;
                 });
-        entite.setAcademique(requete.academique());
-        entite.setDomaine(requete.domaine());
-        entite.setContraintes(requete.contraintes());
-        entite.setObjectifs(requete.objectifs());
-        entite.setAlternance(requete.alternance());
+        entite.setAcademique(ponderation.academique());
+        entite.setDomaine(ponderation.domaine());
+        entite.setContraintes(ponderation.contraintes());
+        entite.setObjectifs(ponderation.objectifs());
+        entite.setAlternance(ponderation.alternance());
         entite.setUpdatedAt(Instant.now());
         return versDto(repository.save(entite));
+    }
+
+    /**
+     * Valide une requête de pondération (champs obligatoires, bornes 0–100) et
+     * la convertit en pondérations exploitables par le moteur.
+     *
+     * @throws PonderationInvalideException si un champ est absent ou hors bornes
+     */
+    public static Ponderation convertir(PonderationRequest requete) {
+        verifier(requete);
+        return new Ponderation(
+                requete.academique(),
+                requete.domaine(),
+                requete.contraintes(),
+                requete.objectifs(),
+                requete.alternance()
+        );
     }
 
     private PonderationDto versDto(PonderationUtilisateur entite) {
@@ -64,7 +81,7 @@ public class PonderationService {
         return PonderationDto.depuis(ponderation, true);
     }
 
-    private void verifier(PonderationRequest requete) {
+    private static void verifier(PonderationRequest requete) {
         if (requete == null) {
             throw new PonderationInvalideException("Les pondérations sont obligatoires");
         }
@@ -79,7 +96,7 @@ public class PonderationService {
         }
     }
 
-    private void verifierPoids(Map<String, String> champs, String cle, String libelle, Integer valeur) {
+    private static void verifierPoids(Map<String, String> champs, String cle, String libelle, Integer valeur) {
         if (valeur == null) {
             champs.put(cle, "Le poids " + libelle + " est obligatoire");
         } else if (valeur < 0 || valeur > 100) {

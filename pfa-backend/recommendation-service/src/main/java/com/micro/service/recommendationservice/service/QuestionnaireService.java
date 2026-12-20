@@ -19,6 +19,10 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class QuestionnaireService {
 
+    /** Message commun lorsque le compte n'a encore soumis aucun questionnaire. */
+    public static final String MESSAGE_QUESTIONNAIRE_ABSENT =
+            "Aucun questionnaire n'a été enregistré pour ce compte";
+
     private final QuestionnaireSubmissionRepository repository;
     private final ObjectMapper objectMapper;
 
@@ -35,14 +39,33 @@ public class QuestionnaireService {
 
     @Transactional(readOnly = true)
     public DerniereSoumissionResponse derniere(UUID userId) {
-        QuestionnaireSubmission submission = repository.findFirstByUserIdOrderBySubmittedAtDescIdDesc(userId)
-                .orElseThrow(() -> new QuestionnaireAbsentException(
-                        "Aucun questionnaire n'a été enregistré pour ce compte"));
+        QuestionnaireSubmission submission = derniereSoumission(userId);
         return new DerniereSoumissionResponse(
                 submission.getId(),
                 submission.getSubmittedAt(),
                 submission.versionEffective()
         );
+    }
+
+    /**
+     * Réponses typées de la dernière soumission du compte, relues depuis le
+     * JSON brut stocké pour l'audit.
+     *
+     * @throws QuestionnaireAbsentException si le compte n'a aucune soumission
+     */
+    @Transactional(readOnly = true)
+    public ReponsesQuestionnaire derniereReponses(UUID userId) {
+        QuestionnaireSubmission submission = derniereSoumission(userId);
+        try {
+            return objectMapper.readValue(submission.getAnswers(), ReponsesQuestionnaire.class);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Le questionnaire enregistré est illisible", e);
+        }
+    }
+
+    private QuestionnaireSubmission derniereSoumission(UUID userId) {
+        return repository.findFirstByUserIdOrderBySubmittedAtDescIdDesc(userId)
+                .orElseThrow(() -> new QuestionnaireAbsentException(MESSAGE_QUESTIONNAIRE_ABSENT));
     }
 
     private String serialiser(ReponsesQuestionnaire reponses) {
