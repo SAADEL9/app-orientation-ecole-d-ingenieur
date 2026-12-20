@@ -715,7 +715,7 @@ curl http://localhost:8080/api/recommendation/recommandations
 - [x] Étape 6 — API de classement (US14)
 - [x] Étape 7 — Points d'attention et conditions d'accès (US16)
 - [x] Étape 8 — Frontend : modèles et service
-- [ ] Étape 9 — Frontend : écran « Mes recommandations »
+- [x] Étape 9 — Frontend : écran « Mes recommandations »
 - [ ] Étape 10 — Frontend : panneau de pondérations
 - [ ] Étape 11 — Frontend : conditions, points d'attention, boucle questionnaire
 - [ ] Étape 12 — Durcissement, documentation, vérification de bout en bout
