@@ -116,7 +116,7 @@ public final class SousScoreContraintes {
         return new Resultat(arrondi, explication);
     }
 
-    private static boolean villeAcceptee(String villeEcole, List<VilleCode> villes) {
+    static boolean villeAcceptee(String villeEcole, List<VilleCode> villes) {
         if (villeEcole == null || villeEcole.isBlank()) {
             return false;
         }
@@ -126,7 +126,7 @@ public final class SousScoreContraintes {
                 .anyMatch(v -> normaliser(v.getCode()).equals(normalisee));
     }
 
-    private static int plafond(BudgetCode budget) {
+    static int plafond(BudgetCode budget) {
         return switch (budget) {
             case MOINS_30K -> 30_000;
             case DE_30K_A_60K -> 60_000;
@@ -135,7 +135,7 @@ public final class SousScoreContraintes {
         };
     }
 
-    private static boolean typeCorrespond(TypeEcoleCode souhait, StatutEcoleCode statut) {
+    static boolean typeCorrespond(TypeEcoleCode souhait, StatutEcoleCode statut) {
         if (statut == null) {
             return false;
         }

@@ -88,7 +88,8 @@ public final class MoteurRecommandation {
             if (filiere == null) {
                 continue;
             }
-            candidats.add(evaluerFiliere(filiere, reponses, moyenne, famillesFortes, appliquee, poids));
+            candidats.add(evaluerFiliere(filiere, reponses, moyenne, famillesFortes, profilEffectif,
+                    appliquee, poids));
         }
         candidats.sort(COMPARATEUR_CLASSEMENT);
         List<ScoreFiliere> resultats = new ArrayList<>(candidats.size());
@@ -121,6 +122,7 @@ public final class MoteurRecommandation {
             ReponsesQuestionnaire reponses,
             BigDecimal moyenne,
             Set<String> famillesFortes,
+            Optional<ProfilDto> profil,
             Ponderation appliquee,
             Ponderation.PoidsEffectifs poids
     ) {
@@ -128,9 +130,6 @@ public final class MoteurRecommandation {
         SousScoreContraintes.Resultat contraintes = SousScoreContraintes.calculer(filiere.ecole(), reponses);
         SousScoreObjectifs.Resultat objectifs = SousScoreObjectifs.calculer(filiere.domaines(), reponses);
         SousScoreAlternance.Resultat alternance = SousScoreAlternance.calculer(reponses.alternance(), filiere.formations());
-        List<PointAttention> points = domaine.pointAttention() == null
-                ? List.of()
-                : List.of(domaine.pointAttention());
 
         List<FormationDto> formations = filiere.formations() == null
                 ? List.of()
@@ -138,6 +137,8 @@ public final class MoteurRecommandation {
         if (formations.isEmpty()) {
             SousScoreAcademique.Resultat academique = new SousScoreAcademique.Resultat(
                     60, false, GenerateurExplication.academiqueSansFormation());
+            List<PointAttention> points = PointsAttentionEvaluator.evaluer(
+                    filiere, null, reponses, moyenne, famillesFortes, profil);
             return construireScore(filiere, null, academique, domaine, contraintes, objectifs,
                     alternance, points, appliquee, poids);
         }
@@ -146,6 +147,8 @@ public final class MoteurRecommandation {
         for (FormationDto formation : formations) {
             SousScoreAcademique.Resultat academique = SousScoreAcademique.calculer(
                     moyenne, formation.critere(), famillesFortes);
+            List<PointAttention> points = PointsAttentionEvaluator.evaluer(
+                    filiere, formation, reponses, moyenne, famillesFortes, profil);
             ScoreFiliere candidat = construireScore(filiere, formation, academique, domaine, contraintes,
                     objectifs, alternance, points, appliquee, poids);
             if (meilleure == null || COMPARATEUR_FORMATION.compare(candidat, meilleure) < 0) {

@@ -48,6 +48,32 @@ public final class GenerateurExplication {
         };
     }
 
+    // --- Points d'attention (US16) ------------------------------------------
+
+    public static String pointMoyenneSousSeuil(BigDecimal seuil) {
+        return "Moyenne inférieure au seuil de " + formaterDecimal(seuil) + "/20.";
+    }
+
+    public static String pointMatiereCleNonMiseEnAvant(String matiere) {
+        return "Matière clé non mise en avant : " + matiere + ".";
+    }
+
+    public static String pointAdmissionSurConcours() {
+        return "Admission sur concours.";
+    }
+
+    public static String pointAlternanceNonDisponible() {
+        return "Pas d'alternance proposée.";
+    }
+
+    public static String pointProfilAcademiqueIncomplet() {
+        return "Score basé sur ta moyenne déclarée.";
+    }
+
+    public static String pointProfilIndisponible() {
+        return "Profil momentanément indisponible.";
+    }
+
     // --- Axe académique -----------------------------------------------------
 
     public static String academiqueSansSeuil() {

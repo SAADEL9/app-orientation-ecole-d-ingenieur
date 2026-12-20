@@ -3,7 +3,6 @@ package com.micro.service.recommendationservice.dto;
 import com.micro.service.recommendationservice.client.dto.EcoleDto;
 import com.micro.service.recommendationservice.client.dto.FiliereReferenceDto;
 import com.micro.service.recommendationservice.recommandation.CritereScore;
-import com.micro.service.recommendationservice.recommandation.PointAttention;
 import com.micro.service.recommendationservice.recommandation.ScoreFiliere;
 
 import java.util.List;
@@ -25,7 +24,7 @@ public record RecommandationFiliereDto(
         boolean admissible,
         ConditionsAccesDto conditionsAcces,
         List<CritereScore> criteres,
-        List<PointAttention> pointsAttention
+        List<PointAttentionDto> pointsAttention
 ) {
 
     public RecommandationFiliereDto {
@@ -51,7 +50,7 @@ public record RecommandationFiliereDto(
                 score.admissible(),
                 ConditionsAccesDto.depuis(ecole, score.formation()),
                 score.criteres(),
-                score.pointsAttention()
+                score.pointsAttention().stream().map(PointAttentionDto::depuis).toList()
         );
     }
 }

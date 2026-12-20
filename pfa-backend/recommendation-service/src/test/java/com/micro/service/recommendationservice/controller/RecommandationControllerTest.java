@@ -10,6 +10,7 @@ import com.micro.service.recommendationservice.config.SecurityConfig;
 import com.micro.service.recommendationservice.dto.ConditionsAccesDto;
 import com.micro.service.recommendationservice.dto.DomaineCode;
 import com.micro.service.recommendationservice.dto.FormationRecommandeeDto;
+import com.micro.service.recommendationservice.dto.PointAttentionDto;
 import com.micro.service.recommendationservice.dto.PonderationDto;
 import com.micro.service.recommendationservice.dto.PonderationRequest;
 import com.micro.service.recommendationservice.dto.RecommandationFiliereDto;
@@ -157,6 +158,10 @@ class RecommandationControllerTest {
                 .andExpect(jsonPath("$.items[0].conditionsAcces.matieresCle[0]").value("Mathématiques"))
                 .andExpect(jsonPath("$.items[0].conditionsAcces.typeConcours").value("Concours"))
                 .andExpect(jsonPath("$.items[0].conditionsAcces.fraisScolaire").value(45_000))
+                .andExpect(jsonPath("$.items[0].conditionsAcces.statut").value("PRIVE"))
+                .andExpect(jsonPath("$.items[0].conditionsAcces.ville").value("Casablanca"))
+                .andExpect(jsonPath("$.items[0].conditionsAcces.niveau").value("Cycle ingénieur"))
+                .andExpect(jsonPath("$.items[0].conditionsAcces.duree").value(5))
                 .andExpect(jsonPath("$.items[0].criteres[0].cle").value("academique"))
                 .andExpect(jsonPath("$.items[0].criteres[0].libelle").value("Adéquation académique"))
                 .andExpect(jsonPath("$.items[0].criteres[0].poids").value(30))
@@ -449,10 +454,11 @@ class RecommandationControllerTest {
                         formation.duree(), formation.alternance()),
                 78,
                 true,
-                new ConditionsAccesDto(13.0, List.of("Mathématiques"), "Concours", 45_000),
+                new ConditionsAccesDto(13.0, List.of("Mathématiques"), "Concours", 45_000,
+                        StatutEcoleCode.PRIVE, "Casablanca", "Cycle ingénieur", 5),
                 List.of(new CritereScore("academique", "Adéquation académique", 30,
                         new BigDecimal("30.0000"), 82, 25, "Explication académique")),
-                List.of(new PointAttention("DOMAINE_A_EVITER", PointAttention.Gravite.INFO,
+                List.of(new PointAttentionDto("DOMAINE_A_EVITER", PointAttention.Gravite.INFO,
                         "Message d'attention"))
         );
         return new RecommandationResponse(

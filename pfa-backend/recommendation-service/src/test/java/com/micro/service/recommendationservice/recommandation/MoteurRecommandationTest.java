@@ -188,6 +188,25 @@ class MoteurRecommandationTest {
         assertThat(ligne.score()).isBetween(0, 100);
     }
 
+    @Test
+    void une_filiere_sous_le_seuil_reste_presente_avec_moyenne_sous_seuil_bloquant() {
+        FiliereReferenceDto sousSeuil = filiere(1L, "Sous seuil", ecoleCasablancaPrivee(),
+                List.of(DomaineCode.DEV), formation(1L, 16.0, false, "Mathématiques", "Physique"));
+
+        List<ScoreFiliere> resultats = MOTEUR.calculer(reponses(),
+                Optional.of(profil(true, "14.20")), Optional.empty(),
+                List.of(sousSeuil), Ponderation.DEFAUTS);
+
+        assertThat(resultats).hasSize(1);
+        ScoreFiliere ligne = resultats.get(0);
+        assertThat(ligne.admissible()).isFalse();
+        assertThat(ligne.rang()).isEqualTo(1);
+        assertThat(ligne.pointsAttention()).anySatisfy(point -> {
+            assertThat(point.code()).isEqualTo(PointsAttentionEvaluator.CODE_MOYENNE_SOUS_SEUIL);
+            assertThat(point.gravite()).isEqualTo(PointAttention.Gravite.BLOQUANT);
+        });
+    }
+
     // --- Classement ---------------------------------------------------------
 
     @Test

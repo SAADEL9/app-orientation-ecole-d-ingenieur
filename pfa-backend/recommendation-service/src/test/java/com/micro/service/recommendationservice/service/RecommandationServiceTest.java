@@ -14,6 +14,7 @@ import com.micro.service.recommendationservice.client.dto.StatutEcoleCode;
 import com.micro.service.recommendationservice.dto.DomaineCode;
 import com.micro.service.recommendationservice.dto.PonderationDto;
 import com.micro.service.recommendationservice.dto.PonderationRequest;
+import com.micro.service.recommendationservice.dto.PointAttentionDto;
 import com.micro.service.recommendationservice.dto.RecommandationFiliereDto;
 import com.micro.service.recommendationservice.dto.RecommandationResponse;
 import com.micro.service.recommendationservice.dto.ReponsesQuestionnaire;
@@ -22,7 +23,9 @@ import com.micro.service.recommendationservice.exception.PaginationInvalideExcep
 import com.micro.service.recommendationservice.exception.PonderationInvalideException;
 import com.micro.service.recommendationservice.exception.QuestionnaireAbsentException;
 import com.micro.service.recommendationservice.recommandation.CritereScore;
+import com.micro.service.recommendationservice.recommandation.PointAttention;
 import com.micro.service.recommendationservice.recommandation.Ponderation;
+import com.micro.service.recommendationservice.recommandation.PointsAttentionEvaluator;
 import com.micro.service.recommendationservice.support.QuestionnaireTestData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -121,10 +124,16 @@ class RecommandationServiceTest {
         assertThat(premiere.formation().duree()).isEqualTo(5);
         assertThat(premiere.conditionsAcces().typeConcours()).isEqualTo("Concours");
         assertThat(premiere.conditionsAcces().fraisScolaire()).isEqualTo(45_000);
+        assertThat(premiere.conditionsAcces().statut()).isEqualTo(StatutEcoleCode.PRIVE);
+        assertThat(premiere.conditionsAcces().ville()).isEqualTo("Casablanca");
+        assertThat(premiere.conditionsAcces().niveau()).isEqualTo("Cycle ingénieur");
+        assertThat(premiere.conditionsAcces().duree()).isEqualTo(5);
         assertThat(premiere.criteres()).hasSize(5);
         assertThat(premiere.criteres()).extracting(CritereScore::cle)
                 .containsExactly("academique", "domaine", "contraintes", "objectifs", "alternance");
-        assertThat(premiere.pointsAttention()).isEmpty();
+        assertThat(premiere.pointsAttention()).isNotEmpty();
+        assertThat(premiere.pointsAttention()).extracting(PointAttentionDto::code)
+                .contains(PointsAttentionEvaluator.CODE_ADMISSION_SUR_CONCOURS);
 
         verify(questionnaireService).derniereReponses(ETUDIANT);
         verify(ponderationService).lire(ETUDIANT);
@@ -242,6 +251,16 @@ class RecommandationServiceTest {
         RecommandationFiliereDto ligne = response.items().get(0);
         assertThat(ligne.admissible()).isFalse();
         assertThat(ligne.criteres().get(0).explication()).contains("14,20");
+        assertThat(ligne.pointsAttention()).extracting(PointAttentionDto::code)
+                .contains(PointsAttentionEvaluator.CODE_MOYENNE_SOUS_SEUIL,
+                        PointsAttentionEvaluator.CODE_PROFIL_INDISPONIBLE);
+        assertThat(ligne.pointsAttention())
+                .filteredOn(point -> point.code().equals(PointsAttentionEvaluator.CODE_MOYENNE_SOUS_SEUIL))
+                .singleElement()
+                .satisfies(point -> {
+                    assertThat(point.gravite()).isEqualTo(PointAttention.Gravite.BLOQUANT);
+                    assertThat(point.message()).contains("14,50");
+                });
     }
 
     @Test

@@ -127,7 +127,7 @@ public final class SousScoreAcademique {
         return SOIXANTE_DIX.multiply(moyenne).divide(seuil, ECHELLE_CALCUL, RoundingMode.HALF_UP);
     }
 
-    private static Map<String, String> clesDistinctes(List<String> matieresCle) {
+    static Map<String, String> clesDistinctes(List<String> matieresCle) {
         Map<String, String> distinctes = new LinkedHashMap<>();
         if (matieresCle != null) {
             for (String cle : matieresCle) {
