@@ -11,6 +11,7 @@ import { adminGuard, authGuard } from './auth/auth.guard';
 import { CatalogListComponent } from './catalog/catalog-list.component';
 import { CatalogDetailComponent } from './catalog/catalog-detail.component';
 import { CatalogComparisonComponent } from './catalog/catalog-comparison.component';
+import { RecommendationListComponent } from './recommendation/recommendation-list.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -28,5 +29,6 @@ export const routes: Routes = [
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
   { path: 'mon-profil', component: StudentProfileComponent, canActivate: [authGuard] },
   { path: 'questionnaire', loadComponent: () => import('./questionnaire/questionnaire.component').then(m => m.QuestionnaireComponent), canActivate: [authGuard] },
+  { path: 'recommandations', component: RecommendationListComponent, canActivate: [authGuard] },
   { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
 ];

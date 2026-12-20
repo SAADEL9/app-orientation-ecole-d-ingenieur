@@ -23,6 +23,7 @@ import { fr } from '../i18n/fr';
           <a routerLink="/catalogue/ecoles">Explorer les écoles</a>
           @if (isAuthenticated) {
             <a routerLink="/questionnaire">Questionnaire d’orientation</a>
+            <a routerLink="/recommandations">Mes recommandations</a>
             <a routerLink="/mon-profil">{{ text.nav.profile }}</a>
           }
           @if (isAdmin) {
