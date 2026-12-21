@@ -115,6 +115,40 @@ import { RecommendationService } from './recommendation.service';
                     <div><dt>Niveau / durée</dt><dd>{{ formationMeta(item) }}</dd></div>
                   </dl>
 
+                  @if (item.conditionsAcces; as conditions) {
+                    <section class="conditions" aria-label="Conditions d’accès">
+                      <h3>Conditions d’accès</h3>
+                      <dl class="conditions-grid">
+                        <div>
+                          <dt>Seuil académique</dt>
+                          <dd>{{ formatSeuil(conditions.moyenneMin) }}</dd>
+                        </div>
+                        <div>
+                          <dt>Matières clés</dt>
+                          <dd>
+                            @if (conditions.matieresCle.length > 0) {
+                              <span class="key-subjects">
+                                @for (matiere of conditions.matieresCle; track matiere) {
+                                  <span class="subject-chip">{{ matiere }}</span>
+                                }
+                              </span>
+                            } @else {
+                              Non précisées
+                            }
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Type de concours</dt>
+                          <dd>{{ conditions.typeConcours || 'Non précisé' }}</dd>
+                        </div>
+                        <div>
+                          <dt>Frais annuels</dt>
+                          <dd>{{ formatFees(conditions.fraisScolaire) }}</dd>
+                        </div>
+                      </dl>
+                    </section>
+                  }
+
                   @if (item.pointsAttention.length > 0) {
                     <section class="attention" aria-label="Points d’attention">
                       <h3>Points d’attention</h3>
@@ -230,6 +264,14 @@ import { RecommendationService } from './recommendation.service';
     .facts div { min-width:0; }
     .facts dt { margin-bottom:5px; color:var(--muted); font-size:11px; }
     .facts dd { margin:0; overflow-wrap:anywhere; color:var(--navy); font-size:13px; font-weight:700; }
+    .conditions { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:#fbfcff; }
+    .conditions h3 { margin:0 0 10px; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); }
+    .conditions-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0; }
+    .conditions-grid div { min-width:0; }
+    .conditions-grid dt { margin-bottom:4px; color:var(--muted); font-size:11px; }
+    .conditions-grid dd { margin:0; overflow-wrap:anywhere; color:var(--navy); font-size:13px; font-weight:700; }
+    .key-subjects { display:flex; flex-wrap:wrap; gap:4px; }
+    .subject-chip { padding:2px 7px; border-radius:999px; background:#eef4fb; color:var(--navy); font-size:11px; font-weight:700; }
     .attention { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:#fbfcff; }
     .attention h3 { margin:0 0 10px; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); }
     .attention ul { display:flex; flex-direction:column; gap:8px; margin:0; padding:0; list-style:none; }
@@ -264,12 +306,12 @@ import { RecommendationService } from './recommendation.service';
     .page-size { display:flex; align-items:center; gap:8px; }
     .page-size select { padding:8px 10px; border:1px solid #ccd6e8; border-radius:10px; background:#fff; color:var(--navy); font:inherit; font-size:13px; font-weight:700; }
     .page-size select:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,127,158,.13); }
-    @media(max-width:900px) { .facts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:900px) { .facts, .conditions-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:640px) {
       .rec-page { padding:30px 0 52px; }
       .rec-card { grid-template-columns:1fr; gap:14px; padding:18px; }
       .rank-score { flex-direction:row; justify-content:flex-start; }
-      .facts { grid-template-columns:1fr; }
+      .facts, .conditions-grid { grid-template-columns:1fr; }
       .pagination { gap:8px; }
       .pager { flex-wrap:wrap; justify-content:center; gap:8px; }
       .pagination .btn { padding:8px 10px; }
@@ -387,6 +429,15 @@ export class RecommendationListComponent implements OnInit {
       currency: 'MAD',
       maximumFractionDigits: 0,
     }).format(amount);
+  }
+
+  formatSeuil(moyenneMin: number | null): string {
+    if (moyenneMin == null) return 'Non précisé';
+    const valeur = new Intl.NumberFormat('fr-FR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(moyenneMin);
+    return `${valeur} / 20`;
   }
 
   formatPercent(value: number): string {

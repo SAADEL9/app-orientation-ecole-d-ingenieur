@@ -125,6 +125,18 @@ describe('RecommendationListComponent', () => {
     expect(contenu).toContain('Rabat');
     expect(contenu).toContain('Cycle ingénieur civil');
 
+    // Conditions d'accès de la filière (seuil, matières clés, concours, frais).
+    expect(contenu).toContain('Conditions d’accès');
+    expect(contenu).toContain('Seuil académique');
+    expect(contenu).toContain('13,00 / 20');
+    expect(contenu).toContain('Matières clés');
+    expect(contenu).toContain('Mathématiques');
+    expect(contenu).toContain('Type de concours');
+    expect(contenu).toContain('Concours');
+    expect(contenu).toContain('Frais annuels');
+    expect(element(fixture).querySelector('[aria-label="Gravité : Information"]')).not.toBeNull();
+    expect(element(fixture).querySelector('[aria-label="Gravité : Bloquant"]')).not.toBeNull();
+
     // Points d'attention visibles dès la carte, avec libellé français de gravité.
     expect(contenu).toContain('Admission sur concours.');
     expect(contenu).toContain('Information');
@@ -255,5 +267,30 @@ describe('RecommendationListComponent', () => {
     fixture.detectChanges();
 
     expect(text(fixture)).toContain('moyenne déclarée');
+  });
+
+  it('affiche des valeurs de repli quand les conditions d’accès sont absentes', () => {
+    const fixture = setup();
+    http.expectOne(matchesUrl(url)).flush(recommandationResponse({
+      items: [recommandationFiliere({
+        conditionsAcces: {
+          moyenneMin: null,
+          matieresCle: [],
+          typeConcours: null,
+          fraisScolaire: null,
+          statut: null,
+          ville: null,
+          niveau: null,
+          duree: null,
+        },
+      })],
+    }));
+    fixture.detectChanges();
+
+    const contenu = text(fixture);
+    expect(contenu).toContain('Conditions d’accès');
+    expect(contenu).toContain('Non précisé');
+    expect(contenu).toContain('Non précisées');
+    expect(contenu).toContain('Non renseignés');
   });
 });
