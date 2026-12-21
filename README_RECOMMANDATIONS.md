@@ -718,4 +718,4 @@ curl http://localhost:8080/api/recommendation/recommandations
 - [x] Étape 9 — Frontend : écran « Mes recommandations »
 - [x] Étape 10 — Frontend : panneau de pondérations
 - [x] Étape 11 — Frontend : conditions, points d'attention, boucle questionnaire
-- [ ] Étape 12 — Durcissement, documentation, vérification de bout en bout
+- [x] Étape 12 — Durcissement, documentation, vérification de bout en bout
