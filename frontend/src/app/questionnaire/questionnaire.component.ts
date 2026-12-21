@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, OnDestroy, ViewChild, inject } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { StepperSelectionEvent } from '@angular/cdk/stepper';
+import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -204,6 +205,7 @@ export class QuestionnaireComponent implements AfterViewInit, OnDestroy {
   private readonly attemptedSteps = new Set<number>();
   private readonly selectionCache = new Map<string, string[]>();
   private readonly service = inject(QuestionnaireService);
+  private readonly router = inject(Router);
   private readonly subscriptions = new Subscription();
 
   constructor() {
@@ -309,8 +311,8 @@ export class QuestionnaireComponent implements AfterViewInit, OnDestroy {
       const added = selected.filter(value => !previouslySelected.includes(value));
       next = [...previouslySelected.filter(value => selected.includes(value)), ...added];
     }
-    if (field.id === 'villes' && selected.includes('Partout au Maroc')) {
-      next = previouslySelected.includes('Partout au Maroc') ? selected : ['Partout au Maroc'];
+    if (field.id === 'villes' && selected.includes('partout')) {
+      next = previouslySelected.includes('partout') ? selected : ['partout'];
     }
     this.selectionCache.set(key, next);
     const control = this.control(step, field);
@@ -330,14 +332,14 @@ export class QuestionnaireComponent implements AfterViewInit, OnDestroy {
     const selected = this.selectedValues(step, field);
     if (selected.includes(value)) return false;
     if (field.maxSelections && selected.length >= field.maxSelections) return true;
-    return field.id === 'villes' && value !== 'Partout au Maroc' && selected.includes('Partout au Maroc');
+    return field.id === 'villes' && value !== 'partout' && selected.includes('partout');
   }
   toggleChoice(step: QuestionnaireStep, field: QuestionnaireField, value: string, checked: boolean): void {
     const current = this.selectedValues(step, field);
     let next = checked ? [...current, value] : current.filter(item => item !== value);
     if (field.id === 'villes') {
-      if (value === 'Partout au Maroc' && checked) next = ['Partout au Maroc'];
-      else if (checked) next = next.filter(item => item !== 'Partout au Maroc');
+      if (value === 'partout' && checked) next = ['partout'];
+      else if (checked) next = next.filter(item => item !== 'partout');
     }
     this.control(step, field).setValue(next);
     if (field.kind === 'multiple' || field.kind === 'ordered-multiple') this.selectionCache.set(this.selectionKey(step, field), next);
@@ -374,11 +376,13 @@ export class QuestionnaireComponent implements AfterViewInit, OnDestroy {
       return;
     }
     this.submitting = true;
-    this.service.submit(this.form.getRawValue()).subscribe({
+    const reponses = Object.assign({}, ...this.steps.map(step => this.stepGroup(step).getRawValue()));
+    this.service.submit(reponses).subscribe({
       next: () => {
         this.submitting = false;
-        this.confirmation = 'Merci ! Tes réponses ont été enregistrées. La fonctionnalité de recommandations sera bientôt disponible.';
+        this.confirmation = 'Merci ! Tes réponses ont été enregistrées. Tes recommandations sont prêtes.';
         this.savedMessage = 'Réponses envoyées';
+        void this.router.navigate(['/recommandations']);
       },
       error: () => {
         this.submitting = false;

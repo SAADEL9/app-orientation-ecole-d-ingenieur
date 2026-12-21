@@ -94,6 +94,18 @@ public class FiliereController {
         return comparaisonService.comparerFilieres(ids);
     }
 
+    @GetMapping("/reference")
+    @Operation(
+            summary = "Référentiel complet des filières",
+            description = "Retourne toutes les filières triées par identifiant, avec leur école, "
+                    + "leurs domaines, leurs formations et leurs critères d'admission. "
+                    + "Lecture seule, non paginée : destinée au moteur de recommandation."
+    )
+    @ApiResponse(responseCode = "200", description = "Référentiel complet des filières")
+    public List<FiliereDetail> reference() {
+        return filiereService.listerReference();
+    }
+
     @GetMapping("/{id}")
     @Operation(
             summary = "Consulter une filière",

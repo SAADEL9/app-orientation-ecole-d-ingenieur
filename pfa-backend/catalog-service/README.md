@@ -52,6 +52,12 @@ Base : `/catalog`. Tous les endpoints sont publics et en `GET`.
 | `GET /catalog/filieres` | RF6, RF7 | `Page<FiliereResume>` |
 | `GET /catalog/filieres/{id}` | RF9 | `FiliereDetail` (`404` si inconnue) |
 | `GET /catalog/filieres/comparaison?ids=1,2,3` | RF10 | `ComparaisonFilieresResponse` |
+| `GET /catalog/filieres/reference` | moteur de recommandation | `List<FiliereDetail>` non paginée, triée par `id` |
+
+Chaque filière expose ses `domaines` (codes stables en minuscules : `ia`,
+`data`, `dev`, `cyber`, `telecoms`, `genie_civil`, `mecanique`, `electrique`,
+`energie`, `industriel`, `biomedical`) ; chaque formation expose `alternance`
+(`true`, `false` ou `null` si l'information n'est pas renseignée).
 
 ### Filtres (RF7), combinés en ET, tous optionnels
 
@@ -72,6 +78,13 @@ l'école (au moins une correspondance, sans doublon). Pour `/filieres`, `statut`
 `page` (défaut `0`), `size` (défaut `20`, maximum `100`), `sort` (défaut
 `nom,asc`). Champs triables : `nom`, `ville`, `fraisScolaire` pour les écoles ;
 `nom` pour les filières. Tout paramètre invalide → `400`.
+
+### Référentiel pour la recommandation
+
+`GET /catalog/filieres/reference` retourne toutes les filières avec leur école,
+leurs domaines, leurs formations et leurs critères d'admission en un seul appel
+(lecture seule, sans pagination). Il est destiné au `recommendation-service`
+pour calculer les scores de compatibilité sans boucle N+1.
 
 ### Comparaison (RF10)
 

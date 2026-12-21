@@ -146,7 +146,8 @@ export class StudentTranscriptsComponent implements OnInit, OnChanges {
   }
   modifier(r: ReleveNotes) { const niveau: NiveauBac = r.anneeScolaire.startsWith('1') ? 'PREMIERE_BAC' : 'DEUXIEME_BAC'; this.edition.set({ id: r.id, anneeScolaire: r.anneeScolaire }); this.form.controls.niveau.setValue(niveau); this.form.controls.filiereCode.setValue(r.filiereCode || ''); this.chargerFilieres(niveau, () => this.remplirNotes(r)); }
   annuler() { this.edition.set(null); this.notes.clear(); }
-  niveauChange() { const n = this.form.controls.niveau.value; this.form.controls.filiereCode.setValue(''); this.notes.clear(); this.chargerFilieres(n); }
+  niveauChange() { const n = this.form.controls.niveau.value; this.edition.update(e => e ? { ...e, anneeScolaire: this.anneeScolaire(n) } : e); this.form.controls.filiereCode.setValue(''); this.notes.clear(); this.chargerFilieres(n); }
+  private anneeScolaire(niveau: NiveauBac) { return ANNEES.find(a => a.niveau === niveau)?.label ?? niveau; }
   filiereChange() { this.construireNotes(); }
   selectionnerTypeBac(type: string) { this.typeBacActif = type || null; this.appliquerTypeBac(); if (type) this.typeBacSelectionneChange.emit(type); }
   typeParCode(code: string) { return Object.keys(CODE_PAR_TYPE_BAC).find(type => CODE_PAR_TYPE_BAC[type] === code) ?? ''; }
@@ -187,7 +188,7 @@ export class StudentTranscriptsComponent implements OnInit, OnChanges {
   }
   enregistrer() { if (this.form.invalid) { this.form.markAllAsTouched(); return; } const e = this.edition(), f = this.filiereSelectionnee(); if (!e || !f) return;
     const notes = this.notes.getRawValue().map(v => ({ ...v, note: v.note === null || v.note === ('' as unknown as number) ? null : Number(v.note), coefficient: Number(v.coefficient) })) as NoteMatiere[];
-    this.saving.set(true); this.service.enregistrer({ anneeScolaire: e.anneeScolaire, filiereCode: f.code, notes }).pipe(finalize(() => this.saving.set(false))).subscribe({ next: r => { this.releves.update(all => [...all.filter(x => x.id !== r.id), r]); this.edition.set(null); this.rafraichirResume(); this.modifie.emit(); }, error: err => this.error.set(this.messageErreur(err)) });
+    this.saving.set(true); this.service.enregistrer({ anneeScolaire: this.anneeScolaire(this.form.controls.niveau.value), filiereCode: f.code, notes }).pipe(finalize(() => this.saving.set(false))).subscribe({ next: r => { this.releves.update(all => [...all.filter(x => x.id !== r.id), r]); this.edition.set(null); this.rafraichirResume(); this.modifie.emit(); }, error: err => this.error.set(this.messageErreur(err)) });
   }
   supprimer(r: ReleveNotes) { if (!window.confirm('Supprimer ce relevé de notes ?')) return; this.service.supprimer(r.id).subscribe({ next: () => { this.releves.update(all => all.filter(x => x.id !== r.id)); this.rafraichirResume(); this.modifie.emit(); }, error: err => this.error.set(this.messageErreur(err)) }); }
   fmt(n: number | null) { return n == null ? '—' : `${n.toFixed(2).replace('.', ',')}/20`; }

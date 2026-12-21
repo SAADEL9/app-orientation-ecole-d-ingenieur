@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice;
 
+import com.micro.service.catalogservice.entity.DomaineFiliere;
 import com.micro.service.catalogservice.entity.EcoleIngenieur;
 import com.micro.service.catalogservice.entity.Filiere;
 import com.micro.service.catalogservice.entity.Formation;
@@ -20,6 +21,7 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -49,23 +51,28 @@ class CatalogParcoursIntegrationTest extends AbstractPostgresTest {
     void preparerLeCatalogue() {
         EcoleIngenieur emsi = CatalogTestData.ecole("EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
         Filiere informatique = CatalogTestData.ajouterFiliere(emsi, "Génie informatique");
+        CatalogTestData.definirDomaines(informatique, DomaineFiliere.DEV, DomaineFiliere.DATA);
         Formation cycleIngenieur = CatalogTestData.ajouterFormation(
                 informatique, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur"
         );
+        cycleIngenieur.setAlternance(true);
         CatalogTestData.definirCritere(cycleIngenieur, 13.5, "Mathématiques", "Physique");
         Filiere civil = CatalogTestData.ajouterFiliere(emsi, "Génie civil");
+        CatalogTestData.definirDomaines(civil, DomaineFiliere.GENIE_CIVIL);
         CatalogTestData.ajouterFormation(
                 civil, "Cycle préparatoire", "Cycle préparatoire", 2, "Tronc commun"
         );
 
         EcoleIngenieur ensa = CatalogTestData.ecole("ENSA", StatutEcole.PUBLIC, "Rabat", "Concours", 0);
         Filiere informatiqueEnsa = CatalogTestData.ajouterFiliere(ensa, "Génie informatique");
+        CatalogTestData.definirDomaines(informatiqueEnsa, DomaineFiliere.DEV, DomaineFiliere.DATA);
         CatalogTestData.ajouterFormation(
                 informatiqueEnsa, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur"
         );
 
         EcoleIngenieur fst = CatalogTestData.ecole("FST", StatutEcole.PUBLIC, "Fès", "Dossier", 3000);
         Filiere electriqueFst = CatalogTestData.ajouterFiliere(fst, "Génie électrique");
+        CatalogTestData.definirDomaines(electriqueFst, DomaineFiliere.ELECTRIQUE, DomaineFiliere.ENERGIE);
         CatalogTestData.ajouterFormation(
                 electriqueFst, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur"
         );
@@ -143,6 +150,26 @@ class CatalogParcoursIntegrationTest extends AbstractPostgresTest {
                 .andExpect(jsonPath("$.nom").value("Génie informatique"))
                 .andExpect(jsonPath("$.ecole.nom").value("EMSI"))
                 .andExpect(jsonPath("$.formations[0].critere.moyenneMin").value(13.5));
+    }
+
+    @Test
+    void referentielFilieres_retourneToutesLesFilieresTrieesParIdAvecDomainesEtAlternance() throws Exception {
+        mockMvc.perform(get("/catalog/filieres/reference"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(4)))
+                .andExpect(jsonPath("$[0].id").value(filiereInformatiqueEmsiId))
+                .andExpect(jsonPath("$[0].nom").value("Génie informatique"))
+                .andExpect(jsonPath("$[0].ecole.nom").value("EMSI"))
+                .andExpect(jsonPath("$[0].domaines", contains("data", "dev")))
+                .andExpect(jsonPath("$[0].formations", hasSize(1)))
+                .andExpect(jsonPath("$[0].formations[0].alternance").value(true))
+                .andExpect(jsonPath("$[0].formations[0].critere.moyenneMin").value(13.5))
+                .andExpect(jsonPath("$[0].formations[0].critere.matieresCle", contains("Mathématiques", "Physique")))
+                .andExpect(jsonPath("$[1].id").value(filiereCivilEmsiId))
+                .andExpect(jsonPath("$[1].domaines", contains("genie_civil")))
+                .andExpect(jsonPath("$[1].formations[0].alternance").value(nullValue()))
+                .andExpect(jsonPath("$[3].nom").value("Génie électrique"))
+                .andExpect(jsonPath("$[3].domaines", contains("electrique", "energie")));
     }
 
     @Test

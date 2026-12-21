@@ -15,6 +15,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -29,6 +30,16 @@ public class FiliereService {
     public Page<FiliereResume> lister(CatalogueFilter filtre, Pageable pageable) {
         return filiereRepository.findAll(construireSpecification(filtre), pageable)
                 .map(FiliereMapper::toResume);
+    }
+
+    /**
+     * Référentiel complet des filières, trié par identifiant, destiné au moteur
+     * de recommandation : toutes les données nécessaires en un seul appel.
+     */
+    public List<FiliereDetail> listerReference() {
+        return filiereRepository.findAllByOrderByIdAsc().stream()
+                .map(FiliereMapper::toDetail)
+                .toList();
     }
 
     public FiliereDetail obtenir(Long id) {
