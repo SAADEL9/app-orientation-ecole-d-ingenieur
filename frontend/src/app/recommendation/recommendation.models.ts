@@ -38,6 +38,15 @@ export interface Ponderation {
   alternance: number;
 }
 
+/** Poids par défaut alignés sur le moteur backend (30/25/20/15/10). */
+export const PONDERATION_DEFAUTS: Ponderation = {
+  academique: 30,
+  domaine: 25,
+  contraintes: 20,
+  objectifs: 15,
+  alternance: 10,
+};
+
 /** Pondération enregistrée ou d'aperçu, avec les poids normalisés côté serveur. */
 export interface PonderationDetail extends Ponderation {
   poidsEffectifs: Ponderation;

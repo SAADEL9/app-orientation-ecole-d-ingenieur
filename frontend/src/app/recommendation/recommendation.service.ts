@@ -26,9 +26,12 @@ export class RecommendationService {
       .pipe(catchError((error: unknown) => this.convertirErreur(error)));
   }
 
-  previsualiser(poids: Ponderation): Observable<RecommandationResponse> {
+  previsualiser(poids: Ponderation, page?: number, size?: number): Observable<RecommandationResponse> {
+    let params = new HttpParams();
+    if (page !== undefined) params = params.set('page', page);
+    if (size !== undefined) params = params.set('size', size);
     return this.http
-      .post<RecommandationResponse>(`${this.api}/recommandations/apercu`, poids)
+      .post<RecommandationResponse>(`${this.api}/recommandations/apercu`, poids, { params })
       .pipe(catchError((error: unknown) => this.convertirErreur(error)));
   }
 

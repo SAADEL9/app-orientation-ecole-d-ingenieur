@@ -1,12 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { createActivatedRouteStub, matchesUrl } from '../catalog/catalog-testing';
 import { RecommendationListComponent } from './recommendation-list.component';
 import {
+  PONDERATION_DEFAUTS,
   critereScore,
   pointAttention,
+  ponderationDetail,
   recommandationFiliere,
   recommandationResponse,
 } from './recommendation-testing';
@@ -267,6 +269,73 @@ describe('RecommendationListComponent', () => {
     fixture.detectChanges();
 
     expect(text(fixture)).toContain('moyenne déclarée');
+  });
+
+  it('affiche le panneau de pondérations et met à jour l’ordre sans rechargement de page', fakeAsync(() => {
+    const fixture = setup({ page: '0', size: '10' });
+    http.expectOne(matchesUrl(url)).flush(recommandationResponse({
+      total: 2,
+      items: [
+        recommandationFiliere({ rang: 1, filiereId: 1, filiereNom: 'Filière IA', score: 82 }),
+        recommandationFiliere({ rang: 2, filiereId: 2, filiereNom: 'Filière BTP', score: 48 }),
+      ],
+    }));
+    fixture.detectChanges();
+
+    expect(text(fixture)).toContain('Pondérations');
+    expect(element(fixture).querySelectorAll('app-weight-panel input[type="range"]').length).toBe(5);
+    const navigate = spyOn(router, 'navigate');
+
+    const slider = element(fixture).querySelectorAll<HTMLInputElement>('app-weight-panel input[type="range"]')[0];
+    slider.value = '60';
+    slider.dispatchEvent(new Event('input'));
+    tick(349);
+    http.expectNone(matchesUrl('/api/recommendation/recommandations/apercu'));
+    tick(1);
+
+    const apercu = http.expectOne(matchesUrl('/api/recommendation/recommandations/apercu'));
+    expect(apercu.request.method).toBe('POST');
+    expect(apercu.request.params.get('page')).toBe('0');
+    expect(apercu.request.params.get('size')).toBe('10');
+    expect(apercu.request.body).toEqual({ ...PONDERATION_DEFAUTS, academique: 60 });
+    apercu.flush(recommandationResponse({
+      total: 2,
+      ponderation: ponderationDetail({ ...PONDERATION_DEFAUTS, academique: 60, personnalisee: true }),
+      items: [
+        recommandationFiliere({ rang: 1, filiereId: 2, filiereNom: 'Filière BTP', score: 61 }),
+        recommandationFiliere({ rang: 2, filiereId: 1, filiereNom: 'Filière IA', score: 55 }),
+      ],
+    }));
+    fixture.detectChanges();
+
+    const contenu = text(fixture);
+    expect(contenu.indexOf('Filière BTP')).toBeLessThan(contenu.indexOf('Filière IA'));
+    expect(navigate).not.toHaveBeenCalled();
+    http.expectNone(matchesUrl(url));
+  }));
+
+  it('recharge le classement après enregistrement des pondérations sans masquer le panneau', () => {
+    const fixture = setup();
+    http.expectOne(matchesUrl(url)).flush(recommandationResponse());
+    fixture.detectChanges();
+
+    element(fixture).querySelector<HTMLButtonElement>('app-weight-panel .save-button')!.click();
+    const put = http.expectOne('/api/recommendation/ponderation');
+    expect(put.request.method).toBe('PUT');
+    const detail = ponderationDetail({ ...PONDERATION_DEFAUTS, personnalisee: true });
+    put.flush(detail);
+    fixture.detectChanges();
+
+    const reload = http.expectOne(matchesUrl(url));
+    expect(reload.request.method).toBe('GET');
+    expect(reload.request.params.get('page')).toBe('0');
+    expect(reload.request.params.get('size')).toBe('10');
+    reload.flush(recommandationResponse({ ponderation: detail }));
+    fixture.detectChanges();
+
+    expect(text(fixture)).not.toContain('Calcul de tes recommandations');
+    expect(text(fixture)).toContain('Pondérations enregistrées.');
+    expect(element(fixture).querySelector('app-weight-panel')).not.toBeNull();
   });
 
   it('affiche des valeurs de repli quand les conditions d’accès sont absentes', () => {

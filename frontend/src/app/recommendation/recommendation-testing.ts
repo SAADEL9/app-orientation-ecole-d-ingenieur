@@ -6,20 +6,14 @@ import {
   EcoleRecommandee,
   FormationRecommandee,
   PointAttention,
+  PONDERATION_DEFAUTS,
   Ponderation,
   PonderationDetail,
   RecommandationFiliere,
   RecommandationResponse,
 } from './recommendation.models';
 
-/** Poids par défaut alignés sur le moteur backend (30/25/20/15/10). */
-export const PONDERATION_DEFAUTS: Ponderation = {
-  academique: 30,
-  domaine: 25,
-  contraintes: 20,
-  objectifs: 15,
-  alternance: 10,
-};
+export { PONDERATION_DEFAUTS } from './recommendation.models';
 
 export function ponderation(overrides: Partial<Ponderation> = {}): Ponderation {
   return { ...PONDERATION_DEFAUTS, ...overrides };

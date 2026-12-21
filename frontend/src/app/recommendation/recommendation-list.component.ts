@@ -4,11 +4,13 @@ import { finalize } from 'rxjs';
 import {
   DomaineCode,
   GravitePointAttention,
+  PonderationDetail,
   RecommendationApiError,
   RecommandationFiliere,
   RecommandationResponse,
 } from './recommendation.models';
 import { RecommendationService } from './recommendation.service';
+import { WeightPanelComponent } from './weight-panel.component';
 
 /**
  * Écran « Mes recommandations » (US14/US15) : classement paginé des filières
@@ -18,7 +20,7 @@ import { RecommendationService } from './recommendation.service';
 @Component({
   selector: 'app-recommendation-list',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, WeightPanelComponent],
   template: `
     <section class="rec-page container" [attr.aria-busy]="loading()">
       <header class="page-heading">
@@ -36,6 +38,16 @@ import { RecommendationService } from './recommendation.service';
           }
         }
       </header>
+
+      @if (response()) {
+        <app-weight-panel
+          [initial]="initialPonderation()"
+          [page]="pageNumber()"
+          [size]="pageSize()"
+          (preview)="onPreview($event)"
+          (saved)="onSaved($event)"
+        />
+      }
 
       @if (loading()) {
         <div class="state-card" role="status">
@@ -327,6 +339,7 @@ export class RecommendationListComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<RecommendationApiError | null>(null);
   readonly response = signal<RecommandationResponse | null>(null);
+  readonly initialPonderation = signal<PonderationDetail | null>(null);
   readonly pageNumber = signal(0);
   readonly pageSize = signal(10);
   readonly pageSizes = [10, 20] as const;
@@ -366,6 +379,15 @@ export class RecommendationListComponent implements OnInit {
 
   reload(): void {
     this.load();
+  }
+
+  onPreview(response: RecommandationResponse): void {
+    this.response.set(response);
+  }
+
+  onSaved(detail: PonderationDetail): void {
+    this.initialPonderation.set(detail);
+    this.load(true);
   }
 
   goToPage(page: number): void {
@@ -454,16 +476,21 @@ export class RecommendationListComponent implements OnInit {
     return err.detail ?? err.titre ?? 'Une erreur est survenue lors du calcul de tes recommandations.';
   }
 
-  private load(): void {
-    this.loading.set(true);
-    this.error.set(null);
+  private load(silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.error.set(null);
+    }
     this.service
       .getRecommandations(this.pageNumber(), this.pageSize())
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => {
+        if (!silent) this.loading.set(false);
+      }))
       .subscribe({
         next: (response) => {
           this.response.set(response);
           this.pageNumber.set(response.page);
+          if (!this.initialPonderation()) this.initialPonderation.set(response.ponderation);
         },
         error: (error: unknown) => {
           this.response.set(null);
