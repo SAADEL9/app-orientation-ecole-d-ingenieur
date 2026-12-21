@@ -32,6 +32,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -48,7 +50,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@ExtendWith({MockitoExtension.class, OutputCaptureExtension.class})
 class RecommandationServiceTest {
 
     private static final UUID ETUDIANT = UUID.fromString("11111111-1111-1111-1111-111111111111");
@@ -328,6 +330,24 @@ class RecommandationServiceTest {
 
         assertThat(response.items().get(0).criteres().get(0).explication())
                 .contains("Matières clés couvertes : 0/1");
+    }
+
+    @Test
+    void recommandations_journaliseUnInfoParCalcul(CapturedOutput output) {
+        ReponsesQuestionnaire reponses = QuestionnaireTestData.reponsesValides();
+        stubs(reponses, Optional.of(profil(true, "16.00")), Optional.empty(), neufFilieres());
+
+        service.recommander(ETUDIANT, 0, 20);
+        service.apercu(ETUDIANT, 0, 5, new PonderationRequest(40, 30, 20, 5, 5));
+
+        assertThat(output.getAll())
+                .contains("INFO")
+                .contains("Recommandations calculées")
+                .contains("userId=" + ETUDIANT)
+                .contains("mode=classement")
+                .contains("mode=apercu")
+                .contains("filieres=9")
+                .contains("dureeMs=");
     }
 
     @Test

@@ -62,7 +62,7 @@ public class RecommandationService {
                 ponderationDto.objectifs(),
                 ponderationDto.alternance()
         );
-        return calculer(page, size, reponses, ponderation, ponderationDto);
+        return calculer(userId, "classement", page, size, reponses, ponderation, ponderationDto);
     }
 
     /**
@@ -75,16 +75,19 @@ public class RecommandationService {
         Ponderation ponderation = PonderationService.convertir(requete);
         ReponsesQuestionnaire reponses = questionnaireService.derniereReponses(userId);
         PonderationDto ponderationDto = PonderationDto.depuis(ponderation, true);
-        return calculer(page, size, reponses, ponderation, ponderationDto);
+        return calculer(userId, "apercu", page, size, reponses, ponderation, ponderationDto);
     }
 
     private RecommandationResponse calculer(
+            UUID userId,
+            String mode,
             int page,
             int size,
             ReponsesQuestionnaire reponses,
             Ponderation ponderation,
             PonderationDto ponderationDto
     ) {
+        long debutCalcul = System.nanoTime();
         Optional<ProfilDto> profil = chargerProfil();
         Optional<ResumeAcademiqueDto> resume = chargerResume();
         List<FiliereReferenceDto> filieres = catalogueClient.filieresReference();
@@ -108,6 +111,8 @@ public class RecommandationService {
                     .map(RecommandationFiliereDto::depuis)
                     .toList();
         }
+        log.info("Recommandations calculées (userId={}, mode={}, filieres={}, page={}, size={}, dureeMs={})",
+                userId, mode, total, page, size, (System.nanoTime() - debutCalcul) / 1_000_000);
         return new RecommandationResponse(
                 Instant.now(),
                 MoteurRecommandation.profilUtilise(profil),

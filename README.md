@@ -23,8 +23,21 @@ catalog of engineering schools and programs.
 - Validation, progress bar, summary, and autosave to `localStorage`.
 - The page and the API require a signed-in user.
 - On submit, answers are sent to `recommendation-service` and stored in
-  PostgreSQL, linked to the user's account. School recommendations are not
-  generated yet.
+  PostgreSQL, linked to the user's account.
+- After submit, the student is redirected to `/recommandations`, which ranks
+  programs, shows access conditions and attention points, and lets them adjust
+  score weights with a live preview.
+
+### Recommendations (`recommendation-service`)
+- Deterministic scoring engine: five weighted axes (academic fit, domain
+  affinity, constraints, career goal, work-study) with normalized weights and
+  French explanations for every score.
+- Personalized ranking of all programs, paginated, with attention points and
+  access conditions (threshold, key subjects, entrance exam, tuition).
+- Saved weights per account (`GET/PUT /recommendation/ponderation`) and a
+  stateless preview endpoint (`POST /recommendation/recommandations/apercu`).
+- Graceful fallback to the declared average when `profile-service` is
+  unavailable; explicit `503` when the catalog is unavailable.
 
 ### Student profile and transcripts (`profile-service`)
 - Personal and baccalaureate information for the logged-in student.
@@ -42,8 +55,6 @@ catalog of engineering schools and programs.
 - OpenAPI/Swagger documentation.
 
 ### Scaffolding
-- `recommendation-service` stores questionnaire submissions but does not yet
-  compute recommendations.
 - `tracking-service` only contains its Spring Boot application class. Student
   tracking is still a milestone.
 
@@ -78,7 +89,7 @@ All data is isolated per service in its own PostgreSQL database.
 | `auth-service` | 8081 | `auth_db` | Accounts, Google login, JWT/refresh tokens, roles, password reset | Active |
 | `catalog-service` | 8082 | `catalog_db` | Schools, programs, filters, details, comparison | Active |
 | `profile-service` | 8083 | `profile_db` | Student profile, transcripts, academic summary, bac catalog | Active |
-| `recommendation-service` | 8084 | `recommendation_db` | Stores questionnaire submissions; recommendation engine pending | Partial |
+| `recommendation-service` | 8084 | `recommendation_db` | Questionnaire storage, weighted program ranking, attention points, weight preview | Active |
 | `tracking-service` | 8085 | `tracking_db` | Future student tracking / analytics | Scaffold |
 | `eureka-service` | 8761 | — | Service discovery | Infrastructure |
 | `config-service` | — | — | Centralized config scaffold; not started by Compose | Inactive |
@@ -104,7 +115,7 @@ pfa-backend/
   auth-service/                Auth, JWT, Google OAuth, password reset
   catalog-service/             Schools/programs catalog (see its README)
   profile-service/             Student profile and transcripts
-  recommendation-service/      Questionnaire storage (recommendations pending)
+  recommendation-service/      Questionnaire, scoring and recommendations (see its README)
   tracking-service/            Scaffold
   eureka-service/              Service registry
   config-service/              Config server scaffold (not used yet)
@@ -149,6 +160,7 @@ docker compose up -d --build
 | http://localhost:8761 | Eureka dashboard |
 | http://localhost:8082/swagger-ui.html | Catalog API docs |
 | http://localhost:8083/swagger-ui.html | Profile API docs |
+| http://localhost:8084/swagger-ui.html | Recommendation API docs |
 
 After `catalog-service` has started once (so Hibernate creates the schema), load
 the fictional demo catalog if needed:
@@ -192,6 +204,7 @@ cd pfa-backend/eureka-service       && ./mvnw spring-boot:run   # :8761
 cd pfa-backend/auth-service         && ./mvnw spring-boot:run   # :8081
 cd pfa-backend/catalog-service      && ./mvnw spring-boot:run   # :8082
 cd pfa-backend/profile-service      && ./mvnw spring-boot:run   # :8083
+cd pfa-backend/recommendation-service && ./mvnw spring-boot:run # :8084
 cd pfa-backend/api-gateway          && ./mvnw spring-boot:run   # :8080
 ```
 
@@ -237,10 +250,70 @@ Everything goes through the gateway: `http://localhost:8080/api/...`
 | `GET/PUT /api/profile`, `GET /api/profile/catalogue/filieres` | `STUDENT` | Student profile and bac catalog |
 | `GET/PUT /api/profile/releves`, `GET /releves/resume`, note mutations | `STUDENT` | Transcripts and academic summary |
 | `POST /api/recommendation/questionnaire` | Authenticated | Store questionnaire answers for the signed-in user |
+| `GET /api/recommendation/questionnaire/derniere` | Authenticated | Last questionnaire submission metadata |
+| `GET /api/recommendation/recommandations?page=&size=` | Authenticated | Paginated ranked programs with weights, criteria, attention points and access conditions |
+| `POST /api/recommendation/recommandations/apercu?page=&size=` | Authenticated | Same ranking with weights from the request body, without saving |
+| `GET /api/recommendation/ponderation` | Authenticated | Saved weights (defaults 30/25/20/15/10 if none) |
+| `PUT /api/recommendation/ponderation` | Authenticated | Save the five weights for the account |
 
 Protected calls use `Authorization: Bearer <accessToken>`. Filter, pagination,
 and comparison parameters for the catalog are documented in
 `pfa-backend/catalog-service/README.md`.
+
+## Recommendations
+
+Everything goes through the gateway (`http://localhost:8080`); the service
+itself listens on `:8084` under `/recommendation`.
+
+### Weights
+
+The score combines five integer weights between `0` and `100`:
+
+| Key | Axis | Default |
+|---|---|---|
+| `academique` | Academic fit (average vs. threshold, key subjects) | 30 |
+| `domaine` | Domain affinity | 25 |
+| `contraintes` | Constraints (city, budget, school type) | 20 |
+| `objectifs` | Career goal | 15 |
+| `alternance` | Work-study preference | 10 |
+
+Weights are never used raw: they are normalized to effective weights summing to
+100 (`poids / total × 100`, rounded half-up to 4 decimals). A zero sum falls
+back to the defaults. `PUT /api/recommendation/ponderation` is idempotent (one
+row per account); `POST /api/recommendation/recommandations/apercu` never reads
+or writes saved weights.
+
+### Questionnaire contract (version 2)
+
+`POST /api/recommendation/questionnaire` expects a flat `answers` object using
+stable codes (see `pfa-backend/recommendation-service/README.md` for the full
+code lists). The submission is stored with its contract version; the latest
+submission is used for scoring.
+
+### Response shape
+
+`GET /api/recommendation/recommandations` returns one item per program (the
+best-scoring program offering is kept), with globally assigned ranks before
+pagination, score `0–100`, per-criterion contributions and French explanations,
+points of attention with severities (`BLOQUANT`, `ATTENTION`, `INFO`), access
+conditions, effective weights and the list of non-evaluable criteria.
+
+### Error codes
+
+Errors use `ProblemDetail` (RFC 9457) with an extension `code` and, when
+relevant, a `champs` map of field-level messages.
+
+| HTTP | Code | When |
+|---|---|---|
+| 400 | `QUESTIONNAIRE_INVALIDE` | Missing field, out-of-range value, unknown code, malformed JSON |
+| 400 | `PONDERATION_INVALIDE` | Poids absent, outside 0–100, wrong type, malformed JSON |
+| 400 | `PAGINATION_INVALIDE` | `page < 0`, non-integer page/size, `size` outside 1–50 |
+| 400 | `PARAMETRE_INVALIDE` | Invalid non-pagination query parameter |
+| 404 | `QUESTIONNAIRE_ABSENT` | No questionnaire submitted for the account |
+| 503 | `CATALOGUE_INDISPONIBLE` | The catalog reference endpoint is unreachable |
+
+The precise formulas, contract codes and configuration are documented in
+`pfa-backend/recommendation-service/README.md`.
 
 ## Tests
 
@@ -249,10 +322,12 @@ cd frontend && npm test                 # Karma + Jasmine (headless Chrome)
 cd pfa-backend/auth-service && ./mvnw test
 cd pfa-backend/catalog-service && ./mvnw verify   # Testcontainers: Docker required
 cd pfa-backend/profile-service && ./mvnw test     # Testcontainers: Docker required
+cd pfa-backend/recommendation-service && ./mvnw test
 ```
 
-CI currently covers `catalog-service` only (`.github/workflows/catalog-service-ci.yml`):
-`./mvnw verify`, JaCoCo report, and a Docker image build.
+CI (`.github/workflows/ci.yml`) discovers every backend module and the Angular
+frontend: it runs Maven `verify` for each backend service (PostgreSQL is started
+for database-backed tests) and runs Angular unit tests plus a production build.
 
 ### Password reset, end to end
 
@@ -268,11 +343,9 @@ local password, so they receive no reset email.
 
 ## Roadmap
 
-- Generate school and program recommendations from the stored questionnaire
-  answers, and let students review past submissions.
+- Let students review past questionnaire submissions in the UI.
 - Implement `tracking-service` for the student journey and analytics.
 - Replace `ddl-auto: update` with Flyway migrations; harden production config.
-- Extend CI to every module.
 
 ## Knowledge graph
 

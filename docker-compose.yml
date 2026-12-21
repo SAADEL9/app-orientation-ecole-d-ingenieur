@@ -114,6 +114,10 @@ services:
         condition: service_healthy
       auth-service:
         condition: service_started
+      catalog-service:
+        condition: service_started
+      profile-service:
+        condition: service_started
     restart: unless-stopped
 
   tracking-service:
