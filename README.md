@@ -8,6 +8,22 @@ catalog of engineering schools and programs.
 > Final-year project (PFA). Some modules are complete, others are scaffolding —
 > see the status column in [Services](#services).
 
+## Current status
+
+- **Working modules:** authentication, school/program catalog, student profile
+  and transcripts, orientation questionnaire storage, Angular frontend.
+- **Partial/scaffold:** recommendation engine (submissions are stored but not
+  scored), `tracking-service` (application skeleton only), `config-service`
+  (not used by Compose).
+- **Local Docker stack:** all active services start with
+  `docker compose up -d --build`. Frontend build context excludes
+  `node_modules`/`.angular`, backend images reuse a BuildKit Maven cache, and
+  Eureka uses a healthcheck plus faster registry refresh (5 s clients, 1 s
+  server cache).
+- **CI/CD:** only `catalog-service` has a GitHub Actions workflow today. Full
+  monorepo CI/CD and Azure deployment are planned in
+  [AZURE_CICD_PLAN.md](AZURE_CICD_PLAN.md) (not implemented yet).
+
 ## Features
 
 ### Accounts and access (`auth-service`)
@@ -111,6 +127,7 @@ pfa-backend/
 infra/postgres/init.sql        Creates the databases/users on first start
 infra/postgres/seed-catalog.sql Idempotent fictional demo data for the catalog
 docker-compose.yml             Full local stack
+AZURE_CICD_PLAN.md             Azure CI/CD and deployment plan
 TASKS_catalog_consultation.md  Specification of the catalog module (RF6–RF10)
 graphify-out/                  Generated knowledge graph (do not edit by hand)
 ```
@@ -140,6 +157,11 @@ Start the whole stack:
 ```bash
 docker compose up -d --build
 ```
+
+Builds are cached: `frontend/.dockerignore` keeps `node_modules` and `.angular`
+out of the build context, and backend Dockerfiles use a BuildKit cache mount for
+Maven dependencies. The first build still downloads dependencies and compiles
+the Angular app.
 
 | URL | What |
 |---|---|
@@ -252,7 +274,9 @@ cd pfa-backend/profile-service && ./mvnw test     # Testcontainers: Docker requi
 ```
 
 CI currently covers `catalog-service` only (`.github/workflows/catalog-service-ci.yml`):
-`./mvnw verify`, JaCoCo report, and a Docker image build.
+`./mvnw verify`, JaCoCo report, and a Docker image build. The planned monorepo
+CI and Azure CD pipeline are described in
+[AZURE_CICD_PLAN.md](AZURE_CICD_PLAN.md).
 
 ### Password reset, end to end
 
@@ -266,13 +290,26 @@ CI currently covers `catalog-service` only (`.github/workflows/catalog-service-c
 The link is single-use and expires after 30 minutes; Google-only accounts have no
 local password, so they receive no reset email.
 
+## Deployment (Azure)
+
+Target deployment is GitHub Actions → Azure Container Registry → one Linux VM
+running Docker Compose behind Caddy (HTTPS). It is sized for the Azure for
+Students $100 credit, using ACR Standard free for 12 months and a
+`Standard_B2als_v2` VM with auto-shutdown. See
+[AZURE_CICD_PLAN.md](AZURE_CICD_PLAN.md) for architecture, costs, workflow
+design, required production changes, and setup steps.
+
+**Not deployed yet** — production compose, TLS, secrets, and CI/CD workflows still
+need to be implemented.
+
 ## Roadmap
 
 - Generate school and program recommendations from the stored questionnaire
   answers, and let students review past submissions.
 - Implement `tracking-service` for the student journey and analytics.
 - Replace `ddl-auto: update` with Flyway migrations; harden production config.
-- Extend CI to every module.
+- Extend CI to every module and implement the Azure CI/CD pipeline
+  ([AZURE_CICD_PLAN.md](AZURE_CICD_PLAN.md)).
 
 ## Knowledge graph
 
