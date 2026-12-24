@@ -1,0 +1,15 @@
+location            = "spaincentral"
+project_name        = "masari"
+vm_size             = "Standard_B2als_v2"
+admin_username      = "masari"
+ssh_public_key_path = "~/.ssh/masari_deploy.pub"
+
+# Your public IP, from: curl -s ifconfig.me
+ssh_allowed_cidr = "203.0.113.10/32"
+
+os_disk_size_gb        = 30
+enable_auto_shutdown   = true
+auto_shutdown_time     = "2300"
+auto_shutdown_tz       = "Morocco Standard Time"
+
+tags = {}

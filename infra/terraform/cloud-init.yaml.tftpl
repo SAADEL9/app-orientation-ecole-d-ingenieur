@@ -1,0 +1,47 @@
+#cloud-config
+package_update: true
+
+packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - openssl
+  - unattended-upgrades
+
+runcmd:
+  # 2 GB swap: seven JVMs on a 4 GB VM need it.
+  - |
+    if [ ! -f /swapfile ]; then
+      fallocate -l 2G /swapfile
+      chmod 600 /swapfile
+      mkswap /swapfile
+      swapon /swapfile
+      echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    fi
+
+  # Docker Engine + Buildx + Compose plugin from Docker's official repository.
+  - |
+    install -m 0755 -d /etc/apt/keyrings
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+    chmod a+r /etc/apt/keyrings/docker.asc
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list
+    apt-get update
+    apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+  - |
+    install -d -m 755 /opt/masari
+    install -d -m 700 /opt/masari/backups /opt/masari/secrets
+    chown -R ${admin_username}: /opt/masari
+
+  # Production signing keys, generated once on the VM (never the dev key from Git).
+  # Private key is chowned to 1001 (auth-service appuser) so the read-only bind mount works.
+  - |
+    if [ ! -f /opt/masari/secrets/jwt-private.pem ]; then
+      openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /opt/masari/secrets/jwt-private.pem
+      openssl pkey -in /opt/masari/secrets/jwt-private.pem -pubout -out /opt/masari/secrets/jwt-public.pem
+      chown 1001:1001 /opt/masari/secrets/jwt-private.pem
+      chmod 600 /opt/masari/secrets/jwt-private.pem
+      chmod 644 /opt/masari/secrets/jwt-public.pem
+    fi
+
+  - usermod -aG docker ${admin_username}
