@@ -1,1 +1,11 @@
-{ "/api": { "target": "http://localhost:8080", "secure": false } }
+{
+  "/api/coach": {
+    "target": "http://localhost:8086",
+    "secure": false,
+    "pathRewrite": { "^/api/coach": "" }
+  },
+  "/api": {
+    "target": "http://localhost:8080",
+    "secure": false
+  }
+}
