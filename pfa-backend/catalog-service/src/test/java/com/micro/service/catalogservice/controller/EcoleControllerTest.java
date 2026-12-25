@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice.controller;
 
+import com.micro.service.catalogservice.config.SecurityConfig;
 import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.ComparaisonEcolesResponse;
 import com.micro.service.catalogservice.dto.CritereAdmissionDto;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -38,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(EcoleController.class)
+@Import(SecurityConfig.class)
 class EcoleControllerTest {
 
     @Autowired
