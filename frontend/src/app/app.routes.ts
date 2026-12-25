@@ -5,9 +5,9 @@ import { RegisterComponent } from './auth/register/register.component';
 import { ProfileComponent } from './auth/profile/profile.component';
 import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
-import { AdminComponent } from './admin/admin.component';
 import { StudentProfileComponent } from './student-profile/student-profile.component';
-import { adminGuard, authGuard } from './auth/auth.guard';
+import { authGuard } from './auth/auth.guard';
+import { ADMIN_ROUTES } from './admin/admin.routes';
 import { CatalogListComponent } from './catalog/catalog-list.component';
 import { CatalogDetailComponent } from './catalog/catalog-detail.component';
 import { CatalogComparisonComponent } from './catalog/catalog-comparison.component';
@@ -30,5 +30,5 @@ export const routes: Routes = [
   { path: 'mon-profil', component: StudentProfileComponent, canActivate: [authGuard] },
   { path: 'questionnaire', loadComponent: () => import('./questionnaire/questionnaire.component').then(m => m.QuestionnaireComponent), canActivate: [authGuard] },
   { path: 'recommandations', component: RecommendationListComponent, canActivate: [authGuard] },
-  { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
+  ...ADMIN_ROUTES,
 ];

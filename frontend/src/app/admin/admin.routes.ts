@@ -1,0 +1,19 @@
+import { Routes } from '@angular/router';
+import { adminGuard } from '../auth/auth.guard';
+import { AdminComponent } from './admin.component';
+import { AdminEcolesComponent } from './admin-ecoles.component';
+import { AdminShellComponent } from './admin-shell.component';
+
+export const ADMIN_ROUTES: Routes = [
+  {
+    path: 'admin',
+    component: AdminShellComponent,
+    canActivate: [adminGuard],
+    children: [
+      { path: '', redirectTo: 'utilisateurs', pathMatch: 'full' },
+      { path: 'utilisateurs', component: AdminComponent },
+      { path: 'catalogue', redirectTo: 'catalogue/ecoles', pathMatch: 'full' },
+      { path: 'catalogue/ecoles', component: AdminEcolesComponent },
+    ],
+  },
+];
