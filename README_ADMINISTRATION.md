@@ -748,7 +748,7 @@ curl -H "Authorization: Bearer <TOKEN_ADMIN>" http://localhost:8080/api/recommen
 ## 7. Journal d'avancement
 
 - [x] Étape 0 — Cadrage, validation du plan et branche de travail
-- [ ] Étape 1 — Socle sécurité de `catalog-service`
+- [x] Étape 1 — Socle sécurité de `catalog-service`
 - [ ] Étape 2 — US30 backend : CRUD écoles
 - [ ] Étape 3 — US30 backend : filières, formations et critères d'admission
 - [ ] Étape 4 — US30 frontend : shell admin et écran écoles
@@ -761,10 +761,9 @@ curl -H "Authorization: Bearer <TOKEN_ADMIN>" http://localhost:8080/api/recommen
 - [ ] Étape 11 — Intégration de bout en bout, documentation et CI
 - [ ] Étape 12 — Durcissement, revue finale et clôture
 
-### Ligne de journal à recopier à chaque étape franchie
+### Journal des étapes franchies
 
-```text
 | Date | Étape | Commit | Tests / vérifications | Décisions ou écarts |
 |---|---|---|---|---|
-| jj/mm/aaaa | N — titre | hash court | ex. auth 42 tests, catalog 38 tests, npm test 110, build OK | — |
-```
+| 25/12/2026 | 0 — Cadrage, validation du plan et branche de travail | `dbc47e6` | décisions D1–D6 retenues ; branche alignée sur `main` | — |
+| 25/12/2026 | 1 — Socle sécurité de `catalog-service` | `d327873` | `.\mvnw.cmd test` catalog : 108 tests, 0 échec, 36 ignorés (Testcontainers, Docker indisponible) ; `SecurityConfigTest` 5/5 | `GET` publics sans jeton `200`, admin sans jeton `401`, `STUDENT` `403`, `ADMIN` `200` ; `AUTH_JWKS_URI` ajouté à Compose |
