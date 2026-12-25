@@ -753,7 +753,7 @@ curl -H "Authorization: Bearer <TOKEN_ADMIN>" http://localhost:8080/api/recommen
 - [x] Étape 1 — Socle sécurité de `catalog-service`
 - [x] Étape 2 — US30 backend : CRUD écoles
 - [x] Étape 3 — US30 backend : filières, formations et critères d'admission
-- [ ] Étape 4 — US30 frontend : shell admin et écran écoles
+- [x] Étape 4 — US30 frontend : shell admin et écran écoles
 - [ ] Étape 5 — US30 frontend : filières, formations et admissions
 - [ ] Étape 6 — US33 backend : gestion des utilisateurs et des rôles
 - [ ] Étape 7 — US33 frontend : écran utilisateurs et rôles
@@ -771,3 +771,4 @@ curl -H "Authorization: Bearer <TOKEN_ADMIN>" http://localhost:8080/api/recommen
 | 25/12/2026 | 1 — Socle sécurité de `catalog-service` | `d327873` | `.\mvnw.cmd test` catalog : 108 tests, 0 échec, 36 ignorés (Testcontainers, Docker indisponible) ; `SecurityConfigTest` 5/5 | `GET` publics sans jeton `200`, admin sans jeton `401`, `STUDENT` `403`, `ADMIN` `200` ; `AUTH_JWKS_URI` ajouté à Compose |
 | 25/12/2026 | 2 — US30 backend : CRUD écoles | `aef6f06` | `.\mvnw.cmd test` catalog : 126 tests, 0 échec, 36 ignorés ; `EcoleAdminControllerTest` 11/11, `EcoleAdminServiceTest` 7/7 | `ProblemDetail` : `400 CORPS_INVALIDE` / `PARAMETRE_INVALIDE`, `404 RESSOURCE_INTROUVABLE`, `409 ECOLE_NON_VIDE` |
 | 25/12/2026 | 3 — US30 backend : filières, formations et critères d'admission | `bc6fc4d` | `.\mvnw.cmd test` catalog : 177 tests, 0 échec, 38 ignorés (dont `AdminCatalogueIntegrationTest` 2/2, Docker indisponible) ; `FiliereAdminControllerTest` 12/12, `FormationAdminControllerTest` 13/13, `FiliereAdminServiceTest` 10/10, `FormationAdminServiceTest` 14/14 | `FormationDto` public réutilisé comme réponse admin (pas de `FormationAdminDto` dédié) ; codes `DOMAINE_INVALIDE`, `DOMAINE_DUPLIQUE`, `MATIERE_DUPLIQUEE`, `MATIERE_INVALIDE`, `FILIERE_NON_VIDE`, `CRITERE_INTROUVABLE` ; `RessourceIntrouvableException` porte désormais un code |
+| 25/12/2026 | 4 — US30 frontend : shell admin et écran écoles | `81276ec` | `npm test` : 116 tests, 0 échec ; `npm run build` OK (avertissement budget styles préexistant sur `recommendation-list`) | `admin.routes.ts` avec `AdminShellComponent` (onglets Utilisateurs/Catalogue, sous-onglets Écoles/Filières) et `adminGuard` sur le parent ; `AdminCatalogueService` + `admin-errors.ts` (`ProblemDetail` : codes métier, champs 400, 401/403/404) ; `AdminEcolesComponent` : liste `size=100`, création/édition, suppression confirmée, états chargement/erreur/succès ; route `/admin` redirigée vers `/admin/utilisateurs` ; `EcoleAdmin = EcoleResume` réutilisé |
