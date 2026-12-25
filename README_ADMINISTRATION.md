@@ -139,8 +139,8 @@ critères.
 | `POST` | `/api/catalog/admin/filieres` | `FiliereAdminRequest` | `201` `FiliereDetail` | `400`, `404` école |
 | `PUT` | `/api/catalog/admin/filieres/{id}` | `FiliereAdminRequest` | `200` `FiliereDetail` | `400`, `404` |
 | `DELETE` | `/api/catalog/admin/filieres/{id}` | — | `204` | `404`, `409` `FILIERE_NON_VIDE` |
-| `POST` | `/api/catalog/admin/filieres/{filiereId}/formations` | `FormationAdminRequest` | `201` `FormationAdminDto` | `400`, `404` filière |
-| `PUT` | `/api/catalog/admin/formations/{id}` | `FormationAdminRequest` | `200` `FormationAdminDto` | `400`, `404` |
+| `POST` | `/api/catalog/admin/filieres/{filiereId}/formations` | `FormationAdminRequest` | `201` `FormationDto` | `400`, `404` filière |
+| `PUT` | `/api/catalog/admin/formations/{id}` | `FormationAdminRequest` | `200` `FormationDto` | `400`, `404` |
 | `DELETE` | `/api/catalog/admin/formations/{id}` | — | `204` | `404` |
 | `PUT` | `/api/catalog/admin/formations/{id}/critere-admission` | `CritereAdmissionRequest` | `200` `CritereAdmissionDto` (upsert) | `400`, `404` formation |
 | `DELETE` | `/api/catalog/admin/formations/{id}/critere-admission` | — | `204` | `404` `CRITERE_INTROUVABLE` |
@@ -183,7 +183,9 @@ Règles de validation :
   normalisée par le moteur de recommandation ;
 - `PUT` = remplacement complet de la ressource (pas de `PATCH` partiel) ;
 - les mises à jour ne créent pas de doublon et ne changent pas
-  l'identité (`id`) de la ressource.
+  l'identité (`id`) de la ressource ;
+- les réponses Formation réutilisent le `FormationDto` public existant
+  (`id`, `nom`, `niveau`, `duree`, `description`, `critere`, `alternance`).
 
 ### 2.2 US33 — Utilisateurs et rôles (`auth-service`)
 
@@ -750,7 +752,7 @@ curl -H "Authorization: Bearer <TOKEN_ADMIN>" http://localhost:8080/api/recommen
 - [x] Étape 0 — Cadrage, validation du plan et branche de travail
 - [x] Étape 1 — Socle sécurité de `catalog-service`
 - [x] Étape 2 — US30 backend : CRUD écoles
-- [ ] Étape 3 — US30 backend : filières, formations et critères d'admission
+- [x] Étape 3 — US30 backend : filières, formations et critères d'admission
 - [ ] Étape 4 — US30 frontend : shell admin et écran écoles
 - [ ] Étape 5 — US30 frontend : filières, formations et admissions
 - [ ] Étape 6 — US33 backend : gestion des utilisateurs et des rôles
@@ -768,3 +770,4 @@ curl -H "Authorization: Bearer <TOKEN_ADMIN>" http://localhost:8080/api/recommen
 | 25/12/2026 | 0 — Cadrage, validation du plan et branche de travail | `dbc47e6` | décisions D1–D6 retenues ; branche alignée sur `main` | — |
 | 25/12/2026 | 1 — Socle sécurité de `catalog-service` | `d327873` | `.\mvnw.cmd test` catalog : 108 tests, 0 échec, 36 ignorés (Testcontainers, Docker indisponible) ; `SecurityConfigTest` 5/5 | `GET` publics sans jeton `200`, admin sans jeton `401`, `STUDENT` `403`, `ADMIN` `200` ; `AUTH_JWKS_URI` ajouté à Compose |
 | 25/12/2026 | 2 — US30 backend : CRUD écoles | `aef6f06` | `.\mvnw.cmd test` catalog : 126 tests, 0 échec, 36 ignorés ; `EcoleAdminControllerTest` 11/11, `EcoleAdminServiceTest` 7/7 | `ProblemDetail` : `400 CORPS_INVALIDE` / `PARAMETRE_INVALIDE`, `404 RESSOURCE_INTROUVABLE`, `409 ECOLE_NON_VIDE` |
+| 25/12/2026 | 3 — US30 backend : filières, formations et critères d'admission | `bc6fc4d` | `.\mvnw.cmd test` catalog : 177 tests, 0 échec, 38 ignorés (dont `AdminCatalogueIntegrationTest` 2/2, Docker indisponible) ; `FiliereAdminControllerTest` 12/12, `FormationAdminControllerTest` 13/13, `FiliereAdminServiceTest` 10/10, `FormationAdminServiceTest` 14/14 | `FormationDto` public réutilisé comme réponse admin (pas de `FormationAdminDto` dédié) ; codes `DOMAINE_INVALIDE`, `DOMAINE_DUPLIQUE`, `MATIERE_DUPLIQUEE`, `MATIERE_INVALIDE`, `FILIERE_NON_VIDE`, `CRITERE_INTROUVABLE` ; `RessourceIntrouvableException` porte désormais un code |
