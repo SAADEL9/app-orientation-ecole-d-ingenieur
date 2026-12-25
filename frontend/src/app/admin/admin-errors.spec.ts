@@ -37,6 +37,14 @@ describe('admin-errors', () => {
     expect(messageErreurAdmin(error, 'échec')).toBe('Un domaine sélectionné est invalide.');
   });
 
+  it('préfère le détail serveur pour RESSOURCE_INTROUVABLE mais garde le message dédié de CRITERE_INTROUVABLE', () => {
+    const introuvable = erreur(404, { code: 'RESSOURCE_INTROUVABLE', detail: 'Filière 999 introuvable.' });
+    const critere = erreur(404, { code: 'CRITERE_INTROUVABLE', detail: 'Aucun critère pour la formation 3.' });
+
+    expect(messageErreurAdmin(introuvable, 'échec')).toBe('Filière 999 introuvable.');
+    expect(messageErreurAdmin(critere, 'échec')).toContain("pas de critère d'admission à supprimer");
+  });
+
   it('gère les statuts 401, 403, 404 et réseau', () => {
     expect(messageErreurAdmin(erreur(401, {}), 'échec')).toContain('session');
     expect(messageErreurAdmin(erreur(403, {}), 'échec')).toContain('Accès refusé');

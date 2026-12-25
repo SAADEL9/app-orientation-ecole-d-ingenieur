@@ -47,6 +47,13 @@ export function messageErreurAdmin(error: unknown, fallback: string): string {
   }
   const body = corpsProbleme(error.error);
   const code = body && typeof body.code === 'string' ? body.code : null;
+  const detail = body && typeof body.detail === 'string' && body.detail.trim() ? body.detail.trim() : null;
+  if (code && code !== 'RESSOURCE_INTROUVABLE' && MESSAGES_CODE[code]) {
+    return MESSAGES_CODE[code];
+  }
+  if (error.status === 404 && detail) {
+    return detail;
+  }
   if (code && MESSAGES_CODE[code]) {
     return MESSAGES_CODE[code];
   }
@@ -60,7 +67,7 @@ export function messageErreurAdmin(error: unknown, fallback: string): string {
     return "Accès refusé : vous n'avez pas les droits nécessaires.";
   }
   if (error.status === 404) {
-    return body && typeof body.detail === 'string' ? body.detail : 'Ressource introuvable.';
+    return detail ?? 'Ressource introuvable.';
   }
   if (error.status === 400) {
     const champs = messagesChamps(body);
