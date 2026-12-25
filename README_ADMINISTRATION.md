@@ -749,7 +749,7 @@ curl -H "Authorization: Bearer <TOKEN_ADMIN>" http://localhost:8080/api/recommen
 
 - [x] Étape 0 — Cadrage, validation du plan et branche de travail
 - [x] Étape 1 — Socle sécurité de `catalog-service`
-- [ ] Étape 2 — US30 backend : CRUD écoles
+- [x] Étape 2 — US30 backend : CRUD écoles
 - [ ] Étape 3 — US30 backend : filières, formations et critères d'admission
 - [ ] Étape 4 — US30 frontend : shell admin et écran écoles
 - [ ] Étape 5 — US30 frontend : filières, formations et admissions
@@ -767,3 +767,4 @@ curl -H "Authorization: Bearer <TOKEN_ADMIN>" http://localhost:8080/api/recommen
 |---|---|---|---|---|
 | 25/12/2026 | 0 — Cadrage, validation du plan et branche de travail | `dbc47e6` | décisions D1–D6 retenues ; branche alignée sur `main` | — |
 | 25/12/2026 | 1 — Socle sécurité de `catalog-service` | `d327873` | `.\mvnw.cmd test` catalog : 108 tests, 0 échec, 36 ignorés (Testcontainers, Docker indisponible) ; `SecurityConfigTest` 5/5 | `GET` publics sans jeton `200`, admin sans jeton `401`, `STUDENT` `403`, `ADMIN` `200` ; `AUTH_JWKS_URI` ajouté à Compose |
+| 25/12/2026 | 2 — US30 backend : CRUD écoles | `aef6f06` | `.\mvnw.cmd test` catalog : 126 tests, 0 échec, 36 ignorés ; `EcoleAdminControllerTest` 11/11, `EcoleAdminServiceTest` 7/7 | `ProblemDetail` : `400 CORPS_INVALIDE` / `PARAMETRE_INVALIDE`, `404 RESSOURCE_INTROUVABLE`, `409 ECOLE_NON_VIDE` |
