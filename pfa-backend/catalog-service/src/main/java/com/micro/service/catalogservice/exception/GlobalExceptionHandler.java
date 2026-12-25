@@ -17,7 +17,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleNotFound(RessourceIntrouvableException exception) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
         problem.setTitle("Ressource introuvable");
-        problem.setProperty("code", "RESSOURCE_INTROUVABLE");
+        problem.setProperty("code", exception.getCode());
         return problem;
     }
 
