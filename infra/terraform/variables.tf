@@ -1,7 +1,7 @@
 variable "location" {
   description = "Azure region for all resources."
   type        = string
-  default     = "spaincentral"
+  default     = "switzerlandnorth"
 }
 
 variable "project_name" {
@@ -16,9 +16,9 @@ variable "project_name" {
 }
 
 variable "vm_size" {
-  description = "Azure VM size. 4 GB RAM minimum for the Compose stack."
+  description = "Azure VM size. 8 GB RAM recommended for the Compose stack."
   type        = string
-  default     = "Standard_B2als_v2"
+  default     = "Standard_B2as_v2"
 }
 
 variable "admin_username" {

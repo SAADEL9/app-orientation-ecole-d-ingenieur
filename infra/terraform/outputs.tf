@@ -22,3 +22,8 @@ output "rg_name" {
   description = "Resource group name."
   value       = azurerm_resource_group.main.name
 }
+
+output "deploy_client_id" {
+  description = "User-assigned managed identity client ID for the GitHub secret AZURE_CLIENT_ID."
+  value       = azurerm_user_assigned_identity.deploy.client_id
+}

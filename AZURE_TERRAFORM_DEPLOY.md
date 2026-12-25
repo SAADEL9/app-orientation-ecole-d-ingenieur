@@ -1,7 +1,7 @@
 # Azure deployment with Terraform — runbook
 
-Status: **runbook**. Terraform infrastructure is added in `infra/terraform/`;
-the `deploy/` files and `.github/workflows/deploy.yml` still have to be added
+Status: **ready**. Terraform infrastructure is in `infra/terraform/`; the
+deploy files and workflow are in `deploy/` and `.github/workflows/deploy.yml`
 (see step 1). Companion to `AZURE_CICD_PLAN.md`, which describes the CI/CD and
 security pipeline.
 
@@ -16,11 +16,12 @@ Terraform (once, from your laptop)          GitHub Actions / VM
 ──────────────────────────────────          ─────────────────────────────
 Resource group                              CI on main → images pushed to GHCR
 VNet + subnet + NSG                         Deploy (manual) workflow:
-Public IP + NIC                               start VM → copy deploy/ files
+Public IP + NIC                               copy deploy/ files
 Ubuntu VM + cloud-init:                       → pull image tag → backup DB
   swap, Docker, /opt/masari,                  → docker compose up --wait
   production RSA key pair                     → smoke tests → rollback on failure
 Auto-shutdown schedule
+Deploy identity: managed identity + GitHub OIDC
 ```
 
 ## 0. Prerequisites
@@ -35,8 +36,10 @@ Auto-shutdown schedule
 Check available VM size in your region before choosing one:
 
 ```bash
-az vm list-skus -l spaincentral --size Standard_B2als_v2 -o table
-# fallback if unavailable: Standard_B2s or Standard_B2ms (still 4 GB)
+# Azure for Students policies restrict regions; switzerlandnorth is allowed
+# there and supports the auto-shutdown schedule.
+az vm list-skus -l switzerlandnorth --size Standard_B2as_v2 -o table
+# fallback if unavailable: Standard_B2s_v2 (also 8 GB)
 ```
 
 ## 1. Repository files
@@ -47,9 +50,9 @@ Terraform lives in `infra/terraform/` (already added):
 infra/terraform/
 ├── versions.tf             # terraform >= 1.6, azurerm ~> 4.0
 ├── variables.tf            # location, vm_size, SSH key/CIDR, shutdown, tags
-├── main.tf                 # RG, VNet/subnet, NSG, public IP, NIC, VM, auto-shutdown
+├── main.tf                 # RG, VNet/subnet, NSG, public IP, NIC, VM, auto-shutdown, deploy identity
 ├── cloud-init.yaml.tftpl   # swap, Docker Engine + compose plugin, /opt/masari, RSA keys
-├── outputs.tf              # public_ip, ssh_command, dns_target, RG/VM names
+├── outputs.tf              # public_ip, ssh_command, dns_target, RG/VM names, deploy_client_id
 ├── terraform.tfvars.example
 └── .gitignore              # .terraform/, *.tfstate*, terraform.tfvars
 ```
@@ -64,6 +67,7 @@ infra/terraform/
 | Public IP | Standard SKU, static |
 | NIC + VM | Ubuntu 24.04 (`Canonical:ubuntu-24_04-lts:server:latest`), SSH key only, no password |
 | Auto-shutdown | `azurerm_dev_test_global_vm_shutdown_schedule` at `auto_shutdown_time` in `auto_shutdown_tz` |
+| Deploy identity | User-assigned managed identity `id-masari-prod-deploy`, GitHub OIDC federated credential for `main`, and **Network Contributor** on the resource group (used by the Deploy workflow to manage the temporary SSH rule) |
 
 `cloud-init` runs on first boot and:
 
@@ -83,7 +87,7 @@ Terraform does not store app secrets: `/opt/masari/.env` is written once on the
 VM (step 5). State stays local in `infra/terraform/terraform.tfstate` (gitignored);
 add an Azure Storage backend later if more than one person needs to run Terraform.
 
-App deployment files (still to add), already specified in `AZURE_CICD_PLAN.md` sections 4.6–4.10:
+App deployment files (added):
 
 ```
 deploy/
@@ -95,7 +99,7 @@ deploy/
 .github/workflows/deploy.yml
 ```
 
-Two adaptations when implementing `remote-deploy.sh`:
+`remote-deploy.sh` handles both:
 
 - **Create databases idempotently before the full stack starts**, otherwise the
   first deploy fails because Hibernate cannot connect to a missing database.
@@ -128,9 +132,9 @@ cp terraform.tfvars.example terraform.tfvars
 Edit `terraform.tfvars`:
 
 ```hcl
-location            = "spaincentral"          # or francecentral
+location            = "switzerlandnorth"
 project_name        = "masari"
-vm_size             = "Standard_B2als_v2"
+vm_size             = "Standard_B2as_v2"
 admin_username      = "masari"
 ssh_public_key_path = "~/.ssh/masari_deploy.pub"
 ssh_allowed_cidr    = "<your-public-ip>/32"    # curl -s ifconfig.me
@@ -153,8 +157,9 @@ Outputs:
 public_ip   = "20.x.x.x"
 ssh_command = "ssh masari@20.x.x.x"
 dns_target  = "20.x.x.x"
-vm_name     = "vm-masari-prod"
-rg_name     = "rg-masari-prod"
+vm_name         = "vm-masari-prod"
+rg_name         = "rg-masari-prod"
+deploy_client_id = "<uuid>"
 ```
 
 Do not commit `terraform.tfstate*` or `terraform.tfvars`.
@@ -222,36 +227,40 @@ Settings → Secrets and variables → Actions:
 Verify the scanned host key before trusting it (first manual `ssh` connection
 and compare the fingerprint).
 
-### Optional: let the workflow start/stop the VM
+### Azure managed identity for the Deploy workflow
 
-Needed for the `start_vm` / `stop_vm_after` inputs. On a student tenant this may
-be blocked by the organisation; if so, start/stop the VM manually with
-`az vm start` / `az vm deallocate` and leave `start_vm` unchecked.
+Required: the workflow logs in to Azure to temporarily allow the runner's IP on
+port 22 in the NSG, then removes that rule. (Starting and stopping the VM stays
+manual: `az vm start` / `az vm deallocate`.)
 
-1. Entra ID → App registrations → New registration.
-2. Certificates & secrets → Federated credentials → GitHub Actions:
-   - Organization: `SAADEL9`
-   - Repository: `app-orientation-ecole-d-ingenieur`
-   - Entity: Branch, `main`
-3. Give the app registration **Virtual Machine Contributor** on
-   `rg-masari-prod` only (resource group → Access control (IAM) → Add role
-   assignment).
-4. Add secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
-   and variables `AZURE_RESOURCE_GROUP` (`rg-masari-prod`),
-   `AZURE_VM_NAME` (`vm-masari-prod`).
+Terraform creates a user-assigned managed identity (`id-masari-prod-deploy`) with
+a GitHub OIDC federated credential for `SAADEL9/app-orientation-ecole-d-ingenieur`
+branch `main`, and grants it **Network Contributor** on `rg-masari-prod`. This
+needs no Entra ID app-registration permissions (which student tenants often
+block).
+
+1. From `infra/terraform`, run `terraform apply`.
+2. Read `terraform output -raw deploy_client_id`.
+3. Add secrets `AZURE_CLIENT_ID` (the `deploy_client_id` output),
+   `AZURE_TENANT_ID` (`az account show --query tenantId -o tsv`),
+   `AZURE_SUBSCRIPTION_ID` (`az account show --query id -o tsv`), and variable
+   `AZURE_RESOURCE_GROUP` (`rg-masari-prod`).
+
+If login fails with `AADSTS700213`, check the `subject claim` in the workflow log
+and update `azurerm_federated_identity_credential.github_main.subject` to match.
 
 ## 7. First deploy
 
 1. Push/merge to `main` and wait for **CI** to finish green. Copy the full
    40-character commit SHA.
-2. Actions → **Deploy (manual)** → Run workflow:
-   - `image_tag`: the SHA from step 1;
-   - `start_vm`: checked if the VM is deallocated (needs the Azure credentials
-     above; otherwise start it in the portal first and leave unchecked);
-   - `stop_vm_after`: leave unchecked for the first run.
-3. The workflow copies `deploy/` files to `/opt/masari`, logs in to GHCR, pulls
-   the images, creates the databases if missing, starts the stack, then runs
-   the smoke and security checks. A failed smoke test triggers rollback.
+2. Make sure the VM is running (auto-shutdown deallocates it at night):
+   `az vm start -g rg-masari-prod -n vm-masari-prod` if needed.
+3. Actions → **Deploy (manual)** → Run workflow with `image_tag` = the SHA from
+   step 1.
+4. The workflow opens port 22 in the NSG for the runner's IP (and removes the
+   rule even on failure), copies `deploy/` files to `/opt/masari`, logs in to
+   GHCR, pulls the images, creates missing databases, backs them up, starts the
+   stack, then runs the smoke checks. A failed smoke test rolls back.
 
 If GHCR pulls fail, make sure the seven backend images and the `frontend` image
 exist under the commit SHA and that the **Deploy** workflow has `packages: read`
@@ -296,19 +305,19 @@ Or manually:
 | Deploy a new version | Merge to `main`, wait for CI, run **Deploy (manual)** with the new SHA |
 | Roll back | Run **Deploy (manual)** with an older green SHA; a failed smoke check also rolls back automatically |
 | Check deployed tag | `cat /opt/masari/.deployed_tag` on the VM |
-| Pre-deploy backups | `/opt/masari/backups/pre-<sha>.sql.gz` on the VM (last 5 kept) |
-| Save credit | Tick `stop_vm_after`, run `az vm deallocate -g rg-masari-prod -n vm-masari-prod`, or rely on auto-shutdown; a plain OS shutdown still bills compute |
+| Pre-deploy backups | `/opt/masari/backups/pre-<sha>-<timestamp>.sql.gz` on the VM (last 5 kept) |
+| Save credit | Run `az vm deallocate -g rg-masari-prod -n vm-masari-prod`, or rely on auto-shutdown; a plain OS shutdown still bills compute |
 | Change infrastructure | Edit `terraform.tfvars`, run `terraform apply` |
 | Rotate the JWT keys | Regenerate in `/opt/masari/secrets` (uid 1001, mode 600 for the private key) and redeploy |
 | Delete everything | `terraform destroy` — **deletes the VM, its disk and the database volumes** (take a backup first) |
 
 ## Cost and sizing notes
 
-- `Standard_B2als_v2` has 4 GB RAM. Seven JVMs + PostgreSQL fit tightly; the
-  2 GB swap and the per-container `mem_limit` values in the prod compose are
-  the safety net. Watch `free -h` and `docker stats` after the first deploy.
+- `Standard_B2as_v2` has 8 GB RAM, enough headroom for seven JVMs + PostgreSQL;
+  the 2 GB swap and the per-container `mem_limit` values are the safety net.
+  Watch `free -h` and `docker stats` after the first deploy.
 - Auto-shutdown plus deallocation after demos keeps the student credit from
-  draining. The deploy workflow can start the VM again before deploying.
+  draining. Start the VM (`az vm start`) before running the Deploy workflow.
 - Local Terraform state is fine for a single operator; do not commit it.
 
 ## Troubleshooting

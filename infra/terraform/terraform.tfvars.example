@@ -1,6 +1,6 @@
-location            = "spaincentral"
+location            = "switzerlandnorth"
 project_name        = "masari"
-vm_size             = "Standard_B2als_v2"
+vm_size             = "Standard_B2as_v2"
 admin_username      = "masari"
 ssh_public_key_path = "~/.ssh/masari_deploy.pub"
 

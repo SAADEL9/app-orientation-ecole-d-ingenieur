@@ -91,6 +91,7 @@ services:
       MAIL_PORT: ${SMTP_PORT:-587}
       SPRING_MAIL_USERNAME: ${SMTP_USER}
       SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD}
+      APP_MAIL_FROM: ${MAIL_FROM:-no-reply@masari.example.com}
       FRONTEND_URL: ${FRONTEND_URL}
     volumes:
       - ./secrets/jwt-private.pem:/run/secrets/jwt-private.pem:ro

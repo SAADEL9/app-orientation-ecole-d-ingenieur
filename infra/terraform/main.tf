@@ -130,6 +130,10 @@ resource "azurerm_linux_virtual_machine" "main" {
   }
 
   disable_password_authentication = true
+
+  lifecycle {
+    ignore_changes = [custom_data]
+  }
 }
 
 resource "azurerm_dev_test_global_vm_shutdown_schedule" "main" {
@@ -145,4 +149,29 @@ resource "azurerm_dev_test_global_vm_shutdown_schedule" "main" {
   notification_settings {
     enabled = false
   }
+}
+
+# GitHub Actions OIDC deploy identity. A user-assigned managed identity avoids
+# Entra ID app-registration permissions, which student tenants often block.
+resource "azurerm_user_assigned_identity" "deploy" {
+  name                = "id-${local.suffix}-deploy"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  tags                = local.tags
+}
+
+resource "azurerm_federated_identity_credential" "github_main" {
+  name                      = "github-main"
+  user_assigned_identity_id = azurerm_user_assigned_identity.deploy.id
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = "https://token.actions.githubusercontent.com"
+  # Immutable GitHub OIDC subject (owner ID 155107889, repo ID 1469223501).
+  subject = "repo:SAADEL9@155107889/app-orientation-ecole-d-ingenieur@1469223501:ref:refs/heads/main"
+}
+
+resource "azurerm_role_assignment" "deploy_nsg" {
+  scope                            = azurerm_resource_group.main.id
+  role_definition_name             = "Network Contributor"
+  principal_id                     = azurerm_user_assigned_identity.deploy.principal_id
+  skip_service_principal_aad_check = true
 }
