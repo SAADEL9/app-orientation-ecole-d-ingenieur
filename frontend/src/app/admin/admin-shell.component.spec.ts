@@ -32,6 +32,7 @@ describe('AdminShellComponent', () => {
               { path: 'utilisateurs', component: EnfantTestComponent },
               { path: 'catalogue/ecoles', component: EnfantTestComponent },
               { path: 'catalogue/filieres', component: EnfantTestComponent },
+              { path: 'statistiques', component: EnfantTestComponent },
             ],
           },
         ]),
@@ -56,6 +57,7 @@ describe('AdminShellComponent', () => {
     expect(element().querySelector('.admin-subtabs')).toBeNull();
     expect(element().querySelector('a[href="/admin/utilisateurs"]')?.classList).toContain('active');
     expect(element().querySelector('a[href="/admin/catalogue"]')).not.toBeNull();
+    expect(element().querySelector('a[href="/admin/statistiques"]')?.textContent).toContain('Statistiques');
   });
 
   it('affiche les sous-onglets Écoles et Filières dans le catalogue', async () => {

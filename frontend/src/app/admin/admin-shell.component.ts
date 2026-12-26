@@ -15,6 +15,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
         <nav class="admin-tabs" aria-label="Administration">
           <a routerLink="/admin/utilisateurs" routerLinkActive="active">Utilisateurs</a>
           <a routerLink="/admin/catalogue" routerLinkActive="active">Catalogue</a>
+          <a routerLink="/admin/statistiques" routerLinkActive="active">Statistiques</a>
         </nav>
       </header>
 
