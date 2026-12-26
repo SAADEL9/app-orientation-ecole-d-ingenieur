@@ -68,9 +68,16 @@ endpoints exigent un jeton valide ; l'identité du compte vient du jeton
 | `POST /recommendation/recommandations/apercu?page=0&size=20` | `200` `RecommandationResponse` | Même classement avec cinq poids dans le corps, sans lecture ni écriture |
 | `GET /recommendation/ponderation` | `200` `PonderationDto` | Poids du compte (défauts 30/25/20/15/10 sans ligne) |
 | `PUT /recommendation/ponderation` | `200` `PonderationDto` | Enregistrer les cinq poids (idempotent, une ligne par compte) |
+| `GET /recommendation/admin/statistiques` | `200` `StatistiquesRecommandationDto` | Compteurs agrégés de l'activité (`ADMIN` uniquement) |
 
 Pagination : `page ≥ 0`, `size` entre `1` et `50` (défaut `page=0`, `size=20`).
 Les rangs sont globaux et attribués **avant** pagination.
+
+`GET /recommendation/admin/statistiques` (réservé au rôle `ADMIN`) renvoie
+uniquement des compteurs, sans donnée personnelle ni détail de réponse :
+`{ totalSoumissions, utilisateursAyantSoumis, soumissions7Jours, soumissions30Jours, ponderationsPersonnalisees, derniereSoumission }`
+(`derniereSoumission` : date ISO 8601 ou `null` ; seuils de 7 et 30 jours
+calculés à partir de l'instant courant côté service).
 
 ### Erreurs (`ProblemDetail`, RFC 9457)
 
@@ -83,7 +90,8 @@ d'extension `code` et, si pertinent, `champs` (messages par champ) :
 | `400` | `PONDERATION_INVALIDE` | Poids absent, hors `0–100`, valeur de mauvais type, JSON malformé |
 | `400` | `PAGINATION_INVALIDE` | `page < 0`, `size` hors `1–50`, `page`/`size` non entier |
 | `400` | `PARAMETRE_INVALIDE` | Paramètre de requête invalide hors pagination |
-| `401` | — | Jeton absent, invalide, ou `sub` non UUID |
+| `401` | - | Jeton absent, invalide, ou `sub` non UUID |
+| `403` | - | Rôle insuffisant (`ADMIN` requis sur `/recommendation/admin/**`) |
 | `404` | `QUESTIONNAIRE_ABSENT` | Aucun questionnaire pour le compte |
 | `503` | `CATALOGUE_INDISPONIBLE` | Référentiel du catalogue injoignable |
 
