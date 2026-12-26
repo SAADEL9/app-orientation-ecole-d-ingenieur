@@ -141,6 +141,7 @@ pfa-backend/
   config-service/              Config server scaffold (not used yet)
 infra/postgres/init.sql        Creates the databases/users on first start
 infra/postgres/seed-catalog.sql Idempotent fictional demo data for the catalog
+e2e/                           End-to-end admin tests through the gateway (see its README)
 docker-compose.yml             Full local stack
 TASKS_catalog_consultation.md  Specification of the catalog module (RF6–RF10)
 graphify-out/                  Generated knowledge graph (do not edit by hand)
@@ -386,6 +387,19 @@ cd pfa-backend/recommendation-service && ./mvnw test
 CI (`.github/workflows/ci.yml`) discovers every backend module and the Angular
 frontend: it runs Maven `verify` for each backend service (PostgreSQL is started
 for database-backed tests) and runs Angular unit tests plus a production build.
+
+### End-to-end administration (stack requise)
+
+Avec la stack Docker démarrée (`docker compose up -d --build`), le scénario E2E
+admin vérifie via la gateway les contrôles d'accès, les utilisateurs, le CRUD
+catalogue, les garde-fous, les statistiques et le catalogue public. Il crée puis
+nettoie ses propres comptes et données :
+
+```bash
+python3 e2e/admin_e2e.py
+```
+
+Détails, options et mise à jour : `e2e/README.md`.
 
 ### Password reset, end to end
 
