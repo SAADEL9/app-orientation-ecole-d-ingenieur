@@ -23,6 +23,7 @@ const MESSAGES_CODE: Record<string, string> = {
   MATIERE_INVALIDE: 'Une matière clé est invalide.',
   AUTO_MODIFICATION_INTERDITE: 'Vous ne pouvez pas modifier votre propre rôle ou votre propre statut.',
   DERNIER_ADMIN_ACTIF: 'Impossible de désactiver ou rétrograder le dernier administrateur actif.',
+  COMPTE_DESACTIVE: 'Ce compte est désactivé. Contactez un administrateur.',
   RESSOURCE_INTROUVABLE: 'La ressource demandée est introuvable.',
   CORPS_INVALIDE: 'Les informations envoyées sont invalides.',
   PARAMETRE_INVALIDE: 'Un paramètre de la requête est invalide.',

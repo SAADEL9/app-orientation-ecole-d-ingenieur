@@ -1,12 +1,25 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, tap, throwError } from 'rxjs';
+import { Page } from '../admin/admin.models';
+
+export type Role = 'STUDENT' | 'ADMIN';
 
 export interface User {
   id: string;
   email: string;
   name: string;
-  role: 'STUDENT' | 'ADMIN';
+  role: Role;
+  actif: boolean;
+  provider?: string | null;
+  createdAt?: string | null;
+}
+
+export interface UtilisateursQuery {
+  recherche?: string;
+  role?: Role | '';
+  page?: number;
+  size?: number;
 }
 export interface AuthResponse {
   accessToken: string;
@@ -22,16 +35,16 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly api = '/api/auth';
   private token = '';
-  private user: User | null = null;
+  private utilisateur: User | null = null;
 
   get isAuthenticated() {
     return !!this.token;
   }
   get currentUser() {
-    return this.user;
+    return this.utilisateur;
   }
   get isAdmin() {
-    return this.user?.role === 'ADMIN';
+    return this.utilisateur?.role === 'ADMIN';
   }
 
   login(email: string, password: string) {
@@ -72,7 +85,7 @@ export class AuthService {
   me() {
     return this.http.get<User>(`${this.api}/me`, { withCredentials: true }).pipe(
       tap((u) => {
-        this.user = u;
+        this.utilisateur = u;
       })
     );
   }
@@ -85,12 +98,30 @@ export class AuthService {
     return this.http.post<{ message: string }>(`${this.api}/reset-password`, { token, newPassword });
   }
 
-  users() {
-    return this.http.get<User[]>(`${this.api}/users`, { withCredentials: true });
+  users(params: UtilisateursQuery = {}) {
+    let query = new HttpParams()
+      .set('page', String(params.page ?? 0))
+      .set('size', String(params.size ?? 20));
+    const recherche = params.recherche?.trim();
+    if (recherche) {
+      query = query.set('recherche', recherche);
+    }
+    if (params.role) {
+      query = query.set('role', params.role);
+    }
+    return this.http.get<Page<User>>(`${this.api}/users`, { params: query, withCredentials: true });
+  }
+
+  user(id: string) {
+    return this.http.get<User>(`${this.api}/users/${id}`, { withCredentials: true });
   }
 
   setRole(id: string, role: User['role']) {
     return this.http.patch<User>(`${this.api}/users/${id}/role`, { role }, { withCredentials: true });
+  }
+
+  setStatut(id: string, actif: boolean) {
+    return this.http.patch<User>(`${this.api}/users/${id}/statut`, { actif }, { withCredentials: true });
   }
 
   logout() {
@@ -104,11 +135,11 @@ export class AuthService {
 
   private set(r: AuthResponse) {
     this.token = r.accessToken;
-    this.user = r.user;
+    this.utilisateur = r.user;
   }
 
   private clear() {
     this.token = '';
-    this.user = null;
+    this.utilisateur = null;
   }
 }

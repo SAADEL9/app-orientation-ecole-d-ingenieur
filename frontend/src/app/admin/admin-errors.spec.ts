@@ -45,6 +45,15 @@ describe('admin-errors', () => {
     expect(messageErreurAdmin(critere, 'échec')).toContain("pas de critère d'admission à supprimer");
   });
 
+  it('traduit les codes de la gestion des utilisateurs (US33)', () => {
+    expect(messageErreurAdmin(erreur(400, { code: 'AUTO_MODIFICATION_INTERDITE' }), 'échec'))
+      .toContain('Vous ne pouvez pas modifier votre propre rôle');
+    expect(messageErreurAdmin(erreur(400, { code: 'DERNIER_ADMIN_ACTIF' }), 'échec'))
+      .toContain('dernier administrateur actif');
+    expect(messageErreurAdmin(erreur(403, { code: 'COMPTE_DESACTIVE' }), 'échec'))
+      .toContain('Ce compte est désactivé');
+  });
+
   it('gère les statuts 401, 403, 404 et réseau', () => {
     expect(messageErreurAdmin(erreur(401, {}), 'échec')).toContain('session');
     expect(messageErreurAdmin(erreur(403, {}), 'échec')).toContain('Accès refusé');
