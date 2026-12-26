@@ -27,6 +27,10 @@ un jeton absent renvoie `401`, un compte `STUDENT` renvoie `403`.
 | `GET` | `/api/auth/users/{id}` | `ADMIN` | `200` `UserDto` |
 | `PATCH` | `/api/auth/users/{id}/role` | `ADMIN` | `200` `UserDto` (corps `{"role":"ADMIN"}` ou `{"role":"STUDENT"}`) |
 | `PATCH` | `/api/auth/users/{id}/statut` | `ADMIN` | `200` `UserDto` (corps `{"actif": false}` ou `{"actif": true}`) |
+| `GET` | `/api/auth/statistiques` | `ADMIN` | `200` `{ totalUtilisateurs, etudiants, admins, comptesActifs, comptesDesactives, nouveaux7Jours, nouveaux30Jours }` |
+
+Les statistiques ne contiennent aucune donnée personnelle : uniquement des compteurs
+(les seuils de 7 et 30 jours sont calculés à partir de l'instant courant côté service).
 
 `UserDto` expose `id`, `email`, `name`, `role`, `actif`, `provider`, `createdAt`.
 Le mot de passe (`passwordHash`) n'est jamais sérialisé.

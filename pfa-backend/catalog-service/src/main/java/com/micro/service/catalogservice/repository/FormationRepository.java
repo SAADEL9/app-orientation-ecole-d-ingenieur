@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface FormationRepository extends JpaRepository<Formation, Long> {
 
     long countByFiliereId(Long filiereId);
+
+    long countByCritereIsNotNull();
 }
