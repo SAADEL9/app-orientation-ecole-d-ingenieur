@@ -58,17 +58,19 @@ cd pfa-backend/recommendation-service
 
 Base : `/recommendation` (via la gateway : `/api/recommendation`). Tous les
 endpoints exigent un jeton valide ; l'identité du compte vient du jeton
-(`sub`), jamais du corps.
+(`sub`), jamais du corps. Les endpoints étudiants (`questionnaire`,
+`pondération`, `recommandations`) exigent le rôle `STUDENT` ; les statistiques
+exigent `ADMIN`. Un jeton `ADMIN` sur un endpoint étudiant reçoit `403`.
 
 | Endpoint | Réponse | Rôle |
 |---|---|---|
-| `POST /recommendation/questionnaire` | `201` `QuestionnaireSubmissionResponse` | Enregistrer une soumission (contrat v2) |
-| `GET /recommendation/questionnaire/derniere` | `200` `DerniereSoumissionResponse` | Dernière soumission (`404` `QUESTIONNAIRE_ABSENT` si aucune) |
-| `GET /recommendation/recommandations?page=0&size=20` | `200` `RecommandationResponse` | Classement paginé avec les pondérations enregistrées |
-| `POST /recommendation/recommandations/apercu?page=0&size=20` | `200` `RecommandationResponse` | Même classement avec cinq poids dans le corps, sans lecture ni écriture |
-| `GET /recommendation/ponderation` | `200` `PonderationDto` | Poids du compte (défauts 30/25/20/15/10 sans ligne) |
-| `PUT /recommendation/ponderation` | `200` `PonderationDto` | Enregistrer les cinq poids (idempotent, une ligne par compte) |
-| `GET /recommendation/admin/statistiques` | `200` `StatistiquesRecommandationDto` | Compteurs agrégés de l'activité (`ADMIN` uniquement) |
+| `POST /recommendation/questionnaire` | `201` `QuestionnaireSubmissionResponse` | `STUDENT` - enregistrer une soumission (contrat v2) |
+| `GET /recommendation/questionnaire/derniere` | `200` `DerniereSoumissionResponse` | `STUDENT` - dernière soumission (`404` `QUESTIONNAIRE_ABSENT` si aucune) |
+| `GET /recommendation/recommandations?page=0&size=20` | `200` `RecommandationResponse` | `STUDENT` - classement paginé avec les pondérations enregistrées |
+| `POST /recommendation/recommandations/apercu?page=0&size=20` | `200` `RecommandationResponse` | `STUDENT` - même classement avec cinq poids dans le corps, sans lecture ni écriture |
+| `GET /recommendation/ponderation` | `200` `PonderationDto` | `STUDENT` - poids du compte (défauts 30/25/20/15/10 sans ligne) |
+| `PUT /recommendation/ponderation` | `200` `PonderationDto` | `STUDENT` - enregistrer les cinq poids (idempotent, une ligne par compte) |
+| `GET /recommendation/admin/statistiques` | `200` `StatistiquesRecommandationDto` | `ADMIN` - compteurs agrégés de l'activité |
 
 Pagination : `page ≥ 0`, `size` entre `1` et `50` (défaut `page=0`, `size=20`).
 Les rangs sont globaux et attribués **avant** pagination.
@@ -78,6 +80,21 @@ uniquement des compteurs, sans donnée personnelle ni détail de réponse :
 `{ totalSoumissions, utilisateursAyantSoumis, soumissions7Jours, soumissions30Jours, ponderationsPersonnalisees, derniereSoumission }`
 (`derniereSoumission` : date ISO 8601 ou `null` ; seuils de 7 et 30 jours
 calculés à partir de l'instant courant côté service).
+
+Le claim `roles` est converti en autorités `ROLE_*` par `SecurityConfig`
+(`@EnableMethodSecurity`) : un jeton absent renvoie `401`, un jeton `STUDENT`
+sur `/recommendation/admin/**` reçoit `403` (y compris via
+`GlobalExceptionHandler`, qui traduit `AccessDeniedException` en `ProblemDetail`
+`403`), et un jeton `ADMIN` sur `/recommendation/{questionnaire,ponderation,recommandations}/**`
+reçoit `403` au niveau HTTP. Exemple via la gateway :
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"ChangeMe123!"}' | jq -r .accessToken)
+curl -s http://localhost:8080/api/recommendation/admin/statistiques \
+  -H "Authorization: Bearer $TOKEN"
+```
 
 ### Erreurs (`ProblemDetail`, RFC 9457)
 
@@ -91,7 +108,7 @@ d'extension `code` et, si pertinent, `champs` (messages par champ) :
 | `400` | `PAGINATION_INVALIDE` | `page < 0`, `size` hors `1–50`, `page`/`size` non entier |
 | `400` | `PARAMETRE_INVALIDE` | Paramètre de requête invalide hors pagination |
 | `401` | - | Jeton absent, invalide, ou `sub` non UUID |
-| `403` | - | Rôle insuffisant (`ADMIN` requis sur `/recommendation/admin/**`) |
+| `403` | - | Rôle insuffisant (`STUDENT` requis sur `/recommendation/{questionnaire,ponderation,recommandations}/**`, `ADMIN` sur `/recommendation/admin/**`) |
 | `404` | `QUESTIONNAIRE_ABSENT` | Aucun questionnaire pour le compte |
 | `503` | `CATALOGUE_INDISPONIBLE` | Référentiel du catalogue injoignable |
 

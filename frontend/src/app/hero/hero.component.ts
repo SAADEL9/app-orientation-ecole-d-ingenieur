@@ -20,7 +20,7 @@ import { StatsComponent } from '../stats/stats.component';
         </p>
 
         <div class="cta">
-          <a class="btn primary" [routerLink]="isAuthenticated ? '/questionnaire' : '/register'">
+          <a class="btn primary" [routerLink]="ctaLink">
             Commencer maintenant
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
@@ -81,5 +81,10 @@ export class HeroComponent {
 
   get isAuthenticated() {
     return this.auth.isAuthenticated;
+  }
+  /** Admins are sent to their workspace, students to the questionnaire, visitors to sign-up. */
+  get ctaLink() {
+    if (!this.isAuthenticated) return '/register';
+    return this.auth.isAdmin ? '/admin' : '/questionnaire';
   }
 }

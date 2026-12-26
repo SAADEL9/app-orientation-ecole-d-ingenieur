@@ -6,7 +6,7 @@ import { ProfileComponent } from './auth/profile/profile.component';
 import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
 import { StudentProfileComponent } from './student-profile/student-profile.component';
-import { authGuard } from './auth/auth.guard';
+import { authGuard, studentGuard } from './auth/auth.guard';
 import { ADMIN_ROUTES } from './admin/admin.routes';
 import { CatalogListComponent } from './catalog/catalog-list.component';
 import { CatalogDetailComponent } from './catalog/catalog-detail.component';
@@ -27,8 +27,8 @@ export const routes: Routes = [
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
-  { path: 'mon-profil', component: StudentProfileComponent, canActivate: [authGuard] },
-  { path: 'questionnaire', loadComponent: () => import('./questionnaire/questionnaire.component').then(m => m.QuestionnaireComponent), canActivate: [authGuard] },
-  { path: 'recommandations', component: RecommendationListComponent, canActivate: [authGuard] },
+  { path: 'mon-profil', component: StudentProfileComponent, canActivate: [studentGuard] },
+  { path: 'questionnaire', loadComponent: () => import('./questionnaire/questionnaire.component').then(m => m.QuestionnaireComponent), canActivate: [studentGuard] },
+  { path: 'recommandations', component: RecommendationListComponent, canActivate: [studentGuard] },
   ...ADMIN_ROUTES,
 ];

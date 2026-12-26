@@ -107,7 +107,7 @@ export class GoogleSignInButtonComponent implements AfterViewInit {
           this.error = '';
           try {
             await firstValueFrom(this.auth.googleSignIn(response.credential));
-            await this.router.navigateByUrl('/');
+            await this.router.navigateByUrl(this.auth.homeUrl);
           } catch {
             this.error = 'La connexion Google a échoué. Réessayez.';
           }

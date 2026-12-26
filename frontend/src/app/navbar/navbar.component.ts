@@ -21,8 +21,8 @@ import { fr } from '../i18n/fr';
 
         <nav class="links" [class.open]="open()" aria-label="Navigation principale">
           <a routerLink="/catalogue/ecoles">Explorer les écoles</a>
-          @if (isAuthenticated) {
-            <a routerLink="/questionnaire">Questionnaire d’orientation</a>
+          @if (isAuthenticated && !isAdmin) {
+            <a routerLink="/questionnaire">Questionnaire d'orientation</a>
             <a routerLink="/recommandations">Mes recommandations</a>
             <a routerLink="/mon-profil">{{ text.nav.profile }}</a>
           }
@@ -46,7 +46,7 @@ import { fr } from '../i18n/fr';
             <span>Explorer</span>
           </a>
           @if (isAuthenticated) {
-            <a class="user" routerLink="/mon-profil" [attr.aria-label]="text.nav.profile">{{ userName }}</a>
+            <a class="user" [routerLink]="espaceLien" [attr.aria-label]="text.nav.profile">{{ userName }}</a>
             <button class="btn primary small" (click)="logout()">Déconnexion</button>
           } @else {
             <a class="login" routerLink="/login">Connexion</a>
@@ -108,6 +108,10 @@ export class NavbarComponent {
   }
   get userName() {
     return this.auth.currentUser?.name ?? '';
+  }
+  /** Student profile for students, account profile for admins. */
+  get espaceLien() {
+    return this.isAdmin ? '/profile' : '/mon-profil';
   }
 
   logout() {

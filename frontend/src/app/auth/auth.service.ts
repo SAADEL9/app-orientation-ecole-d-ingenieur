@@ -46,6 +46,13 @@ export class AuthService {
   get isAdmin() {
     return this.utilisateur?.role === 'ADMIN';
   }
+  get isStudent() {
+    return this.utilisateur?.role === 'STUDENT';
+  }
+  /** Landing page after authentication: admins go straight to their workspace. */
+  get homeUrl() {
+    return this.isAdmin ? '/admin' : '/';
+  }
 
   login(email: string, password: string) {
     return this.http

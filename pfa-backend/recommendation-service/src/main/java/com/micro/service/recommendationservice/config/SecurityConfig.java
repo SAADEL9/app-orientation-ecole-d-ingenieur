@@ -31,6 +31,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/actuator/health", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/recommendation/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/recommendation/questionnaire/**",
+                                "/recommendation/ponderation/**",
+                                "/recommendation/recommandations/**").hasRole("STUDENT")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
