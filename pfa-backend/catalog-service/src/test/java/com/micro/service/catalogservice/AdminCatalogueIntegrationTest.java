@@ -1,7 +1,9 @@
 package com.micro.service.catalogservice;
 
 import com.jayway.jsonpath.JsonPath;
+import com.micro.service.catalogservice.repository.EcoleRepository;
 import com.micro.service.catalogservice.support.AbstractPostgresTest;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,7 +13,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 
@@ -34,11 +35,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Transactional
 class AdminCatalogueIntegrationTest extends AbstractPostgresTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private EcoleRepository ecoleRepository;
+
+    @AfterEach
+    void nettoyerLesDonneesCreees() {
+        ecoleRepository.deleteAll();
+    }
 
     @Test
     void parcoursAdmin_ecoleFiliereFormationCritere_estExposeParLeReferentielPublic() throws Exception {
