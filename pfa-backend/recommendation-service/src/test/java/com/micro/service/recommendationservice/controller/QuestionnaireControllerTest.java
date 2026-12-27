@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -74,6 +75,25 @@ class QuestionnaireControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(corps(reponsesValides())))
                 .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(questionnaireService);
+    }
+
+    @Test
+    void soumettre_avecAdmin_renvoie403() throws Exception {
+        mockMvc.perform(post("/recommendation/questionnaire")
+                        .with(jetonAdmin())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corps(reponsesValides())))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(questionnaireService);
+    }
+
+    @Test
+    void derniere_avecAdmin_renvoie403() throws Exception {
+        mockMvc.perform(get("/recommendation/questionnaire/derniere").with(jetonAdmin()))
+                .andExpect(status().isForbidden());
 
         verifyNoInteractions(questionnaireService);
     }
@@ -300,7 +320,15 @@ class QuestionnaireControllerTest {
     }
 
     private static org.springframework.test.web.servlet.request.RequestPostProcessor jetonEtudiant() {
-        return jwt().jwt(jeton -> jeton.subject(ETUDIANT.toString()));
+        return jwt()
+                .jwt(jeton -> jeton.subject(ETUDIANT.toString()))
+                .authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+    }
+
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor jetonAdmin() {
+        return jwt()
+                .jwt(jeton -> jeton.subject("99999999-9999-9999-9999-999999999999"))
+                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
     }
 
     private static Map<String, Object> reponsesValides() {

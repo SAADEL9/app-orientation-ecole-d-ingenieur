@@ -5,16 +5,18 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import com.saad.authservice.dto.UserDto;
+import com.saad.authservice.dto.UserMapper;
 import com.saad.authservice.entities.Provider;
-import com.saad.authservice.entities.Role;
 import com.saad.authservice.entities.User;
+import com.saad.authservice.exception.ErreurMetierException;
 import com.saad.authservice.records.*;
 import com.saad.authservice.repository.UserRepository;
 import com.saad.authservice.service.PasswordResetService;
 import com.saad.authservice.service.TokenService;
+import com.saad.authservice.service.UserAdminService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -39,18 +41,20 @@ public class AuthController {
     private final PasswordEncoder encoder;
     private final TokenService tokens;
     private final PasswordResetService passwordReset;
+    private final UserAdminService userAdmin;
     private final GoogleIdTokenVerifier verifier;
     private final String googleClientId;
     private final long refreshDays;
     private final boolean cookieSecure;
 
     public AuthController(UserRepository users, PasswordEncoder encoder, TokenService tokens,
-                          PasswordResetService passwordReset,
+                          PasswordResetService passwordReset, UserAdminService userAdmin,
                           @Value("${app.google-client-id}") String clientId,
                           @Value("${app.refresh-token-days}") long refreshDays,
                           @Value("${app.cookie-secure}") boolean cookieSecure) {
         this.users = users; this.encoder = encoder; this.tokens = tokens;
         this.passwordReset = passwordReset;
+        this.userAdmin = userAdmin;
         this.googleClientId = clientId;
         this.refreshDays = refreshDays; this.cookieSecure = cookieSecure;
         this.verifier = new GoogleIdTokenVerifier.Builder(
@@ -75,6 +79,7 @@ public class AuthController {
         User u = users.findByEmail(r.email().toLowerCase().trim())
                 .filter(x -> x.getPasswordHash() != null && encoder.matches(r.password(), x.getPasswordHash()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Bad credentials"));
+        userAdmin.verifierActif(u);
         return respond(u);
     }
 
@@ -91,6 +96,7 @@ public class AuthController {
             n.setEmail(email); n.setName(name); n.setProvider(Provider.GOOGLE);
             return users.save(n);
         });
+        userAdmin.verifierActif(u);
         return respond(u);
     }
 
@@ -102,7 +108,9 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@CookieValue(name = COOKIE, required = false) String raw) {
         if (raw == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        return respond(tokens.consume(raw));
+        User u = tokens.consume(raw);
+        userAdmin.verifierActif(u);
+        return respond(u);
     }
 
     @PostMapping("/logout")
@@ -131,32 +139,43 @@ public class AuthController {
     @GetMapping("/me")
     public UserDto me(@AuthenticationPrincipal Jwt jwt) {
         User u = users.findById(UUID.fromString(jwt.getSubject())).orElseThrow();
-        return dto(u);
+        return UserMapper.versDto(u);
     }
 
     @GetMapping("/users")
     @PreAuthorize("hasRole('ADMIN')")
-    public List<UserDto> users() {
-        return users.findAll().stream().map(AuthController::dto).toList();
+    public Page<UserDto> users(@RequestParam(required = false) String recherche,
+                               @RequestParam(required = false) String role,
+                               @RequestParam(defaultValue = "0") int page,
+                               @RequestParam(defaultValue = "20") int size) {
+        return userAdmin.lister(recherche, role, page, size);
+    }
+
+    @GetMapping("/users/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserDto user(@PathVariable UUID id) {
+        return userAdmin.detail(id);
     }
 
     @PatchMapping("/users/{id}/role")
     @PreAuthorize("hasRole('ADMIN')")
     public UserDto setRole(@PathVariable UUID id, @Valid @RequestBody RoleRequest r,
                            @AuthenticationPrincipal Jwt jwt) {
-        if (id.toString().equals(jwt.getSubject()) && r.role() != Role.ADMIN)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot remove your own admin role");
-        User u = users.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        u.setRole(r.role());
-        return dto(users.save(u));
+        return userAdmin.changerRole(id, r.role(), acteurId(jwt));
+    }
+
+    @PatchMapping("/users/{id}/statut")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserDto setStatut(@PathVariable UUID id, @Valid @RequestBody StatutRequest r,
+                             @AuthenticationPrincipal Jwt jwt) {
+        return userAdmin.changerStatut(id, Boolean.TRUE.equals(r.actif()), acteurId(jwt));
     }
 
     private ResponseEntity<AuthResponse> respond(User u) {
         String refresh = tokens.newRefreshToken(u);
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie(refresh, Duration.ofDays(refreshDays).toSeconds()).toString())
-                .body(new AuthResponse(tokens.accessToken(u), dto(u)));
+                .body(new AuthResponse(tokens.accessToken(u), UserMapper.versDto(u)));
     }
 
     private ResponseCookie cookie(String value, long maxAgeSeconds) {
@@ -166,7 +185,16 @@ public class AuthController {
                 .maxAge(maxAgeSeconds).build();
     }
 
-    private static UserDto dto(User u) {
-        return new UserDto(u.getId().toString(), u.getEmail(), u.getName(), u.getRole().name());
+    private static UUID acteurId(Jwt jwt) {
+        if (jwt == null || jwt.getSubject() == null || jwt.getSubject().isBlank()) {
+            throw new ErreurMetierException(HttpStatus.BAD_REQUEST, "IDENTIFIANT_INVALIDE",
+                    "Identifiant de l'acteur invalide.");
+        }
+        try {
+            return UUID.fromString(jwt.getSubject());
+        } catch (IllegalArgumentException exception) {
+            throw new ErreurMetierException(HttpStatus.BAD_REQUEST, "IDENTIFIANT_INVALIDE",
+                    "Identifiant de l'acteur invalide.");
+        }
     }
 }

@@ -42,7 +42,9 @@ uniquement des données **fictives** (5 écoles, 9 filières, 10 formations).
 
 ## API
 
-Base : `/catalog`. Tous les endpoints sont publics et en `GET`.
+Base : `/catalog`. Les lectures publiques ci-dessous sont en `GET` et restent
+accessibles sans jeton ; les écritures d'administration sont documentées dans
+la section [Administration](#administration-us30-us34).
 
 | Endpoint | Réf. | Réponse |
 |---|---|---|
@@ -114,6 +116,91 @@ curl 'http://localhost:8082/catalog/ecoles/comparaison?ids=1,3'
 curl 'http://localhost:8080/api/catalog/filieres?niveau=Cycle%20ing%C3%A9nieur'
 ```
 
+## Administration (US30, US34)
+
+Les écritures et les statistiques d'administration exigent un jeton valide
+portant le rôle `ADMIN` (claim `roles` converti en `ROLE_ADMIN` par
+`SecurityConfig`, `@EnableMethodSecurity` + `@PreAuthorize("hasRole('ADMIN')")`).
+Les routes `/catalog/admin/**` sont également protégées au niveau de la chaîne
+HTTP : sans jeton `401`, avec un jeton `STUDENT` `403`. Les lectures publiques
+ci-dessus restent inchangées et accessibles sans jeton.
+
+| Méthode | Endpoint (via la gateway) | Rôle | Réponse |
+|---|---|---|---|
+| `POST` | `/api/catalog/admin/ecoles` | `ADMIN` | `201` `EcoleDetail` |
+| `PUT` | `/api/catalog/admin/ecoles/{id}` | `ADMIN` | `200` `EcoleDetail` |
+| `DELETE` | `/api/catalog/admin/ecoles/{id}` | `ADMIN` | `204`, ou `409 ECOLE_NON_VIDE` si elle contient des filières |
+| `POST` | `/api/catalog/admin/filieres` | `ADMIN` | `201` `FiliereDetail` |
+| `PUT` | `/api/catalog/admin/filieres/{id}` | `ADMIN` | `200` `FiliereDetail` |
+| `DELETE` | `/api/catalog/admin/filieres/{id}` | `ADMIN` | `204`, ou `409 FILIERE_NON_VIDE` si elle contient des formations |
+| `POST` | `/api/catalog/admin/filieres/{filiereId}/formations` | `ADMIN` | `201` `FormationDto` |
+| `PUT` | `/api/catalog/admin/formations/{id}` | `ADMIN` | `200` `FormationDto` |
+| `DELETE` | `/api/catalog/admin/formations/{id}` | `ADMIN` | `204` (supprime aussi son critère) |
+| `PUT` | `/api/catalog/admin/formations/{id}/critere-admission` | `ADMIN` | `200` `CritereAdmissionDto` (création ou mise à jour) |
+| `DELETE` | `/api/catalog/admin/formations/{id}/critere-admission` | `ADMIN` | `204`, ou `404 CRITERE_INTROUVABLE` |
+| `GET` | `/api/catalog/admin/statistiques` | `ADMIN` | `200` compteurs agrégés (voir ci-dessous) |
+
+Corps des requêtes :
+
+- école : `{ "nom", "statut": "PUBLIC"|"PRIVE", "ville", "typeConcours"?, "fraisScolaire"? }` ;
+- filière : `{ "nom", "ecoleId", "domaines": ["ia", "data", ...] }` (1 à 11
+  domaines parmi `ia`, `data`, `dev`, `cyber`, `telecoms`, `genie_civil`,
+  `mecanique`, `electrique`, `energie`, `industriel`, `biomedical`) ;
+- formation : `{ "nom", "niveau"?, "duree"?, "description"?, "alternance"? }` ;
+- critère d'admission : `{ "moyenneMin"?: 0-20, "matieresCle"?: [ ... ] }`
+  (10 matières clés maximum, pas de doublon).
+
+Erreurs (`ProblemDetail` RFC 9457 avec propriété `code`) :
+
+| HTTP | `code` | Cas |
+|---|---|---|
+| `400` | `CORPS_INVALIDE` | JSON malformé, champ manquant ou invalide (`champs` par champ) |
+| `400` | `PARAMETRE_INVALIDE` | Paramètre ou identifiant numérique invalide |
+| `400` | `DOMAINE_INVALIDE`, `DOMAINE_DUPLIQUE` | Domaine inconnu ou sélectionné plusieurs fois |
+| `400` | `MATIERE_INVALIDE`, `MATIERE_DUPLIQUEE` | Matière clé vide/trop longue ou en double |
+| `404` | `RESSOURCE_INTROUVABLE`, `CRITERE_INTROUVABLE` | École, filière, formation ou critère inconnu |
+| `409` | `ECOLE_NON_VIDE`, `FILIERE_NON_VIDE` | Suppression bloquée par des enfants |
+
+`GET /catalog/admin/statistiques` renvoie uniquement des compteurs agrégés
+(group by en base, sans chargement de toutes les entités) :
+
+```json
+{
+  "totalEcoles": 5, "ecolesPubliques": 3, "ecolesPrivees": 2,
+  "totalFilieres": 9, "totalFormations": 14, "formationsAvecCritere": 6,
+  "repartitionVilles": [{ "ville": "Casablanca", "ecoles": 2 }],
+  "repartitionDomaines": [{ "domaine": "ia", "filieres": 2 }]
+}
+```
+
+Répartitions triées par effectif décroissant puis libellé croissant.
+
+Exemples via la gateway :
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"ChangeMe123!"}' | jq -r .accessToken)
+
+# Créer une école, une filière, une formation puis son critère
+curl -s -X POST http://localhost:8080/api/catalog/admin/ecoles \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"nom":"EMSI Test","statut":"PRIVE","ville":"Casablanca","typeConcours":"Dossier","fraisScolaire":45000}'
+curl -s -X POST http://localhost:8080/api/catalog/admin/filieres \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"nom":"Génie des données","ecoleId":1,"domaines":["data","ia"]}'
+curl -s -X POST http://localhost:8080/api/catalog/admin/filieres/1/formations \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"nom":"Cycle ingénieur","niveau":"Cycle ingénieur","duree":5,"alternance":true}'
+curl -s -X PUT http://localhost:8080/api/catalog/admin/formations/1/critere-admission \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"moyenneMin":13.5,"matieresCle":["Mathématiques","Physique"]}'
+
+# Statistiques du catalogue
+curl -s http://localhost:8080/api/catalog/admin/statistiques \
+  -H "Authorization: Bearer $TOKEN"
+```
+
 ## Documentation interactive
 
 - Swagger UI : <http://localhost:8082/swagger-ui.html>
@@ -146,6 +233,8 @@ variables d'environnement :
 | `spring.datasource.url` | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/catalog_db` |
 | `spring.datasource.username` | `SPRING_DATASOURCE_USERNAME` | `catalog` |
 | `spring.datasource.password` | `SPRING_DATASOURCE_PASSWORD` | `catalog` |
+| `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` | `AUTH_JWKS_URI` | `http://localhost:8081/.well-known/jwks.json` |
+| `app.auth.issuer` | `APP_AUTH_ISSUER` | `orientation-auth` |
 | `eureka.client.service-url.defaultZone` | `EUREKA_CLIENT_SERVICEURL_DEFAULTZONE` | `http://localhost:8761/eureka` |
 
 ## Organisation des packages

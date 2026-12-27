@@ -62,7 +62,7 @@ export class RegisterComponent {
     this.error = '';
     try {
       await firstValueFrom(this.auth.register(this.email, this.password, this.name));
-      this.router.navigateByUrl('/');
+      this.router.navigateByUrl(this.auth.homeUrl);
     } catch (error) {
       this.error = this.registrationError(error);
     } finally {

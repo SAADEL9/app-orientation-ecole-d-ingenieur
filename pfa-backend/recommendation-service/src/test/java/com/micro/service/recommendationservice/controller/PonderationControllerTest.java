@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -74,9 +75,30 @@ class PonderationControllerTest {
     }
 
     @Test
+    void lire_avec_admin_renvoie_403() throws Exception {
+        mockMvc.perform(get("/recommendation/ponderation").with(jetonAdmin()))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(ponderationService);
+    }
+
+    @Test
+    void enregistrer_avec_admin_renvoie_403() throws Exception {
+        mockMvc.perform(put("/recommendation/ponderation")
+                        .with(jetonAdmin())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corps(requeteValide())))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(ponderationService);
+    }
+
+    @Test
     void lire_jeton_sans_identifiant_uuid_renvoie_401() throws Exception {
         mockMvc.perform(get("/recommendation/ponderation")
-                        .with(jwt().jwt(jeton -> jeton.subject("pas-un-uuid"))))
+                        .with(jwt()
+                                .jwt(jeton -> jeton.subject("pas-un-uuid"))
+                                .authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(ponderationService);
@@ -255,7 +277,15 @@ class PonderationControllerTest {
     // --- Outils --------------------------------------------------------------
 
     private static org.springframework.test.web.servlet.request.RequestPostProcessor jetonEtudiant() {
-        return jwt().jwt(jeton -> jeton.subject(ETUDIANT.toString()));
+        return jwt()
+                .jwt(jeton -> jeton.subject(ETUDIANT.toString()))
+                .authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+    }
+
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor jetonAdmin() {
+        return jwt()
+                .jwt(jeton -> jeton.subject("99999999-9999-9999-9999-999999999999"))
+                .authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
     }
 
     private static Map<String, Object> requeteValide() {

@@ -14,14 +14,19 @@ catalog of engineering schools and programs.
 - Email/password registration and login, plus Google Sign-In.
 - RSA-signed JWT access tokens (15 min) and rotating refresh tokens in an
   HttpOnly cookie (7 days).
-- Roles `STUDENT` / `ADMIN`; admins can list users and change roles.
+- Roles `STUDENT` / `ADMIN`. Admins can search, filter, paginate and inspect
+  accounts, change roles, activate/deactivate accounts, manage the catalog
+  (schools, programs, offerings, admission criteria) and view aggregated
+  statistics. Account creation stays on `/register` (or Google) and accounts
+  are never deleted from the admin area; the last active admin and the
+  signed-in admin's own role/status are protected by server-side safeguards.
 - Password reset by email with a single-use token (30 min). In development,
   Mailpit catches all outgoing mail.
 
 ### Orientation questionnaire (Angular)
 - Five steps: academic profile, interests, constraints, goals, learning style.
 - Validation, progress bar, summary, and autosave to `localStorage`.
-- The page and the API require a signed-in user.
+- The page and the API require a signed-in `STUDENT`; an `ADMIN` is redirected to `/admin`.
 - On submit, answers are sent to `recommendation-service` and stored in
   PostgreSQL, linked to the user's account.
 - After submit, the student is redirected to `/recommandations`, which ranks
@@ -53,6 +58,21 @@ catalog of engineering schools and programs.
 - Angular catalogue at `/catalogue/ecoles` and `/catalogue/filieres`, with
   detail and comparison pages; the home page previews a few schools.
 - OpenAPI/Swagger documentation.
+
+### Administration (`/admin`, `ADMIN` role)
+- Angular admin area guarded by `adminGuard`, with tabs **Utilisateurs**,
+  **Catalogue** (Écoles / Filières) and **Statistiques**.
+- Users: debounced search (300 ms), role filter, 10-per-page pagination, user
+  detail, role change and activation/deactivation with inline confirmation;
+  controls for the signed-in account are disabled and server safeguards return
+  `AUTO_MODIFICATION_INTERDITE` / `DERNIER_ADMIN_ACTIF` when needed.
+- Catalog: create/edit/delete schools, programs (filières), offerings
+  (formations) and admission criteria. Deletion is blocked with `409` while
+  children exist; removing a criterion is allowed.
+- Statistics dashboard at `/admin/statistiques`: aggregated counters from each
+  service (users, catalog, questionnaire activity) loaded independently, with
+  per-block loading/error states and a retry button when one service is down.
+  Only counters are exposed, never personal data or submission details.
 
 ### Scaffolding
 - `tracking-service` only contains its Spring Boot application class. Student
@@ -121,6 +141,7 @@ pfa-backend/
   config-service/              Config server scaffold (not used yet)
 infra/postgres/init.sql        Creates the databases/users on first start
 infra/postgres/seed-catalog.sql Idempotent fictional demo data for the catalog
+e2e/                           End-to-end admin tests through the gateway (see its README)
 docker-compose.yml             Full local stack
 TASKS_catalog_consultation.md  Specification of the catalog module (RF6–RF10)
 graphify-out/                  Generated knowledge graph (do not edit by hand)
@@ -224,7 +245,7 @@ in each service's `application.yml`.
 | `APP_ACCESS_TOKEN_MINUTES`, `APP_REFRESH_TOKEN_DAYS` | auth config | Token lifetimes |
 | `APP_COOKIE_SECURE` | auth config | Set `true` when served over HTTPS |
 | `MAIL_HOST`, `MAIL_PORT`, `FRONTEND_URL` | auth config | Reset-email delivery and link target |
-| `AUTH_JWKS_URI` | profile config | Where `profile-service` fetches the public keys |
+| `AUTH_JWKS_URI` | auth/catalog/profile/recommendation config | Where resource servers fetch the JWKS public keys |
 | `SPRING_DATASOURCE_*` | Compose | Per-service database URL/credentials |
 
 Development defaults (database passwords, `ddl-auto: update`, non-secure
@@ -244,21 +265,59 @@ Everything goes through the gateway: `http://localhost:8080/api/...`
 | `POST /api/auth/refresh`, `/logout` | Refresh cookie | Rotate or revoke sessions |
 | `POST /api/auth/forgot-password`, `/reset-password` | Public | Password reset |
 | `GET /api/auth/me` | Authenticated | Current user |
-| `GET /api/auth/users`, `PATCH /api/auth/users/{id}/role` | `ADMIN` | Role management |
+| `GET /api/auth/users?recherche=&role=&page=&size=` | `ADMIN` | Paginated, searchable, role-filtered user list |
+| `GET /api/auth/users/{id}` | `ADMIN` | User detail |
+| `PATCH /api/auth/users/{id}/role`, `PATCH /api/auth/users/{id}/statut` | `ADMIN` | Change role, activate/deactivate an account |
+| `GET /api/auth/statistiques` | `ADMIN` | Aggregated user counters (roles, active/disabled, new 7/30 days) |
 | `GET /api/catalog/ecoles`, `/ecoles/{id}`, `/ecoles/comparaison` | Public | School list, detail, comparison |
 | `GET /api/catalog/filieres`, `/filieres/{id}`, `/filieres/comparaison` | Public | Program list, detail, comparison |
+| `POST/PUT/DELETE /api/catalog/admin/ecoles...` | `ADMIN` | Create/edit/delete schools |
+| `POST/PUT/DELETE /api/catalog/admin/filieres...` | `ADMIN` | Create/edit/delete programs |
+| `POST/PUT/DELETE /api/catalog/admin/formations...` | `ADMIN` | Create/edit/delete offerings and admission criteria |
+| `GET /api/catalog/admin/statistiques` | `ADMIN` | Aggregated catalog counters and city/domain breakdowns |
 | `GET/PUT /api/profile`, `GET /api/profile/catalogue/filieres` | `STUDENT` | Student profile and bac catalog |
 | `GET/PUT /api/profile/releves`, `GET /releves/resume`, note mutations | `STUDENT` | Transcripts and academic summary |
-| `POST /api/recommendation/questionnaire` | Authenticated | Store questionnaire answers for the signed-in user |
-| `GET /api/recommendation/questionnaire/derniere` | Authenticated | Last questionnaire submission metadata |
-| `GET /api/recommendation/recommandations?page=&size=` | Authenticated | Paginated ranked programs with weights, criteria, attention points and access conditions |
-| `POST /api/recommendation/recommandations/apercu?page=&size=` | Authenticated | Same ranking with weights from the request body, without saving |
+| `POST /api/recommendation/questionnaire` | `STUDENT` | Store questionnaire answers for the signed-in user |
+| `GET /api/recommendation/questionnaire/derniere` | `STUDENT` | Last questionnaire submission metadata |
+| `GET /api/recommendation/recommandations?page=&size=` | `STUDENT` | Paginated ranked programs with weights, criteria, attention points and access conditions |
+| `POST /api/recommendation/recommandations/apercu?page=&size=` | `STUDENT` | Same ranking with weights from the request body, without saving |
 | `GET /api/recommendation/ponderation` | Authenticated | Saved weights (defaults 30/25/20/15/10 if none) |
 | `PUT /api/recommendation/ponderation` | Authenticated | Save the five weights for the account |
+| `GET /api/recommendation/admin/statistiques` | `ADMIN` | Aggregated questionnaire activity and saved-weight counters |
 
 Protected calls use `Authorization: Bearer <accessToken>`. Filter, pagination,
 and comparison parameters for the catalog are documented in
 `pfa-backend/catalog-service/README.md`.
+
+## Administration
+
+The administration area is available for the `ADMIN` role only. All admin routes
+are Angular-guarded on the frontend and `@PreAuthorize("hasRole('ADMIN')")`
+protected on the services; `/catalog/admin/**` additionally requires `ADMIN` at
+the HTTP security layer. Requests without a token return `401`, `STUDENT`
+tokens receive `403`. The two spaces are separate: `/mon-profil`, `/questionnaire` and
+`/recommandations` are student-only (`studentGuard` on the frontend,
+`hasRole('STUDENT')` in `profile-service` and `recommendation-service`), and an
+`ADMIN` visiting them is redirected to `/admin`; `/admin/**` is admin-only
+(`adminGuard`, `hasRole('ADMIN')`). Both roles keep the public home/catalog and
+`/profile`. After login, admins land on `/admin`; the navbar hides student links
+for admins. Errors use `ProblemDetail` (RFC 9457) with a `code`
+extension (`PARAMETRE_INVALIDE`, `IDENTIFIANT_INVALIDE`, `CORPS_INVALIDE`,
+`RESSOURCE_INTROUVABLE`, `ECOLE_NON_VIDE`, `FILIERE_NON_VIDE`,
+`CRITERE_INTROUVABLE`, `DOMAINE_INVALIDE`, `DOMAINE_DUPLIQUE`,
+`MATIERE_DUPLIQUEE`, `MATIERE_INVALIDE`, `AUTO_MODIFICATION_INTERDITE`,
+`DERNIER_ADMIN_ACTIF`, `COMPTE_DESACTIVE`).
+
+| Screen | Route | Purpose |
+|---|---|---|
+| Utilisateurs | `/admin/utilisateurs` | Search/filter/paginate users; change role; activate/deactivate account |
+| Catalogue — Écoles | `/admin/catalogue/ecoles` | List, create, edit, delete schools |
+| Catalogue — Filières | `/admin/catalogue/filieres` | List, create, edit, delete programs; offerings and admission criteria on `/admin/catalogue/filieres/:id` |
+| Statistiques | `/admin/statistiques` | Aggregated users, catalog and questionnaire activity dashboard |
+
+Backend details and `curl` examples are in
+`pfa-backend/auth-service/README.md`, `pfa-backend/catalog-service/README.md`
+and `pfa-backend/recommendation-service/README.md`.
 
 ## Recommendations
 
@@ -328,6 +387,19 @@ cd pfa-backend/recommendation-service && ./mvnw test
 CI (`.github/workflows/ci.yml`) discovers every backend module and the Angular
 frontend: it runs Maven `verify` for each backend service (PostgreSQL is started
 for database-backed tests) and runs Angular unit tests plus a production build.
+
+### End-to-end administration (stack requise)
+
+Avec la stack Docker démarrée (`docker compose up -d --build`), le scénario E2E
+admin vérifie via la gateway les contrôles d'accès, les utilisateurs, le CRUD
+catalogue, les garde-fous, les statistiques et le catalogue public. Il crée puis
+nettoie ses propres comptes et données :
+
+```bash
+python3 e2e/admin_e2e.py
+```
+
+Détails, options et mise à jour : `e2e/README.md`.
 
 ### Password reset, end to end
 

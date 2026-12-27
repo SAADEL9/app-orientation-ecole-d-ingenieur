@@ -17,6 +17,14 @@ spring:
     properties:
       hibernate:
         default_batch_fetch_size: 50
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+app:
+  auth:
+    issuer: orientation-auth
 management:
   endpoints:
     web:

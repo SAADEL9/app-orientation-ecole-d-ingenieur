@@ -17,6 +17,25 @@ export const authGuard: CanActivateFn = () => {
   );
 };
 
+/** Same session restore as authGuard, but only lets STUDENT users through.
+ *  An authenticated ADMIN is redirected to the admin workspace. */
+export const studentGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const allowed = () => auth.isStudent;
+
+  if (allowed()) {
+    return true;
+  }
+  if (auth.isAuthenticated) {
+    return router.createUrlTree(['/admin']);
+  }
+  return auth.refresh().pipe(
+    map(() => (allowed() ? true : router.createUrlTree([auth.isAdmin ? '/admin' : '/login']))),
+    catchError(() => of(router.createUrlTree(['/login'])))
+  );
+};
+
 /** Same session restore as authGuard, but only lets ADMIN users through. */
 export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);

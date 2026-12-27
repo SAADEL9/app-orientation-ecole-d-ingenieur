@@ -18,6 +18,7 @@ public class User {
     private String name;
     @Enumerated(EnumType.STRING) private Provider provider;
     @Enumerated(EnumType.STRING) private Role role = Role.STUDENT;
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean actif = true;
     private Instant createdAt = Instant.now();
 }
-

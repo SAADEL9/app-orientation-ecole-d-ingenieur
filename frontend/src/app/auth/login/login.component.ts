@@ -62,7 +62,7 @@ export class LoginComponent {
     this.error = '';
     try {
       await firstValueFrom(this.auth.login(this.email, this.password));
-      this.router.navigateByUrl('/');
+      this.router.navigateByUrl(this.auth.homeUrl);
     } catch (error) {
       this.error = error instanceof HttpErrorResponse && (error.status === 0 || error.status === 502)
         ? 'Serveur inaccessible. Démarrez PostgreSQL, auth-service et API gateway.'
