@@ -1536,9 +1536,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/rag.py": {
-    "mtime": 1798386744.1550293,
-    "seen": 1798402586.541278,
-    "ast_hash": "b0764fb587cf0f77b4464ebd36161270",
+    "mtime": 1798410071.9146821,
+    "seen": 1798410090.4943142,
+    "ast_hash": "7bf99d23828a99dcf23469d4acc3d110",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/schemas.py": {
@@ -1548,9 +1548,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/store.py": {
-    "mtime": 1798386744.1552572,
-    "seen": 1798402586.5412817,
-    "ast_hash": "ff812e0c547413d44bd99359b9077b9c",
+    "mtime": 1798410071.9151301,
+    "seen": 1798410090.4944928,
+    "ast_hash": "17f3888cb1e2fd400c5c4c2dbed28325",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/eval/calibrate.py": {
@@ -1632,14 +1632,14 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/tests/test_retrieval_chat.py": {
-    "mtime": 1798386744.1606386,
-    "seen": 1798402586.5413105,
-    "ast_hash": "6acf6a750d383b9db190057c8ec657db",
+    "mtime": 1798410071.9153078,
+    "seen": 1798410090.4968503,
+    "ast_hash": "5a2ecbd91fe75229ac4ae1d9553c758d",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1798402564.2661798,
-    "seen": 1798402586.548305,
+    "mtime": 1798410071.0237954,
+    "seen": 1798410090.5343268,
     "ast_hash": "bfd4d04e84f772a91f0a7324f3a8bba3",
     "semantic_hash": ""
   },
@@ -2724,8 +2724,8 @@
     "semantic_hash": ""
   },
   "deploy/docker-compose.prod.yml": {
-    "mtime": 1798402554.475179,
-    "seen": 1798402586.54856,
+    "mtime": 1798410071.0240571,
+    "seen": 1798410090.5355728,
     "ast_hash": "84b903a282869531fc6b3e1cc9caeb17",
     "semantic_hash": ""
   },

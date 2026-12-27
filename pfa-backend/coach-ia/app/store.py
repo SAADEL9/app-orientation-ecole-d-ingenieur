@@ -112,6 +112,16 @@ class QdrantVectorStore:
             ],
         )
 
+    async def list_documents(self) -> list[dict[str, Any]]:
+        await self.ensure_documents_collection()
+        records, _ = await self.client.scroll(
+            collection_name=self.documents_collection,
+            limit=1000,
+            with_payload=True,
+            with_vectors=False,
+        )
+        return [dict(record.payload or {}) for record in records]
+
     async def find_official_source(self, school: str) -> str | None:
         await self.ensure_documents_collection()
         records, _ = await self.client.scroll(

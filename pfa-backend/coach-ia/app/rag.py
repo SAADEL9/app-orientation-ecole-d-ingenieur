@@ -1,6 +1,9 @@
 import asyncio
+import difflib
 import html
 import logging
+import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, AsyncIterator
@@ -95,6 +98,50 @@ def build_retrieval_query(
     return "\n".join([*recent, question.strip()])
 
 
+_QUERY_TOKEN_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9]+")
+
+
+def _fold_token(token: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", token)
+    return "".join(
+        character for character in decomposed if not unicodedata.combining(character)
+    ).casefold()
+
+
+def build_query_vocabulary(terms: list[str]) -> dict[str, str]:
+    """Lexique des termes fiables (titres et métadonnées) pour corriger les fautes."""
+    vocabulary: dict[str, str] = {}
+    for term in terms:
+        for token in _QUERY_TOKEN_RE.findall(term):
+            folded = _fold_token(token)
+            if len(folded) >= 5 and folded.isalpha():
+                vocabulary.setdefault(folded, token)
+    return vocabulary
+
+
+def correct_query_typos(query: str, vocabulary: dict[str, str]) -> str:
+    """Remplace les mots inconnus par le terme du lexique le plus proche."""
+    if not vocabulary:
+        return query
+
+    def replace(match: re.Match[str]) -> str:
+        token = match.group(0)
+        folded = _fold_token(token)
+        if len(folded) < 5 or not folded.isalpha() or folded in vocabulary:
+            return token
+        candidates = difflib.get_close_matches(
+            folded, vocabulary, n=1, cutoff=0.74
+        )
+        if not candidates:
+            return token
+        replacement = vocabulary[candidates[0]]
+        if token.islower() and not replacement.islower():
+            return replacement[0].lower() + replacement[1:]
+        return replacement
+
+    return _QUERY_TOKEN_RE.sub(replace, query)
+
+
 def _build_user_content(
     question: str, history: list[ChatHistoryMessage]
 ) -> str:
@@ -132,6 +179,19 @@ class CoachService:
         self.llm = llm
         self._write_lock = asyncio.Lock()
         self._collection_ready = False
+        self._query_vocabulary: dict[str, str] | None = None
+
+    async def _get_query_vocabulary(self) -> dict[str, str]:
+        if self._query_vocabulary is None:
+            documents = await self.store.list_documents()
+            terms = [
+                str(document.get(field))
+                for document in documents
+                for field in ("title", "school", "program", "level")
+                if document.get(field)
+            ]
+            self._query_vocabulary = build_query_vocabulary(terms)
+        return self._query_vocabulary
 
     async def _ensure_passages_collection(self, embeddings: list[list[float]]) -> None:
         if self._collection_ready:
@@ -260,6 +320,7 @@ class CoachService:
                 await self.store.delete_passages(doc_id)
                 raise
 
+        self._query_vocabulary = None
         return ImportResponse(
             doc_id=doc_id,
             title=fields.title,
@@ -338,6 +399,7 @@ class CoachService:
                 await self.store.save_document(existing)
                 raise
 
+        self._query_vocabulary = None
         return ReindexResponse(
             doc_id=doc_id,
             title=fields.title,
@@ -382,6 +444,9 @@ class CoachService:
         filters = self._normalized_filters(request)
         retrieval_query = build_retrieval_query(
             question, request.history, self.settings.followup_user_turns
+        )
+        retrieval_query = correct_query_typos(
+            retrieval_query, await self._get_query_vocabulary()
         )
         query_vector = await self.embedder.embed_query(retrieval_query)
         passages = await self.store.search(

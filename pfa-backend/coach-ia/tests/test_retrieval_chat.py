@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from app.rag import build_query_vocabulary, correct_query_typos
 from conftest import (
     chat,
     import_document,
@@ -88,6 +89,29 @@ async def test_chat_streams_answer_with_sources_and_disclaimer(ctx):
     messages = ctx.llm.calls[0]
     assert messages[0].role == "system"
     assert messages[1].role == "user"
+
+
+def test_query_typo_correction_uses_document_terms():
+    vocabulary = build_query_vocabulary(["ENSIAS — Filières (nouvelle accréditation)"])
+    assert correct_query_typos("filliers ensias", vocabulary) == "filières ensias"
+    assert correct_query_typos("pizza", vocabulary) == "pizza"
+
+
+@pytest.mark.asyncio
+async def test_chat_corrects_question_typo_before_retrieval(ctx):
+    await import_document(
+        ctx,
+        content="Les filières de l'EMSI sont Génie Logiciel et Génie Civil.",
+        title="EMSI — Filières",
+        source="https://emsi.example.invalid/filieres",
+        version="1.0",
+        school="EMSI",
+    )
+    response = await chat(ctx, "filliers emsi")
+    assert response.status_code == 200
+    events = parse_sse(response.text)
+    assert sse_sources(events)
+    assert ctx.embedder.queries[-1] == "filières emsi"
 
 
 @pytest.mark.asyncio
