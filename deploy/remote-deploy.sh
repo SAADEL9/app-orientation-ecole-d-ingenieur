@@ -49,6 +49,8 @@ rollback() {
   IMAGE_TAG=$previous
   export IMAGE_TAG
   "${compose[@]}" up -d --wait --wait-timeout 300 --remove-orphans || true
+  # Caddyfile is bind-mounted: compose does not recreate Caddy when its content changes.
+  "${compose[@]}" restart caddy >/dev/null 2>&1 || true
   echo "$previous" > .deployed_tag
   exit 1
 }
@@ -57,6 +59,12 @@ export IMAGE_TAG
 "${compose[@]}" pull
 if ! "${compose[@]}" up -d --wait --wait-timeout 300 --remove-orphans; then
   echo "Stack failed to start with $IMAGE_TAG" >&2
+  rollback
+fi
+
+# Caddyfile is bind-mounted: compose does not recreate Caddy when its content changes.
+if ! "${compose[@]}" restart caddy; then
+  echo "Caddy failed to restart with $IMAGE_TAG" >&2
   rollback
 fi
 
