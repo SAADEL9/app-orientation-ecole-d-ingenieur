@@ -123,6 +123,7 @@ jobs:
           docker compose --env-file deploy/.env.example -f deploy/docker-compose.prod.yml config --format json > compose.json
           jq -e '[.services | to_entries[] | select(.key != "caddy" and ((.value.ports // []) | length > 0))] | length == 0' compose.json
           jq -e '[.services[] | select(.build)] | length == 0' compose.json
+          jq -e '. as $root | ["catalog-service", "profile-service", "recommendation-service"] | all(.[]; $root.services[.].environment.AUTH_JWKS_URI == "http://auth-service:8081/.well-known/jwks.json")' compose.json
 
   # --------------------------------------------------------------------- tests
   test-java:
