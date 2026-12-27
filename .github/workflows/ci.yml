@@ -131,6 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         dir: ${{ fromJSON(needs.detect.outputs.java) }}
     steps:
@@ -164,7 +165,19 @@ jobs:
       - name: Test (Docker is available, so Testcontainers works)
         env:
           DIR: ${{ matrix.dir }}
-        run: mvn -B -ntp -f "$DIR/pom.xml" verify
+        run: |
+          for attempt in 1 2 3; do
+            set +e
+            mvn -B -ntp -f "$DIR/pom.xml" verify 2>&1 | tee maven.log
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            if ! grep -q "status code: 429" maven.log || [ "$attempt" -eq 3 ]; then
+              exit "$status"
+            fi
+            echo "Maven Central returned 429; retrying in 45s (attempt $attempt/3)"
+            sleep 45
+          done
       - name: Keep reports when tests fail
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
