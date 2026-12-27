@@ -32,7 +32,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    depends_on: [frontend]
+    depends_on: [frontend, coach-ia]
 
   frontend:
     <<: *restart
@@ -132,7 +132,52 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tracking_db
     depends_on: *deps
 
+  qdrant:
+    <<: *restart
+    image: qdrant/qdrant:latest
+    mem_limit: 384m
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  coach-ia:
+    <<: *restart
+    image: ${IMAGE_PREFIX}-coach-ia:${IMAGE_TAG}
+    mem_limit: 384m
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-gemma3:4b}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-4096}
+      OLLAMA_REQUEST_TIMEOUT: ${OLLAMA_REQUEST_TIMEOUT:-300}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-coach_passages}
+      QDRANT_DOCUMENTS_COLLECTION: ${QDRANT_DOCUMENTS_COLLECTION:-coach_documents}
+      AUTH_JWKS_URI: http://auth-service:8081/.well-known/jwks.json
+      AUTH_ISSUER: ${AUTH_ISSUER:-orientation-auth}
+      AUTH_ROLES_CLAIM: ${AUTH_ROLES_CLAIM:-roles}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-0.50}
+      RAG_TOP_K: ${RAG_TOP_K:-5}
+      RAG_CHUNK_SIZE: ${RAG_CHUNK_SIZE:-800}
+      RAG_CHUNK_OVERLAP: ${RAG_CHUNK_OVERLAP:-100}
+      FOLLOWUP_USER_TURNS: ${FOLLOWUP_USER_TURNS:-2}
+      MAX_HISTORY_MESSAGES: ${MAX_HISTORY_MESSAGES:-6}
+      MAX_HISTORY_CHARS: ${MAX_HISTORY_CHARS:-4000}
+      MAX_QUESTION_CHARS: ${MAX_QUESTION_CHARS:-2000}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-10000000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      qdrant: { condition: service_started }
+      auth-service: { condition: service_started }
+
 volumes:
   pgdata:
+  qdrant_storage:
   caddy_data:
   caddy_config:

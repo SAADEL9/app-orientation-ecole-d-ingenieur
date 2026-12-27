@@ -17,6 +17,7 @@ check() {
 
 check "front page over HTTPS" curl -fsS --retry 24 --retry-delay 5 --retry-all-errors --max-time 15 -o /dev/null "https://$domain/"
 check "public API ($api_path)" curl -fsS --retry 36 --retry-delay 5 --retry-all-errors --max-time 15 -o /dev/null "https://$domain$api_path"
+check "coach health" curl -fsS --retry 24 --retry-delay 5 --retry-all-errors --max-time 15 -o /dev/null "https://$domain/api/coach/health"
 
 redirect=$(curl -sSI --max-time 10 "http://$domain/" || true)
 if grep -qi '^location: https://' <<<"$redirect"; then ok "HTTP redirects to HTTPS"; else bad "HTTP redirects to HTTPS"; fi
