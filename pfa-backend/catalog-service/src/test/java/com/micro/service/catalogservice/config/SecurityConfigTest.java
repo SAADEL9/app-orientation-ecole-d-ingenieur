@@ -1,5 +1,7 @@
 package com.micro.service.catalogservice.config;
 
+import com.micro.testsupport.SecurityTestAdminController;
+import com.micro.testsupport.SecurityTestPublicController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -19,7 +21,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({SecurityTestPublicController.class, SecurityTestAdminController.class})
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, SecurityTestPublicController.class, SecurityTestAdminController.class})
 class SecurityConfigTest {
 
     @Autowired
