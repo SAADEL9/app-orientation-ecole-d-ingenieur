@@ -57,7 +57,8 @@ test). Sortie `0` si tout passe, `1` sinon.
 4. **Catalogue** : création école → filière → formation → critère d'admission
    (création + mise à jour), visibilité dans le catalogue public et la
    référence, contrôle `404 QUESTIONNAIRE_ABSENT` pour un étudiant sans
-   questionnaire.
+   questionnaire, puis soumission du questionnaire et présence de la nouvelle
+   filière dans les recommandations de l'étudiant.
 5. **Suppressions protégées** : `409 ECOLE_NON_VIDE`, `409 FILIERE_NON_VIDE`,
    puis suppression dans l'ordre inverse (`204`) et `404` sur l'école supprimée.
 6. **Comptes et rôles** : garde-fous `AUTO_MODIFICATION_INTERDITE`, promotion /
@@ -68,6 +69,8 @@ test). Sortie `0` si tout passe, `1` sinon.
    absolues liées au seed).
 8. **Catalogue public** : `/api/catalog/ecoles`, `/api/catalog/filieres`,
    `/api/catalog/filieres/reference` restent `200` sans jeton.
+9. **Durcissement** : entrées invalides (UUID, identifiants numériques, JSON
+   malformé, champs de validation) → `400` avec `code`, jamais `500`.
 
 ## Options
 

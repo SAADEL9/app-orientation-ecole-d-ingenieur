@@ -91,11 +91,11 @@ def prefixes_docker() -> list[list[str]]:
     return prefixes
 
 
-def psql(sql: str, conteneur: str) -> tuple[bool, str]:
-    """Execute une requete SQL dans auth_db via le conteneur PostgreSQL de dev."""
+def psql(sql: str, conteneur: str, base: str = "auth_db") -> tuple[bool, str]:
+    """Execute une requete SQL via le conteneur PostgreSQL de dev."""
     commande_psql = [
         "exec", conteneur, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres",
-        "-d", "auth_db", "-c", sql,
+        "-d", base, "-c", sql,
     ]
     erreurs: list[str] = []
     prefixes = prefixes_docker()
@@ -127,8 +127,12 @@ class ClientApi:
         chemin: str,
         corps: Any = None,
         jeton: str | None = None,
+        corps_brut: str | None = None,
     ) -> tuple[int, Any, str]:
-        donnees = json.dumps(corps).encode("utf-8") if corps is not None else None
+        if corps_brut is not None:
+            donnees = corps_brut.encode("utf-8")
+        else:
+            donnees = json.dumps(corps).encode("utf-8") if corps is not None else None
         requete = urllib.request.Request(self.base + chemin, data=donnees, method=methode)
         if donnees is not None:
             requete.add_header("Content-Type", "application/json")
@@ -451,6 +455,153 @@ class ScenarioAdmin:
             f"{s} {brut[:300]}",
         )
 
+        # Apres soumission du questionnaire, la nouvelle filiere doit apparaitre
+        # dans les recommandations de l'etudiant (integration US30/US34).
+        reponses = {
+            "niveau": "bachelier", "typeBac": "sm_a", "moyenne": 14.2,
+            "matieresFortes": ["maths", "physique"],
+            "niveauMaths": 4, "niveauSciences": 4,
+            "domainesPreferes": ["dev", "data"],
+            "activites": ["programmer", "analyser"],
+            "domainesEviter": ["genie_civil"],
+            "typeEcole": "prive", "budget": "30_60k",
+            "villes": ["Casablanca", "Rabat"],
+            "metierVise": "developpeur", "apresDiplome": "emploi",
+            "international": 3, "theoriePratique": 2, "importanceStages": 5,
+            "alternance": "oui",
+        }
+        s, corps, brut = self.api.requete(
+            "POST", "/api/recommendation/questionnaire", {"answers": reponses},
+            jeton=self.token_eleve,
+        )
+        self.check(
+            "POST /api/recommendation/questionnaire -> 200/201",
+            s in (200, 201), f"{s} {brut[:300]}",
+        )
+        s, corps, brut = self.api.requete(
+            "GET", "/api/recommendation/recommandations?page=0&size=50",
+            jeton=self.token_eleve,
+        )
+        ids_filieres = (
+            [item.get("filiereId") for item in corps.get("items", [])]
+            if isinstance(corps, dict) else []
+        )
+        self.check(
+            "GET recommandations apres questionnaire contient la nouvelle filiere",
+            s == 200 and self.filiere_id in ids_filieres,
+            f"{s} {brut[:300]}",
+        )
+
+    def verifier_entrees_invalides(self) -> None:
+        """Aucune entree invalide ne doit produire 500 (durcissement etape 12)."""
+        s, corps, brut = self.api.requete(
+            "GET", "/api/auth/users/pas-un-uuid", jeton=self.token_admin,
+        )
+        self.check(
+            "GET /api/auth/users/{id non UUID} -> 400 IDENTIFIANT_INVALIDE",
+            s == 400 and code_probleme(corps) == "IDENTIFIANT_INVALIDE",
+            f"{s} {brut[:200]}",
+        )
+        s, corps, brut = self.api.requete(
+            "GET", "/api/auth/users?role=INCONNU", jeton=self.token_admin,
+        )
+        self.check(
+            "GET /api/auth/users?role=INCONNU -> 400 PARAMETRE_INVALIDE",
+            s == 400 and code_probleme(corps) == "PARAMETRE_INVALIDE",
+            f"{s} {brut[:200]}",
+        )
+        s, corps, brut = self.api.requete(
+            "GET", "/api/auth/users?page=-1", jeton=self.token_admin,
+        )
+        self.check(
+            "GET /api/auth/users?page=-1 -> 400 PARAMETRE_INVALIDE",
+            s == 400 and code_probleme(corps) == "PARAMETRE_INVALIDE",
+            f"{s} {brut[:200]}",
+        )
+        s, corps, brut = self.api.requete(
+            "PATCH", f"/api/auth/users/{self.eleve_id}/role", {},
+            jeton=self.token_admin,
+        )
+        self.check(
+            "PATCH role sans champ role -> 400 CORPS_INVALIDE",
+            s == 400 and code_probleme(corps) == "CORPS_INVALIDE",
+            f"{s} {brut[:200]}",
+        )
+        s, corps, brut = self.api.requete(
+            "PATCH", f"/api/auth/users/{self.eleve_id}/role",
+            jeton=self.token_admin, corps_brut="{",
+        )
+        self.check(
+            "PATCH role JSON malforme -> 400 CORPS_INVALIDE",
+            s == 400 and code_probleme(corps) == "CORPS_INVALIDE",
+            f"{s} {brut[:200]}",
+        )
+
+        s, corps, brut = self.api.requete(
+            "DELETE", "/api/catalog/admin/ecoles/pas-un-nombre", jeton=self.token_admin,
+        )
+        self.check(
+            "DELETE ecole id non numerique -> 400 PARAMETRE_INVALIDE",
+            s == 400 and code_probleme(corps) == "PARAMETRE_INVALIDE",
+            f"{s} {brut[:200]}",
+        )
+        s, corps, brut = self.api.requete(
+            "DELETE", "/api/catalog/admin/formations/pas-un-nombre", jeton=self.token_admin,
+        )
+        self.check(
+            "DELETE formation id non numerique -> 400 PARAMETRE_INVALIDE",
+            s == 400 and code_probleme(corps) == "PARAMETRE_INVALIDE",
+            f"{s} {brut[:200]}",
+        )
+        s, corps, brut = self.api.requete(
+            "POST", "/api/catalog/admin/ecoles", jeton=self.token_admin, corps_brut="{",
+        )
+        self.check(
+            "POST ecole JSON malforme -> 400 CORPS_INVALIDE",
+            s == 400 and code_probleme(corps) == "CORPS_INVALIDE",
+            f"{s} {brut[:200]}",
+        )
+        s, corps, brut = self.api.requete(
+            "POST", "/api/catalog/admin/ecoles", {}, jeton=self.token_admin,
+        )
+        self.check(
+            "POST ecole corps vide -> 400 (jamais 500)",
+            s == 400, f"{s} {brut[:200]}",
+        )
+        if self.ecole_id:
+            s, corps, brut = self.api.requete(
+                "POST", "/api/catalog/admin/filieres", {
+                    "nom": "Filiere invalide", "ecoleId": self.ecole_id,
+                    "domaines": [],
+                }, jeton=self.token_admin,
+            )
+            self.check(
+                "POST filiere sans domaine -> 400 CORPS_INVALIDE",
+                s == 400 and code_probleme(corps) == "CORPS_INVALIDE",
+                f"{s} {brut[:200]}",
+            )
+            s, corps, brut = self.api.requete(
+                "POST", "/api/catalog/admin/filieres", {
+                    "nom": "Filiere invalide", "ecoleId": self.ecole_id,
+                    "domaines": None,
+                }, jeton=self.token_admin,
+            )
+            self.check(
+                "POST filiere domaines nuls -> 400 CORPS_INVALIDE",
+                s == 400 and code_probleme(corps) == "CORPS_INVALIDE",
+                f"{s} {brut[:200]}",
+            )
+        if self.formation_id:
+            s, corps, brut = self.api.requete(
+                "PUT", f"/api/catalog/admin/formations/{self.formation_id}/critere-admission", {
+                    "moyenneMin": 25, "matieresCle": ["Mathematiques"],
+                }, jeton=self.token_admin,
+            )
+            self.check(
+                "PUT critere moyenne hors bornes -> 400 (jamais 500)",
+                s == 400, f"{s} {brut[:200]}",
+            )
+
     def verifier_suppressions_protegees(self) -> None:
         if not (self.ecole_id and self.filiere_id and self.formation_id):
             return
@@ -705,10 +856,27 @@ class ScenarioAdmin:
         if not self.emails_crees or self.args.no_cleanup:
             return
         liste = ", ".join(sql_litteral(email) for email in self.emails_crees)
+        sous_requete = f"(SELECT id FROM users WHERE email IN ({liste}))"
+        identifiants = []
+        if self.eleve_email in self.emails_crees and self.eleve_id:
+            identifiants.append(self.eleve_id)
+        if self.admin_email in self.emails_crees and self.admin_id:
+            identifiants.append(self.admin_id)
+        if identifiants:
+            ids_sql = ", ".join(sql_litteral(identifiant) for identifiant in identifiants)
+            sql_recommandation = (
+                f"DELETE FROM questionnaire_submission WHERE user_id IN ({ids_sql}); "
+                f"DELETE FROM ponderation_utilisateur WHERE user_id IN ({ids_sql});"
+            )
+            ok_reco, erreur_reco = psql(
+                sql_recommandation, self.args.postgres_container, "recommendation_db",
+            )
+            if not ok_reco:
+                self.warn(f"nettoyage recommandation E2E partiel : {erreur_reco[:300]}")
         sql = (
             "BEGIN; "
-            f"DELETE FROM refresh_token WHERE user_id IN (SELECT id FROM users WHERE email IN ({liste})); "
-            f"DELETE FROM password_reset_tokens WHERE user_id IN (SELECT id FROM users WHERE email IN ({liste})); "
+            f"DELETE FROM refresh_token WHERE user_id IN {sous_requete}; "
+            f"DELETE FROM password_reset_tokens WHERE user_id IN {sous_requete}; "
             f"DELETE FROM users WHERE email IN ({liste}); "
             "COMMIT;"
         )
@@ -740,6 +908,7 @@ class ScenarioAdmin:
             self.verifier_acces()
             self.verifier_utilisateurs()
             self.verifier_catalogue()
+            self.verifier_entrees_invalides()
             self.verifier_suppressions_protegees()
             self.verifier_cycle_utilisateur()
             self.verifier_statistiques()

@@ -107,7 +107,9 @@ class FiliereAdminControllerTest {
                         .with(admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(corps))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CORPS_INVALIDE"))
+                .andExpect(jsonPath("$.champs.domaines").exists());
 
         verifyNoInteractions(filiereAdminService);
     }
@@ -122,7 +124,9 @@ class FiliereAdminControllerTest {
                         .with(admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(corps))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CORPS_INVALIDE"))
+                .andExpect(jsonPath("$.champs.ecoleId").exists());
 
         verifyNoInteractions(filiereAdminService);
     }

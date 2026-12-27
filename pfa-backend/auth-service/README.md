@@ -85,4 +85,8 @@ curl -s -X PATCH http://localhost:8080/api/auth/users/$ID/role \
 curl -s -X PATCH http://localhost:8080/api/auth/users/$ID/statut \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"actif":false}'
+
+# Statistiques utilisateurs agrégées
+curl -s http://localhost:8080/api/auth/statistiques \
+  -H "Authorization: Bearer $TOKEN"
 ```
