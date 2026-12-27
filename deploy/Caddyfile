@@ -10,6 +10,13 @@
 		-Server
 	}
 
+	handle /api/coach/* {
+		uri strip_prefix /api/coach
+		reverse_proxy coach-ia:8000 {
+			flush_interval -1
+		}
+	}
+
 	handle /api/* {
 		reverse_proxy api-gateway:8080
 	}
