@@ -59,4 +59,4 @@ en production.
 - `src/app/steps`   : section « Comment ça marche ? »
 - `src/app/footer`  : pied de page
 - `src/styles.scss` : couleurs et styles globaux (variables CSS)
-- `src/assets/hero.jpg` : image du hero (remplaçable)
+- `src/assets/hero.jpeg` : image du hero (remplaçable)

@@ -36,7 +36,7 @@ import { StatsComponent } from '../stats/stats.component';
       </div>
 
       <div class="visual">
-        <img src="assets/hero.jpg" alt="Étudiant souriant devant la mosquée Hassan II, un cahier à la main" width="820" height="684" fetchpriority="high">
+        <img src="assets/hero.jpeg" alt="Étudiant souriant, sac à dos sur les épaules, devant la mosquée Hassan II" width="1152" height="864" fetchpriority="high">
       </div>
     </section>
   `,
