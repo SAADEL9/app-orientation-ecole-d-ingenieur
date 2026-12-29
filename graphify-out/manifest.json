@@ -1392,9 +1392,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-detail.component.ts": {
-    "mtime": 1797947283.9440534,
-    "seen": 1798107125.7064824,
-    "ast_hash": "698539056fc02e1e5a2682db6b5454c5",
+    "mtime": 1798587372.0291867,
+    "seen": 1798587453.1978168,
+    "ast_hash": "dde20699508b6b84aeab2af0578ef3a7",
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-list.component.spec.ts": {
@@ -1404,9 +1404,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-list.component.ts": {
-    "mtime": 1798581911.5535343,
-    "seen": 1798581977.150875,
-    "ast_hash": "59afe2f2f4b5bb38f1bfe506d141f4ee",
+    "mtime": 1798587372.0281868,
+    "seen": 1798587453.1979306,
+    "ast_hash": "547b490ebae50105f362e9095bf11d3a",
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-testing.ts": {

@@ -1,7 +1,7 @@
 # Graph Report - pfa  (2026-12-29)
 
 ## Corpus Check
-- 446 files · ~210,963 words
+- 446 files · ~211,101 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 80 file(s) not represented in the graph (top: (none) 43, .properties 18, .cmd 9)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e148a532`
+- Built from commit: `bdf7e68c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -693,13 +693,13 @@ Nodes (3): Etat d'avancement, Fonctionnalites disponibles, Fonctionnalites resta
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Journal des étapes franchies` connect `Journal des étapes franchies` to `org.junit.jupiter.api.extension.ExtendWith`, `User`, `@angular/core`, `AdminEcolesComponent`, `io.swagger.v3.oas.annotations.Operation`, `ProblemDetail`, `FormationAdminControllerTest`, `Administration — US30, US33, US34`, `StatistiquesControllerTest`, `AdminFiliereDetailComponent`, `org.junit.jupiter.api.Test`, `AdminCatalogueService`, `AuthService`, `.findWithFilieresById`, `EcoleRepository`, `UserAdminServiceTest`, `FiliereAdminControllerTest`, `AdminUtilisateursComponent`, `org.springframework.transaction.annotation.Transactional`, `AdminStatistiquesComponent`?**
-  _High betweenness centrality (0.276) - this node is a cross-community bridge._
+  _High betweenness centrality (0.274) - this node is a cross-community bridge._
 - **What connects `@angular/animations`, `@angular/compiler`, `tslib` to the rest of the system?**
   _141 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `import_document` be split into smaller, more focused modules?**
   _Cohesion score 0.10519480519480519 - nodes in this community are weakly interconnected._
 - **Why does `AuthService` connect `AuthService` to `Journal des étapes franchies`, `home.component.ts`, `AdminUtilisateursComponent`, `@angular/core`, `AdminCatalogueService`?**
-  _High betweenness centrality (0.113) - this node is a cross-community bridge._
+  _High betweenness centrality (0.112) - this node is a cross-community bridge._
 - **Should `org.junit.jupiter.api.extension.ExtendWith` be split into smaller, more focused modules?**
   _Cohesion score 0.10574712643678161 - nodes in this community are weakly interconnected._
 - **Why does `ProblemDetail` connect `ProblemDetail` to `7. Découpage pas à pas`, `Journal des étapes franchies`, `weight-panel.component.ts`, `Administration des utilisateurs (US33)`, `StatistiquesControllerTest`, `recommendation.models.ts`, `home.component.ts`, `API`, `3. Découpage pas à pas`, `5. Contrat d'API (base : `/catalog`)`, `5. Contrats d'API`, `catalog-service`, `@angular/core`, `.construire`, `Administration — US30, US33, US34`?**
