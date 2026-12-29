@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/questionnaire/questionnaire.component.ts": {
-    "mtime": 1798580926.4633267,
-    "seen": 1798581275.3226411,
-    "ast_hash": "20e62c3df818a2b4df21a4ea5ed74ebc",
+    "mtime": 1798581911.5535343,
+    "seen": 1798581977.1520793,
+    "ast_hash": "12084a563b85cffa9282b45837c3f349",
     "semantic_hash": ""
   },
   "frontend/src/app/questionnaire/questionnaire.config.ts": {
@@ -1404,9 +1404,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-list.component.ts": {
-    "mtime": 1797947283.9453444,
-    "seen": 1798107125.7064898,
-    "ast_hash": "452ea5018f57a972ab3b17a011db335d",
+    "mtime": 1798581911.5535343,
+    "seen": 1798581977.150875,
+    "ast_hash": "59afe2f2f4b5bb38f1bfe506d141f4ee",
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-testing.ts": {
@@ -1872,9 +1872,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/recommendation/recommendation-list.component.ts": {
-    "mtime": 1798580926.4638617,
-    "seen": 1798581275.322655,
-    "ast_hash": "0a9d9c95c610f6ebf2b8bdd2f3f2900e",
+    "mtime": 1798581911.5535343,
+    "seen": 1798581977.1522932,
+    "ast_hash": "1cb74b1d92ba89f2a0a2570f0b0e4878",
     "semantic_hash": ""
   },
   "frontend/src/app/recommendation/recommendation-testing.ts": {
