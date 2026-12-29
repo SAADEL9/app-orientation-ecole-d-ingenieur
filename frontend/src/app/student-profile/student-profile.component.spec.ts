@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { fr } from '../i18n/fr';
+import { AuthService } from '../auth/auth.service';
 import { StudentProfileComponent } from './student-profile.component';
 import { StudentProfileService } from './student-profile.service';
 import { FiliereBac, ReleveNotesService } from './releve-notes.service';
@@ -55,6 +56,20 @@ describe('StudentProfileComponent', () => {
     await TestBed.configureTestingModule({
       imports: [StudentProfileComponent],
       providers: [
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: {
+              id: 'u1',
+              email: 'etudiant@example.com',
+              name: 'Amine El Idrissi',
+              role: 'STUDENT',
+              actif: true,
+              provider: 'LOCAL',
+              createdAt: '2026-01-15T10:00:00Z',
+            },
+          },
+        },
         { provide: StudentProfileService, useValue: profilService },
         { provide: ReleveNotesService, useValue: releveService },
       ],
@@ -202,5 +217,17 @@ describe('StudentProfileComponent', () => {
 
     expect(composant.error()).toBe(fr.common.forbidden);
     expect(composant.saving()).toBeFalse();
+  });
+
+  it('affiche les informations complètes du compte', () => {
+    const fixture = creer();
+    const texte = fixture.nativeElement.textContent as string;
+
+    expect(texte).toContain('Amine El Idrissi');
+    expect(texte).toContain('etudiant@example.com');
+    expect(texte).toContain(fr.profile.roles.student);
+    expect(texte).toContain(fr.profile.providers.local);
+    expect(texte).toContain('15 janvier 2026');
+    expect(texte).toContain(fr.profile.status.actif);
   });
 });

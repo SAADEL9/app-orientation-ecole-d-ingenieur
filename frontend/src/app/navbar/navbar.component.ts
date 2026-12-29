@@ -25,17 +25,16 @@ import { fr } from '../i18n/fr';
           @if (isAuthenticated && !isAdmin) {
             <a routerLink="/questionnaire" routerLinkActive="active">Questionnaire d’orientation</a>
             <a routerLink="/recommandations" routerLinkActive="active">Mes recommandations</a>
-            <a routerLink="/mon-profil" routerLinkActive="active">{{ text.nav.profile }}</a>
           }
           @if (isAdmin) {
             <a routerLink="/admin" routerLinkActive="active">Admin</a>
           }
           <div class="mobile-actions">
             @if (isAuthenticated) {
-              <span class="user-chip">
+              <a class="user-chip" [routerLink]="espaceLien" [attr.aria-label]="text.nav.profile" [attr.title]="text.nav.profile">
                 <span class="avatar" aria-hidden="true">{{ initials }}</span>
                 <span class="user-name">{{ userName }}</span>
-              </span>
+              </a>
               <button class="btn ghost small" (click)="logout()">Déconnexion</button>
             } @else {
               <a class="btn ghost small" routerLink="/login">Connexion</a>
@@ -46,7 +45,7 @@ import { fr } from '../i18n/fr';
 
         <div class="actions">
           @if (isAuthenticated) {
-            <a class="user" [routerLink]="espaceLien" [attr.aria-label]="text.nav.profile">
+            <a class="user" [routerLink]="espaceLien" [attr.aria-label]="text.nav.profile" [attr.title]="text.nav.profile">
               <span class="avatar" aria-hidden="true">{{ initials }}</span>
               <span class="user-name">{{ userName }}</span>
             </a>
@@ -114,7 +113,9 @@ import { fr } from '../i18n/fr';
       .links { display: none; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; padding: 12px 20px 20px; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 24px 40px -20px rgba(14,31,77,.25);
         &.open { display: flex; }
         > a { padding: 12px 14px; border-radius: 12px; font-size: 15px; color: var(--navy); }
-        .mobile-actions { display: flex; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); .btn { flex: 1; justify-content: center; } } }
+        .mobile-actions { display: flex; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); .btn { flex: 1; justify-content: center; } }
+        .mobile-actions .user-chip { padding: 4px 12px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+        .mobile-actions .user-name { display: inline; } }
     }
   `],
 })

@@ -21,11 +21,18 @@ export const fr = {
     empty: "Votre profil n'est pas encore renseigné.",
     emptyCta: 'Compléter mon profil',
     sections: {
+      compte: 'Informations personnelles',
       informations: 'Mes informations',
-      bac: 'A. Informations sur le baccalauréat',
+      bac: 'Informations sur le baccalauréat',
       autres: 'Autres informations',
     },
     fields: {
+      nomComplet: 'Nom complet',
+      email: 'Adresse e-mail',
+      role: 'Rôle',
+      provider: 'Mode de connexion',
+      createdAt: 'Membre depuis',
+      statut: 'Statut du compte',
       niveauEtudes: "Niveau d'études",
       typeBacOuDiplome: 'Type de bac',
       anneeBac: "Année d'obtention du bac",
@@ -35,6 +42,18 @@ export const fr = {
       moyenneExamenNational: 'Moyenne examen national',
       moyenne: 'Moyenne des relevés',
       ville: 'Ville',
+    },
+    providers: {
+      local: 'E-mail et mot de passe',
+      google: 'Google',
+    },
+    status: {
+      actif: 'Actif',
+      inactif: 'Inactif',
+    },
+    roles: {
+      student: 'Étudiant',
+      admin: 'Administrateur',
     },
     placeholders: {
       niveauEtudes: 'Ex. Bac+2, Licence…',
