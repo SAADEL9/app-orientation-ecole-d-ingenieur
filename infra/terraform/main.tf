@@ -175,3 +175,10 @@ resource "azurerm_role_assignment" "deploy_nsg" {
   principal_id                     = azurerm_user_assigned_identity.deploy.principal_id
   skip_service_principal_aad_check = true
 }
+
+resource "azurerm_role_assignment" "deploy_vm_start" {
+  scope                            = azurerm_resource_group.main.id
+  role_definition_name             = "Virtual Machine Contributor"
+  principal_id                     = azurerm_user_assigned_identity.deploy.principal_id
+  skip_service_principal_aad_check = true
+}

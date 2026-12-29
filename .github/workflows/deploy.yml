@@ -37,6 +37,19 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Start VM if stopped
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          vm=$(az vm list --resource-group "$RG" --query "[0].name" -o tsv)
+          [ -n "$vm" ] || { echo "No VM found in resource group $RG"; exit 1; }
+          power=$(az vm get-instance-view --resource-group "$RG" --name "$vm" \
+            --query "instanceView.statuses[?starts_with(code,'PowerState/')].code | [0]" -o tsv)
+          if [ "$power" != "PowerState/running" ]; then
+            echo "Starting $vm ($power)"
+            az vm start --resource-group "$RG" --name "$vm" --only-show-errors
+          fi
+
       - name: Allow runner IP on port 22 temporarily
         id: nsg
         env:
