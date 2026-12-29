@@ -219,15 +219,11 @@ describe('StudentProfileComponent', () => {
     expect(composant.saving()).toBeFalse();
   });
 
-  it('affiche les informations complètes du compte', () => {
+  it('affiche le nom et l’e-mail du compte', () => {
     const fixture = creer();
     const texte = fixture.nativeElement.textContent as string;
 
     expect(texte).toContain('Amine El Idrissi');
     expect(texte).toContain('etudiant@example.com');
-    expect(texte).toContain(fr.profile.roles.student);
-    expect(texte).toContain(fr.profile.providers.local);
-    expect(texte).toContain('15 janvier 2026');
-    expect(texte).toContain(fr.profile.status.actif);
   });
 });

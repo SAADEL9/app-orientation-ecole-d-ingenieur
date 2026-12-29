@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/auth/profile/profile.component.ts": {
-    "mtime": 1798584092.9793954,
-    "seen": 1798584263.716726,
-    "ast_hash": "5c68e6c4983685bcf40ed6f47675522c",
+    "mtime": 1798586373.9322503,
+    "seen": 1798586484.6177914,
+    "ast_hash": "7237fc16e17a218a48a5eea0812491e5",
     "semantic_hash": ""
   },
   "frontend/src/app/auth/register/register.component.ts": {
@@ -594,21 +594,21 @@
     "semantic_hash": ""
   },
   "frontend/src/app/i18n/fr.ts": {
-    "mtime": 1798584054.171398,
-    "seen": 1798584263.718275,
-    "ast_hash": "5c017fdb1b5c4ff73b03e78d06a9cb16",
+    "mtime": 1798586366.6622508,
+    "seen": 1798586484.6200645,
+    "ast_hash": "b2bba26f3a30b7d6fc80ecf7f91cb4b3",
     "semantic_hash": ""
   },
   "frontend/src/app/student-profile/student-profile.component.spec.ts": {
-    "mtime": 1798584105.6873946,
-    "seen": 1798584263.7197337,
-    "ast_hash": "2c54ff193d9a6fdae4231db644f377f5",
+    "mtime": 1798586366.6182508,
+    "seen": 1798586484.6217744,
+    "ast_hash": "eb680a80aa985cf0e00e4fabc3b0beb6",
     "semantic_hash": ""
   },
   "frontend/src/app/student-profile/student-profile.component.ts": {
-    "mtime": 1798584084.740396,
-    "seen": 1798584263.7197359,
-    "ast_hash": "9d2105990559bdedceed0a2ff6c58576",
+    "mtime": 1798586366.6162508,
+    "seen": 1798586484.6217766,
+    "ast_hash": "86bb3c6e9dbc33b0491a294fb9076ab4",
     "semantic_hash": ""
   },
   "frontend/src/app/student-profile/student-profile.service.spec.ts": {
