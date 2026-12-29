@@ -24,12 +24,16 @@ import { WeightPanelComponent } from './weight-panel.component';
   template: `
     <section class="rec-page container" [attr.aria-busy]="loading()">
       <header class="page-heading">
-        <h1>Mes recommandations</h1>
+        <div class="heading-row">
+          <h1>Mes recommandations</h1>
+          @if (response(); as data) {
+            <p class="computed-at">Calculé le {{ formatDate(data.calculeLe) }}</p>
+          }
+        </div>
         @if (response(); as data) {
           <p class="summary" aria-live="polite">
             {{ data.total }} filière{{ data.total === 1 ? '' : 's' }} classée{{ data.total === 1 ? '' : 's' }} selon ton profil
           </p>
-          <p class="computed-at">Calculé le {{ formatDate(data.calculeLe) }}</p>
           @if (!data.profilUtilise) {
             <p class="notice" role="status">
               Ton profil académique est momentanément indisponible : le score s’appuie sur ta moyenne déclarée.
@@ -126,58 +130,62 @@ import { WeightPanelComponent } from './weight-panel.component';
                     <div><dt>Niveau / durée</dt><dd>{{ formationMeta(item) }}</dd></div>
                   </dl>
 
-                  @if (item.conditionsAcces; as conditions) {
-                    <section class="conditions" aria-label="Conditions d’accès">
-                      <h3>Conditions d’accès</h3>
-                      <dl class="conditions-grid">
-                        <div>
-                          <dt>Seuil académique</dt>
-                          <dd>{{ formatSeuil(conditions.moyenneMin) }}</dd>
-                        </div>
-                        <div>
-                          <dt>Matières clés</dt>
-                          <dd>
-                            @if (conditions.matieresCle.length > 0) {
-                              <span class="key-subjects">
-                                @for (matiere of conditions.matieresCle; track matiere) {
-                                  <span class="subject-chip">{{ matiere }}</span>
-                                }
-                              </span>
-                            } @else {
-                              Non précisées
+                  @if (item.pointsAttention.length > 0 || item.conditionsAcces) {
+                    <div class="insights">
+                      @if (item.pointsAttention.length > 0) {
+                        <section class="attention" aria-label="Points d’attention">
+                          <h3>Points d’attention</h3>
+                          <ul>
+                            @for (point of item.pointsAttention; track point.code + point.message) {
+                              <li class="attention-item">
+                                <span
+                                  class="gravity-badge"
+                                  [class.bloquant]="point.gravite === 'BLOQUANT'"
+                                  [class.attention]="point.gravite === 'ATTENTION'"
+                                  [class.info]="point.gravite === 'INFO'"
+                                  [attr.aria-label]="'Gravité : ' + graviteLabel(point.gravite)"
+                                >{{ graviteLabel(point.gravite) }}</span>
+                                <span>{{ point.message }}</span>
+                              </li>
                             }
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Type de concours</dt>
-                          <dd>{{ conditions.typeConcours || 'Non précisé' }}</dd>
-                        </div>
-                        <div>
-                          <dt>Frais annuels</dt>
-                          <dd>{{ formatFees(conditions.fraisScolaire) }}</dd>
-                        </div>
-                      </dl>
-                    </section>
-                  }
+                          </ul>
+                        </section>
+                      }
 
-                  @if (item.pointsAttention.length > 0) {
-                    <section class="attention" aria-label="Points d’attention">
-                      <h3>Points d’attention</h3>
-                      <ul>
-                        @for (point of item.pointsAttention; track point.code + point.message) {
-                          <li class="attention-item">
-                            <span
-                              class="gravity-badge"
-                              [class.bloquant]="point.gravite === 'BLOQUANT'"
-                              [class.attention]="point.gravite === 'ATTENTION'"
-                              [class.info]="point.gravite === 'INFO'"
-                              [attr.aria-label]="'Gravité : ' + graviteLabel(point.gravite)"
-                            >{{ graviteLabel(point.gravite) }}</span>
-                            <span>{{ point.message }}</span>
-                          </li>
-                        }
-                      </ul>
-                    </section>
+                      @if (item.conditionsAcces; as conditions) {
+                        <section class="conditions" aria-label="Conditions d’accès">
+                          <h3>Conditions d’accès</h3>
+                          <dl class="conditions-grid">
+                            <div>
+                              <dt>Seuil académique</dt>
+                              <dd>{{ formatSeuil(conditions.moyenneMin) }}</dd>
+                            </div>
+                            <div>
+                              <dt>Matières clés</dt>
+                              <dd>
+                                @if (conditions.matieresCle.length > 0) {
+                                  <span class="key-subjects">
+                                    @for (matiere of conditions.matieresCle; track matiere) {
+                                      <span class="subject-chip">{{ matiere }}</span>
+                                    }
+                                  </span>
+                                } @else {
+                                  Non précisées
+                                }
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>Type de concours</dt>
+                              <dd>{{ conditions.typeConcours || 'Non précisé' }}</dd>
+                            </div>
+                            <div>
+                              <dt>Frais annuels</dt>
+                              <dd>{{ formatFees(conditions.fraisScolaire) }}</dd>
+                            </div>
+                          </dl>
+                        </section>
+                      }
+                    </div>
                   }
 
                   <details class="why">
@@ -242,18 +250,20 @@ import { WeightPanelComponent } from './weight-panel.component';
   `,
   styles: [`
     :host { display:block; color:var(--navy); }
-    .rec-page { padding:42px 0 80px; }
-    .page-heading { margin:0 auto 30px; max-width:760px; text-align:center; }
-    h1 { margin:0; font-size:clamp(24px,3.4vw,32px); letter-spacing:-.035em; }
-    .summary { margin:12px 0 0; font-size:18px; font-weight:700; }
-    .computed-at { margin:6px 0 0; color:var(--muted); font-size:13px; }
-    .notice { margin:14px auto 0; max-width:620px; padding:10px 14px; border:1px solid #f0d9b5; border-radius:12px; background:#fff8ec; color:#7a4a07; font-size:13px; }
-    .rec-list { display:flex; flex-direction:column; gap:20px; margin:0; padding:0; list-style:none; }
-    .rec-card { display:grid; grid-template-columns:132px minmax(0,1fr); gap:22px; padding:24px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 14px 40px -30px rgba(14,31,77,.4); }
+    .rec-page { padding:36px 0 72px; }
+    .page-heading { margin:0 0 24px; }
+    .heading-row { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 18px; }
+    h1 { margin:0; font-size:clamp(24px,3vw,30px); letter-spacing:-.02em; }
+    .summary { margin:8px 0 0; font-size:15px; font-weight:600; color:var(--muted); }
+    .computed-at { margin:0; color:var(--muted); font-size:12.5px; }
+    .notice { margin:12px 0 0; max-width:680px; padding:10px 14px; border:1px solid #f0d9b5; border-radius:12px; background:#fff8ec; color:#7a4a07; font-size:13px; }
+    .rec-list { display:flex; flex-direction:column; gap:18px; margin:0; padding:0; list-style:none; }
+    .rec-card { display:grid; grid-template-columns:118px minmax(0,1fr); gap:22px; padding:22px 24px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 14px 40px -30px rgba(14,31,77,.4); transition:border-color .2s, box-shadow .2s; }
+    .rec-card:hover { border-color:#d5e0f4; box-shadow:0 20px 44px -32px rgba(14,31,77,.55); }
     .rec-card.not-admissible { border-color:#f0d9b5; }
-    .rank-score { display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .rank-score { display:flex; flex-direction:column; align-items:center; gap:10px; padding-right:18px; border-right:1px solid var(--line); }
     .rank { display:inline-flex; align-items:center; justify-content:center; min-width:46px; padding:4px 10px; border-radius:999px; background:var(--navy); color:#fff; font-size:13px; font-weight:800; }
-    .score-ring { position:relative; width:96px; height:96px; }
+    .score-ring { position:relative; width:92px; height:92px; }
     .score-ring svg { width:100%; height:100%; transform:rotate(-90deg); }
     .ring-bg,.ring-value { fill:none; stroke-width:6; }
     .ring-bg { stroke:#e3e9f6; }
@@ -262,71 +272,82 @@ import { WeightPanelComponent } from './weight-panel.component';
     .score-value { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; letter-spacing:-.03em; }
     .card-body { min-width:0; }
     .card-topline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-    .badge { display:inline-flex; padding:6px 11px; border-radius:999px; font-size:11px; font-weight:800; }
+    .badge { display:inline-flex; padding:5px 11px; border-radius:999px; font-size:11px; font-weight:800; }
     .badge.admissible { background:var(--mint); color:#105744; }
     .badge.renforcer { background:#fff1df; color:#8a4c08; }
     .domaines { display:flex; flex-wrap:wrap; gap:6px; }
     .domain-chip { padding:4px 9px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--muted); font-size:11px; font-weight:700; }
-    .rec-card h2 { margin:14px 0 6px; font-size:22px; line-height:1.3; letter-spacing:-.02em; }
+    .rec-card h2 { margin:12px 0 4px; font-size:22px; line-height:1.3; letter-spacing:-.02em; }
     .school { margin:0; color:var(--muted); font-size:14px; }
     .school strong { color:var(--navy); }
-    .facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding:14px 0; margin:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .facts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; padding:13px 0; margin:14px 0 16px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
     .facts div { min-width:0; }
-    .facts dt { margin-bottom:5px; color:var(--muted); font-size:11px; }
+    .facts dt { margin-bottom:4px; color:var(--muted); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
     .facts dd { margin:0; overflow-wrap:anywhere; color:var(--navy); font-size:13px; font-weight:700; }
-    .conditions { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:#fbfcff; }
-    .conditions h3 { margin:0 0 10px; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); }
-    .conditions-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0; }
-    .conditions-grid div { min-width:0; }
-    .conditions-grid dt { margin-bottom:4px; color:var(--muted); font-size:11px; }
-    .conditions-grid dd { margin:0; overflow-wrap:anywhere; color:var(--navy); font-size:13px; font-weight:700; }
-    .key-subjects { display:flex; flex-wrap:wrap; gap:4px; }
-    .subject-chip { padding:2px 7px; border-radius:999px; background:#eef4fb; color:var(--navy); font-size:11px; font-weight:700; }
-    .attention { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:#fbfcff; }
-    .attention h3 { margin:0 0 10px; font-size:13px; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); }
+    .insights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 14px; }
+    .insights > :only-child { grid-column:1 / -1; }
+    .attention,.conditions { margin:0; padding:14px 16px; border:1px solid var(--line); border-radius:14px; }
+    .attention { background:#fffaf2; border-color:#f2e4cb; }
+    .conditions { background:#f3f9fb; border-color:#d7e9ef; }
+    .attention h3,.conditions h3 { margin:0 0 10px; font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+    .attention h3 { color:#8a4c08; }
+    .conditions h3 { color:var(--teal-dark); }
     .attention ul { display:flex; flex-direction:column; gap:8px; margin:0; padding:0; list-style:none; }
-    .attention-item { display:flex; align-items:flex-start; gap:10px; font-size:13px; line-height:1.5; }
+    .attention-item { display:flex; align-items:flex-start; gap:9px; font-size:13px; line-height:1.45; }
     .gravity-badge { flex:0 0 auto; padding:3px 8px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; }
     .gravity-badge.bloquant { background:#fde8e8; color:#8b1e1e; }
     .gravity-badge.attention { background:#fff1df; color:#8a4c08; }
     .gravity-badge.info { background:#e8f1fb; color:#1c4a7a; }
-    .why { margin:0 0 16px; padding:12px 16px; border:1px solid var(--line); border-radius:14px; background:#fff; }
-    .why summary { color:var(--navy); font-size:14px; font-weight:800; cursor:pointer; }
-    .why summary:focus-visible { outline:3px solid var(--teal); outline-offset:3px; border-radius:4px; }
-    .criteria { display:flex; flex-direction:column; gap:14px; margin:16px 0 2px; padding:0; list-style:none; }
+    .conditions-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 14px; margin:0; }
+    .conditions-grid div { min-width:0; }
+    .conditions-grid dt { margin-bottom:3px; color:var(--muted); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .conditions-grid dd { margin:0; overflow-wrap:anywhere; color:var(--navy); font-size:13px; font-weight:700; }
+    .key-subjects { display:flex; flex-wrap:wrap; gap:4px; }
+    .subject-chip { padding:2px 7px; border:1px solid #d7e9ef; border-radius:999px; background:#fff; color:var(--navy); font-size:11px; font-weight:700; }
+    .why { margin:0 0 14px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    .why summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; color:var(--navy); font-size:13.5px; font-weight:800; cursor:pointer; list-style:none; }
+    .why summary::-webkit-details-marker { display:none; }
+    .why summary::after { content:'▾'; color:var(--teal-dark); font-size:14px; transition:transform .2s; }
+    .why[open] summary::after { transform:rotate(180deg); }
+    .why summary:focus-visible { outline:3px solid var(--teal); outline-offset:-3px; border-radius:14px; }
+    .criteria { display:flex; flex-direction:column; gap:14px; margin:0 16px; padding:14px 0 16px; border-top:1px solid var(--line); list-style:none; }
     .critere-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px; }
     .critere-label { font-size:13px; font-weight:800; }
     .critere-meta { color:var(--muted); font-size:12px; }
     .critere-bar { height:8px; overflow:hidden; border-radius:999px; background:#e9eef8; }
     .critere-bar span { display:block; height:100%; border-radius:999px; background:var(--teal); }
     .critere-explication { margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.5; }
-    .detail-link { display:inline-flex; align-items:center; gap:8px; color:var(--teal-dark); font-size:14px; font-weight:800; }
-    .detail-link span { font-size:18px; transition:transform .2s; }
-    .detail-link:hover span { transform:translateX(4px); }
+    .detail-link { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:999px; background:var(--navy); color:#fff; font-size:13px; font-weight:700; transition:background .2s; }
+    .detail-link:hover { background:var(--teal-dark); }
+    .detail-link span { font-size:16px; transition:transform .2s; }
+    .detail-link:hover span { transform:translateX(3px); }
     .state-card { padding:40px 20px; border:1px solid var(--line); border-radius:18px; background:#fff; text-align:center; color:var(--muted); }
     .state-card h2 { margin:0 0 8px; color:var(--navy); font-size:20px; }
     .state-card p { margin:0 auto 18px; max-width:560px; line-height:1.6; }
     .error-state { border-color:#f1c7c4; background:#fffafa; }
     .loader { display:inline-block; width:15px; height:15px; margin-right:10px; border:2px solid var(--line); border-top-color:var(--teal); border-radius:50%; vertical-align:-3px; animation:spin .8s linear infinite; }
     @keyframes spin { to { transform:rotate(360deg); } }
-    .pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:18px; margin-top:28px; color:var(--muted); font-size:13px; font-weight:700; }
+    .pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:18px; margin-top:26px; color:var(--muted); font-size:13px; font-weight:700; }
     .pager { display:flex; align-items:center; gap:18px; }
     .pagination .btn { padding:9px 14px; font-size:13px; }
     .pagination button:disabled { cursor:not-allowed; opacity:.45; }
     .page-size { display:flex; align-items:center; gap:8px; }
     .page-size select { padding:8px 10px; border:1px solid #ccd6e8; border-radius:10px; background:#fff; color:var(--navy); font:inherit; font-size:13px; font-weight:700; }
     .page-size select:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,127,158,.13); }
-    @media(max-width:900px) { .facts, .conditions-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:900px) { .facts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:780px) { .insights { grid-template-columns:1fr; } }
     @media(max-width:640px) {
-      .rec-page { padding:30px 0 52px; }
+      .rec-page { padding:28px 0 48px; }
       .rec-card { grid-template-columns:1fr; gap:14px; padding:18px; }
-      .rank-score { flex-direction:row; justify-content:flex-start; }
+      .rank-score { flex-direction:row; justify-content:flex-start; gap:14px; padding:0 0 14px; border-right:none; border-bottom:1px solid var(--line); }
+      .score-ring { width:76px; height:76px; }
+      .score-value { font-size:20px; }
       .facts, .conditions-grid { grid-template-columns:1fr; }
       .pagination { gap:8px; }
       .pager { flex-wrap:wrap; justify-content:center; gap:8px; }
       .pagination .btn { padding:8px 10px; }
     }
-    @media(prefers-reduced-motion:reduce) { .loader { animation:none; } .detail-link span { transition:none; } }
+    @media(prefers-reduced-motion:reduce) { .loader { animation:none; } .detail-link span, .why summary::after { transition:none; } }
   `],
 })
 export class RecommendationListComponent implements OnInit {

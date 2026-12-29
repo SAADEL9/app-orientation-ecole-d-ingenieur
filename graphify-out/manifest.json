@@ -1872,9 +1872,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/recommendation/recommendation-list.component.ts": {
-    "mtime": 1798581911.5535343,
-    "seen": 1798581977.1522932,
-    "ast_hash": "1cb74b1d92ba89f2a0a2570f0b0e4878",
+    "mtime": 1798586833.6892211,
+    "seen": 1798586948.3417246,
+    "ast_hash": "c889870cab5409b00081845db93c427f",
     "semantic_hash": ""
   },
   "frontend/src/app/recommendation/recommendation-testing.ts": {
@@ -1908,9 +1908,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/recommendation/weight-panel.component.ts": {
-    "mtime": 1798580926.464632,
-    "seen": 1798581275.3226752,
-    "ast_hash": "7af667617c77ead34d90ee2c5c71e958",
+    "mtime": 1798586833.6892211,
+    "seen": 1798586948.3421063,
+    "ast_hash": "46249d7be712f673a20584028cbebb36",
     "semantic_hash": ""
   },
   "pfa-backend/auth-service/src/main/java/com/saad/authservice/controller/StatistiquesController.java": {
