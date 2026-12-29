@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/hero/hero.component.ts": {
-    "mtime": 1798581205.9945793,
-    "seen": 1798581275.3223588,
-    "ast_hash": "ca1b966eb050b4e87e1c2d5ca7152f72",
+    "mtime": 1798582286.7095106,
+    "seen": 1798582347.849279,
+    "ast_hash": "02580c39a9056eb7ab02fc0e7802da84",
     "semantic_hash": ""
   },
   "frontend/src/app/home/home.component.ts": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/stats/stats.component.ts": {
-    "mtime": 1797947283.9575155,
-    "seen": 1798107125.7065606,
-    "ast_hash": "9a2229ef2cbb572155a1b04d30c37d79",
+    "mtime": 1798582286.7105105,
+    "seen": 1798582347.8512087,
+    "ast_hash": "08a6a576eb0d77bdc3ef638f1b22d9d0",
     "semantic_hash": ""
   },
   "frontend/src/app/steps/steps.component.ts": {

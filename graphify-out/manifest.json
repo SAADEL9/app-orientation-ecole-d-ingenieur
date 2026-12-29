@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/questionnaire/questionnaire.component.ts": {
-    "mtime": 1798581911.5535343,
-    "seen": 1798581977.1520793,
-    "ast_hash": "12084a563b85cffa9282b45837c3f349",
+    "mtime": 1798583231.7684503,
+    "seen": 1798583332.9409218,
+    "ast_hash": "03c1bca4d48a3783eeb2a7af9bb49f92",
     "semantic_hash": ""
   },
   "frontend/src/app/questionnaire/questionnaire.config.ts": {
