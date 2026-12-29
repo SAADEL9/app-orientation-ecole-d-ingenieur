@@ -23,7 +23,6 @@ const minArrayLength = (min: number): ValidatorFn => (control: AbstractControl):
   template: `
     <main class="questionnaire-page">
       <div class="page-heading">
-        <p class="eyebrow">Orientation · Écoles d’ingénieurs</p>
         <h1>Questionnaire d’orientation</h1>
         <p>Réponds à quelques questions pour préparer tes recommandations d’écoles et de filières.</p>
       </div>
@@ -153,8 +152,7 @@ const minArrayLength = (min: number): ValidatorFn => (control: AbstractControl):
     :host { display:block; color:#0e1f4d; }
     .questionnaire-page { width:min(1040px,100% - 36px); margin:0 auto; padding:48px 0 72px; }
     .page-heading { max-width:700px; margin:0 auto 28px; text-align:center; }
-    .eyebrow { margin:0 0 8px; color:#1b7f9e; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    h1 { margin:0; font-size:clamp(30px,5vw,44px); letter-spacing:-.04em; }
+    h1 { margin:0; font-size:clamp(22px,3.2vw,30px); letter-spacing:-.035em; }
     .page-heading>p:last-child { margin:12px 0 0; color:#55627f; line-height:1.6; }
     .questionnaire-card { padding:clamp(18px,4vw,38px); border:1px solid #e3e9f6; border-radius:20px; background:#fff; box-shadow:0 16px 48px rgba(14,31,77,.08); }
     .progress-heading { display:flex; justify-content:space-between; margin-bottom:10px; color:#55627f; font-size:13px; font-weight:700; }

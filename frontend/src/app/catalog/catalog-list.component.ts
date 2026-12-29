@@ -13,7 +13,6 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
   template: `
     <section class="catalog-page container">
       <header class="page-heading">
-        <p class="eyebrow">Masari · Orientation post-bac</p>
         <h1>{{ kind === 'ecoles' ? 'Écoles d’ingénieurs' : 'Filières' }}</h1>
         <p>Explore les formations et établissements pour trouver ceux qui correspondent à ton parcours.</p>
       </header>
@@ -185,8 +184,7 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
     :host { display:block; color:var(--navy); }
     .catalog-page { padding:42px 0 80px; }
     .page-heading { margin:0 auto 28px; max-width:760px; text-align:center; }
-    .eyebrow { margin:0 0 8px; color:var(--teal); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    h1 { margin:0; font-size:clamp(32px,5vw,46px); letter-spacing:-.04em; }
+    h1 { margin:0; font-size:clamp(24px,3.4vw,32px); letter-spacing:-.035em; }
     .page-heading>p:last-child { margin:12px 0 0; color:var(--muted); line-height:1.6; }
     .catalog-tabs { display:flex; justify-content:center; gap:8px; margin:0 0 24px; }
     .catalog-tabs a { padding:10px 20px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--muted); font-size:14px; font-weight:700; }

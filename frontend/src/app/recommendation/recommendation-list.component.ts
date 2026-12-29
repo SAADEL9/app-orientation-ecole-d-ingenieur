@@ -24,7 +24,6 @@ import { WeightPanelComponent } from './weight-panel.component';
   template: `
     <section class="rec-page container" [attr.aria-busy]="loading()">
       <header class="page-heading">
-        <p class="eyebrow">Masari · Orientation post-bac</p>
         <h1>Mes recommandations</h1>
         @if (response(); as data) {
           <p class="summary" aria-live="polite">
@@ -245,8 +244,7 @@ import { WeightPanelComponent } from './weight-panel.component';
     :host { display:block; color:var(--navy); }
     .rec-page { padding:42px 0 80px; }
     .page-heading { margin:0 auto 30px; max-width:760px; text-align:center; }
-    .eyebrow { margin:0 0 8px; color:var(--teal); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    h1 { margin:0; font-size:clamp(32px,5vw,46px); letter-spacing:-.04em; }
+    h1 { margin:0; font-size:clamp(24px,3.4vw,32px); letter-spacing:-.035em; }
     .summary { margin:12px 0 0; font-size:18px; font-weight:700; }
     .computed-at { margin:6px 0 0; color:var(--muted); font-size:13px; }
     .notice { margin:14px auto 0; max-width:620px; padding:10px 14px; border:1px solid #f0d9b5; border-radius:12px; background:#fff8ec; color:#7a4a07; font-size:13px; }
