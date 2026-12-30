@@ -26,6 +26,31 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
       </header>
 
       <form class="filter-panel" [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+        <div class="filter-bar">
+          <button
+            type="button"
+            class="filter-toggle"
+            (click)="basculerFiltres()"
+            [attr.aria-expanded]="filtresOuverts()"
+            aria-controls="catalog-filters"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
+            </svg>
+            {{ filtresOuverts() ? 'Masquer les filtres' : 'Filtres' }}
+            @if (nombreFiltresActifs > 0) {
+              <span class="filter-count">{{ nombreFiltresActifs }}</span>
+            }
+          </button>
+          @if (nombreFiltresActifs > 0) {
+            <span class="filter-active" aria-live="polite">
+              {{ nombreFiltresActifs }} filtre{{ nombreFiltresActifs > 1 ? 's' : '' }} actif{{ nombreFiltresActifs > 1 ? 's' : '' }}
+            </span>
+          }
+        </div>
+
+        @if (filtresOuverts()) {
+        <div class="filter-body" id="catalog-filters">
         <div class="filter-heading">
           <div><h2>Affiner la recherche</h2><p>Les critères sélectionnés sont combinés.</p></div>
           <button class="text-button" type="button" (click)="clearFilters()">Effacer les filtres</button>
@@ -75,6 +100,8 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
           <p>Recherche publique · aucun compte requis</p>
           <button class="btn primary" type="submit">Afficher les résultats</button>
         </div>
+        </div>
+        }
       </form>
 
       <section class="results" aria-labelledby="results-title">
@@ -192,7 +219,16 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
     .catalog-tabs a { padding:8px 20px; border-radius:999px; color:var(--muted); font-size:13.5px; font-weight:700; transition:background .2s, color .2s; }
     .catalog-tabs a:hover { color:var(--navy); }
     .catalog-tabs a.active { background:var(--navy); color:#fff; }
-    .filter-panel { padding:20px 24px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 16px 48px -36px rgba(14,31,77,.5); }
+    .filter-panel { border:1px solid var(--line); border-radius:20px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 16px 48px -36px rgba(14,31,77,.5); }
+    .filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:14px 20px; }
+    .filter-toggle { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--navy); font:inherit; font-size:13.5px; font-weight:700; transition:border-color .2s, background .2s, color .2s; }
+    .filter-toggle svg { width:16px; height:16px; }
+    .filter-toggle:hover { border-color:rgba(27,127,158,.45); }
+    .filter-toggle[aria-expanded="true"] { border-color:rgba(27,127,158,.55); background:#eaf7fb; color:var(--teal-dark); }
+    .filter-count { min-width:20px; height:20px; padding:0 6px; display:grid; place-items:center; border-radius:999px; background:var(--navy); color:#fff; font-size:11px; font-weight:800; }
+    .filter-active { color:var(--muted); font-size:12.5px; font-weight:600; }
+    .filter-body { padding:0 24px 20px; border-top:1px solid var(--line); }
+    .filter-body .filter-heading { padding-top:16px; }
     .filter-heading,.results-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
     h2 { margin:0; font-size:19px; letter-spacing:-.01em; }
     .filter-heading p,.results-heading p { margin:4px 0 0; color:var(--muted); font-size:13px; }
@@ -255,7 +291,9 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
     @media(max-width:700px) { .page-heading { align-items:flex-start; } }
     @media(max-width:600px) {
       .catalog-page { padding:28px 0 52px; }
-      .filter-panel { padding:17px; border-radius:15px; }
+      .filter-panel { border-radius:15px; }
+      .filter-bar { padding:12px 14px; }
+      .filter-body { padding:0 14px 16px; }
       .filter-heading,.results-heading { align-items:flex-start; flex-wrap:wrap; }
       .filter-grid,.card-grid { grid-template-columns:1fr; }
       .filter-actions { align-items:stretch; flex-direction:column; }
@@ -276,6 +314,7 @@ export class CatalogListComponent implements OnInit {
   readonly kind: CatalogKind = this.route.snapshot.data['kind'] === 'filieres' ? 'filieres' : 'ecoles';
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly filtresOuverts = signal(false);
   readonly schools = signal<EcoleResume[]>([]);
   readonly programs = signal<FiliereResume[]>([]);
   readonly filtersForm = new FormGroup({
@@ -301,6 +340,9 @@ export class CatalogListComponent implements OnInit {
       const sort = params.get('sort') || 'nom,asc';
       this.pageNumber = Number.isInteger(page) && page >= 0 ? page : 0;
       this.pageSize = Number.isInteger(size) && size > 0 && size <= 100 ? size : 20;
+      this.filtresOuverts.set(
+        ['statut', 'ville', 'filiere', 'fraisMax', 'niveau'].some((cle) => (params.get(cle) ?? '').trim() !== ''),
+      );
       this.filtersForm.patchValue({
         statut: statut === 'PUBLIC' || statut === 'PRIVE' ? statut : '',
         ville: params.get('ville') ?? '',
@@ -320,6 +362,21 @@ export class CatalogListComponent implements OnInit {
         sort,
       });
     });
+  }
+
+  get nombreFiltresActifs(): number {
+    const valeurs = this.filtersForm.getRawValue();
+    let total = 0;
+    if (valeurs.statut) total++;
+    if (valeurs.ville.trim()) total++;
+    if (valeurs.filiere.trim()) total++;
+    if (valeurs.fraisMax !== null) total++;
+    if (valeurs.niveau.trim()) total++;
+    return total;
+  }
+
+  basculerFiltres(): void {
+    this.filtresOuverts.update((ouvert) => !ouvert);
   }
 
   applyFilters(): void {

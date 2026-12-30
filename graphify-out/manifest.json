@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/app.component.ts": {
-    "mtime": 1797947283.9415486,
-    "seen": 1798107125.706427,
-    "ast_hash": "298f1fa81368b1c5d300cb4ee7efdd01",
+    "mtime": 1798632481.2365234,
+    "seen": 1798632627.926886,
+    "ast_hash": "e70b813a6d756f25d574da96dae8826a",
     "semantic_hash": ""
   },
   "frontend/src/app/app.routes.ts": {
@@ -1398,15 +1398,15 @@
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-list.component.spec.ts": {
-    "mtime": 1797947283.9446747,
-    "seen": 1798107125.7064862,
-    "ast_hash": "d9a60fd73a1ad15f72f261c4aa8b365f",
+    "mtime": 1798668003.2463367,
+    "seen": 1798668134.959188,
+    "ast_hash": "b3794dbc459d46a272cec82f5f6adf21",
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-list.component.ts": {
-    "mtime": 1798587372.0281868,
-    "seen": 1798587453.1979306,
-    "ast_hash": "547b490ebae50105f362e9095bf11d3a",
+    "mtime": 1798667995.3653364,
+    "seen": 1798668134.9592,
+    "ast_hash": "41b8a05bc3e5698b515e82b765722140",
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-testing.ts": {
@@ -1776,9 +1776,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/admin/admin-shell.component.ts": {
-    "mtime": 1798581191.7025802,
-    "seen": 1798581275.3197308,
-    "ast_hash": "10b63a30765d4213e7b21745da1252ba",
+    "mtime": 1798632510.440524,
+    "seen": 1798632627.9257457,
+    "ast_hash": "bd542689217c6c277efb32c3683885d6",
     "semantic_hash": ""
   },
   "frontend/src/app/admin/admin-statistiques.component.spec.ts": {
@@ -1788,9 +1788,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/admin/admin-statistiques.component.ts": {
-    "mtime": 1798581191.7055802,
-    "seen": 1798581275.3197396,
-    "ast_hash": "7e4d04f14ec1bb5519514fa9423de4cb",
+    "mtime": 1798632109.1255145,
+    "seen": 1798632169.5625694,
+    "ast_hash": "58a5cee1ff721f9391c712f235a37aa5",
     "semantic_hash": ""
   },
   "frontend/src/app/admin/admin-statistiques.service.spec.ts": {
@@ -1824,9 +1824,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/admin/admin.routes.ts": {
-    "mtime": 1798581191.7065802,
-    "seen": 1798581275.3197675,
-    "ast_hash": "7a8b859662b1893be5e3354cbfcec405",
+    "mtime": 1798632499.528524,
+    "seen": 1798632627.9267523,
+    "ast_hash": "81c30627f1c567910dfb811cc1c89651",
     "semantic_hash": ""
   },
   "frontend/src/app/admin/domaines-admin.ts": {
@@ -2757,6 +2757,36 @@
     "mtime": 1798581191.9983306,
     "seen": 1798581275.357648,
     "ast_hash": "f9e77f68c1afdebc874a618f06a9a80c",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/admin/admin-documents.component.spec.ts": {
+    "mtime": 1798632527.6075246,
+    "seen": 1798632627.923562,
+    "ast_hash": "391ed7a8be5d6ac5c04da327f38bbaad",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/admin/admin-documents.component.ts": {
+    "mtime": 1798632574.6665256,
+    "seen": 1798632627.9235685,
+    "ast_hash": "d877cdfe9aa186996ec4df1b1f6258d7",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/admin/admin-rag.service.spec.ts": {
+    "mtime": 1798632523.9505243,
+    "seen": 1798632627.9255004,
+    "ast_hash": "c755b94e6ad5355ecec8bfbef82bb570",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/admin/admin-rag.service.ts": {
+    "mtime": 1798632481.2295234,
+    "seen": 1798632627.9255047,
+    "ast_hash": "cd95e0d60152537aa559ff14d9c328b6",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/app.component.spec.ts": {
+    "mtime": 1798632523.9545245,
+    "seen": 1798632627.9268818,
+    "ast_hash": "47f35898bf3acd74cdd2f30a05eb90f8",
     "semantic_hash": ""
   }
 }

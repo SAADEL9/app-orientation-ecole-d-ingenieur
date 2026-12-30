@@ -62,6 +62,26 @@ describe('CatalogListComponent', () => {
     expect(text(fixture)).toContain('Page 1 sur 2');
   });
 
+  it('masque les filtres par défaut et les affiche avec le bouton', () => {
+    const fixture = setup('ecoles');
+    http.expectOne(matchesUrl('/api/catalog/ecoles')).flush(pageResult([ecoleResume()]));
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.filter-grid')).toBeNull();
+    const bouton = el.querySelector<HTMLButtonElement>('.filter-toggle')!;
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.filter-grid')).not.toBeNull();
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.filter-grid')).toBeNull();
+  });
+
   it('restores filters, page and page size from the URL', () => {
     const fixture = setup('ecoles', {
       statut: 'PUBLIC',
@@ -84,6 +104,8 @@ describe('CatalogListComponent', () => {
     expect(sizeSelect?.value).toBe('10');
     expect(text(fixture)).toContain('Page 2 sur 3');
     expect(fixture.componentInstance.pageSize).toBe(10);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.filter-grid')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.filter-count')?.textContent).toContain('2');
   });
 
   it('navigates with normalized query parameters when filters are submitted', () => {
