@@ -98,6 +98,7 @@ class EcoleControllerTest {
         mockMvc.perform(get("/catalog/ecoles")
                         .param("statut", "public")
                         .param("ville", "  Casablanca  ")
+                        .param("nom", "  EMSI  ")
                         .param("filiere", "  informatique  ")
                         .param("fraisMax", "45000")
                         .param("niveau", "  Cycle ingénieur  "))
@@ -106,6 +107,7 @@ class EcoleControllerTest {
         CatalogueFilter filtre = capturerFiltre();
         assertThat(filtre.statut()).isEqualTo(StatutEcole.PUBLIC);
         assertThat(filtre.ville()).isEqualTo("Casablanca");
+        assertThat(filtre.nom()).isEqualTo("EMSI");
         assertThat(filtre.filiere()).isEqualTo("informatique");
         assertThat(filtre.fraisMax()).isEqualTo(45000);
         assertThat(filtre.niveau()).isEqualTo("Cycle ingénieur");

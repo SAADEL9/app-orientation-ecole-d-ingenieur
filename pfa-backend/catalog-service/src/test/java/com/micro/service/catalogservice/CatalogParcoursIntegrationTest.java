@@ -105,6 +105,22 @@ class CatalogParcoursIntegrationTest extends AbstractPostgresTest {
     }
 
     @Test
+    void listerEcoles_filtreParNom_ignoreLaCasse() throws Exception {
+        mockMvc.perform(get("/catalog/ecoles").param("nom", "ems"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].nom").value("EMSI"));
+    }
+
+    @Test
+    void listerFilieres_filtreParNom_ignoreLaCasse() throws Exception {
+        mockMvc.perform(get("/catalog/filieres").param("nom", "CIVIL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].nom").value("Génie civil"));
+    }
+
+    @Test
     void listerEcoles_filtreParFiliere_ignoreLaCasse() throws Exception {
         mockMvc.perform(get("/catalog/ecoles").param("filiere", "INFORMATIQUE"))
                 .andExpect(status().isOk())

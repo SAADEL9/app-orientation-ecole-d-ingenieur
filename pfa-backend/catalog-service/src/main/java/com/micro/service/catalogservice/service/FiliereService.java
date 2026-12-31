@@ -56,6 +56,9 @@ public class FiliereService {
         if (filtre.ville() != null) {
             specification = specification.and(FiliereSpecifications.avecVille(filtre.ville()));
         }
+        if (filtre.nom() != null) {
+            specification = specification.and(FiliereSpecifications.avecNom(filtre.nom()));
+        }
         if (filtre.filiere() != null) {
             specification = specification.and(FiliereSpecifications.avecFiliere(filtre.filiere()));
         }

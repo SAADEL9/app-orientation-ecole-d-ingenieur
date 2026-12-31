@@ -56,6 +56,7 @@ export interface PageResult<T> {
 }
 
 export interface CatalogFilters {
+  nom?: string;
   statut?: StatutEcole | '';
   ville?: string;
   filiere?: string;

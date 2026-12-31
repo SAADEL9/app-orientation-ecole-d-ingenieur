@@ -45,6 +45,9 @@ public class EcoleService {
         if (filtre.ville() != null) {
             specification = specification.and(EcoleSpecifications.avecVille(filtre.ville()));
         }
+        if (filtre.nom() != null) {
+            specification = specification.and(EcoleSpecifications.avecNom(filtre.nom()));
+        }
         if (filtre.filiere() != null) {
             specification = specification.and(EcoleSpecifications.avecFiliere(filtre.filiere()));
         }

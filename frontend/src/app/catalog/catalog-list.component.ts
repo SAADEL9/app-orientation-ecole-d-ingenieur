@@ -15,7 +15,6 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
       <header class="page-heading">
         <div class="heading-copy">
           <h1>{{ kind === 'ecoles' ? 'Écoles d’ingénieurs' : 'Filières' }}</h1>
-          <p>Explore les formations et établissements pour trouver ceux qui correspondent à ton parcours.</p>
         </div>
         <nav class="catalog-tabs" aria-label="Type de catalogue">
           <a routerLink="/catalogue/ecoles" queryParamsHandling="preserve"
@@ -26,6 +25,22 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
       </header>
 
       <form class="filter-panel" [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+        <div class="search-row" role="search">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" />
+            </svg>
+            <input
+              formControlName="nom"
+              type="search"
+              autocomplete="off"
+              [attr.aria-label]="kind === 'ecoles' ? 'Rechercher une école' : 'Rechercher une filière'"
+              [placeholder]="kind === 'ecoles' ? 'Rechercher une école…' : 'Rechercher une filière…'"
+            />
+          </label>
+          <button class="btn primary search-submit" type="submit">Rechercher</button>
+        </div>
+
         <div class="filter-bar">
           <button
             type="button"
@@ -220,7 +235,14 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
     .catalog-tabs a:hover { color:var(--navy); }
     .catalog-tabs a.active { background:var(--navy); color:#fff; }
     .filter-panel { border:1px solid var(--line); border-radius:20px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 16px 48px -36px rgba(14,31,77,.5); }
-    .filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:14px 20px; }
+    .search-row { display:flex; flex-wrap:wrap; gap:10px; padding:18px 20px 0; }
+    .search-box { flex:1 1 240px; display:flex; align-items:center; gap:9px; min-height:46px; padding:0 15px; border:1px solid #dbe3f2; border-radius:999px; background:#fff; transition:border-color .2s, box-shadow .2s; }
+    .search-box:focus-within { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,127,158,.13); }
+    .search-box svg { width:18px; height:18px; flex:none; color:var(--muted); }
+    .search-box input { flex:1; min-width:0; padding:12px 0; border:0; outline:none; background:transparent; color:var(--navy); font:inherit; font-size:14px; font-weight:500; }
+    .search-box input::placeholder { color:#93a0b8; font-weight:400; }
+    .search-submit { padding:11px 22px; border-radius:999px; font-size:14px; justify-content:center; }
+    .filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:12px 20px 16px; }
     .filter-toggle { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--navy); font:inherit; font-size:13.5px; font-weight:700; transition:border-color .2s, background .2s, color .2s; }
     .filter-toggle svg { width:16px; height:16px; }
     .filter-toggle:hover { border-color:rgba(27,127,158,.45); }
@@ -292,7 +314,9 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
     @media(max-width:600px) {
       .catalog-page { padding:28px 0 52px; }
       .filter-panel { border-radius:15px; }
-      .filter-bar { padding:12px 14px; }
+      .search-row { padding:14px 14px 0; }
+      .search-submit { width:100%; }
+      .filter-bar { padding:10px 14px 14px; }
       .filter-body { padding:0 14px 16px; }
       .filter-heading,.results-heading { align-items:flex-start; flex-wrap:wrap; }
       .filter-grid,.card-grid { grid-template-columns:1fr; }
@@ -318,6 +342,7 @@ export class CatalogListComponent implements OnInit {
   readonly schools = signal<EcoleResume[]>([]);
   readonly programs = signal<FiliereResume[]>([]);
   readonly filtersForm = new FormGroup({
+    nom: new FormControl('', { nonNullable: true }),
     statut: new FormControl<'' | StatutEcole>('', { nonNullable: true }),
     ville: new FormControl('', { nonNullable: true }),
     filiere: new FormControl('', { nonNullable: true }),
@@ -344,6 +369,7 @@ export class CatalogListComponent implements OnInit {
         ['statut', 'ville', 'filiere', 'fraisMax', 'niveau'].some((cle) => (params.get(cle) ?? '').trim() !== ''),
       );
       this.filtersForm.patchValue({
+        nom: params.get('nom') ?? '',
         statut: statut === 'PUBLIC' || statut === 'PRIVE' ? statut : '',
         ville: params.get('ville') ?? '',
         filiere: params.get('filiere') ?? '',
@@ -352,6 +378,7 @@ export class CatalogListComponent implements OnInit {
         sort,
       }, { emitEvent: false });
       this.load({
+        nom: this.filtersForm.controls.nom.value,
         statut: this.filtersForm.controls.statut.value,
         ville: this.filtersForm.controls.ville.value,
         filiere: this.filtersForm.controls.filiere.value,
@@ -386,6 +413,7 @@ export class CatalogListComponent implements OnInit {
       size: this.pageSize,
       sort: form.sort,
     };
+    if (form.nom.trim()) queryParams['nom'] = form.nom.trim();
     if (form.statut) queryParams['statut'] = form.statut;
     if (form.ville.trim()) queryParams['ville'] = form.ville.trim();
     if (form.filiere.trim()) queryParams['filiere'] = form.filiere.trim();
@@ -395,7 +423,7 @@ export class CatalogListComponent implements OnInit {
   }
 
   clearFilters(): void {
-    this.filtersForm.reset({ statut: '', ville: '', filiere: '', fraisMax: null, niveau: '', sort: 'nom,asc' });
+    this.filtersForm.reset({ nom: '', statut: '', ville: '', filiere: '', fraisMax: null, niveau: '', sort: 'nom,asc' });
     this.router.navigate([], { relativeTo: this.route, queryParams: { page: 0, size: this.pageSize, sort: 'nom,asc' } });
   }
 
@@ -404,6 +432,7 @@ export class CatalogListComponent implements OnInit {
     const statut = params.get('statut');
     const frais = params.get('fraisMax');
     this.load({
+      nom: params.get('nom') ?? '',
       statut: statut === 'PUBLIC' || statut === 'PRIVE' ? statut : '',
       ville: params.get('ville') ?? '',
       filiere: params.get('filiere') ?? '',

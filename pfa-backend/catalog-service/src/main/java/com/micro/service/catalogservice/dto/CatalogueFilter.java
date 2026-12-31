@@ -11,6 +11,7 @@ import java.util.Locale;
 public record CatalogueFilter(
         StatutEcole statut,
         String ville,
+        String nom,
         String filiere,
         Integer fraisMax,
         String niveau
@@ -22,9 +23,15 @@ public record CatalogueFilter(
      */
     public static CatalogueFilter depuis(String statut, String ville, String filiere,
                                          Integer fraisMax, String niveau) {
+        return depuis(statut, ville, null, filiere, fraisMax, niveau);
+    }
+
+    public static CatalogueFilter depuis(String statut, String ville, String nom, String filiere,
+                                         Integer fraisMax, String niveau) {
         return new CatalogueFilter(
                 parserStatut(statut),
                 normaliser(ville),
+                normaliser(nom),
                 normaliser(filiere),
                 validerFraisMax(fraisMax),
                 normaliser(niveau)

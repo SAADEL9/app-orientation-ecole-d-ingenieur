@@ -91,6 +91,7 @@ class FiliereControllerTest {
         mockMvc.perform(get("/catalog/filieres")
                         .param("statut", "prive")
                         .param("ville", "Casablanca")
+                        .param("nom", "  informatique  ")
                         .param("filiere", "informatique")
                         .param("fraisMax", "45000")
                         .param("niveau", "Cycle ingénieur"))
@@ -99,6 +100,7 @@ class FiliereControllerTest {
         CatalogueFilter filtre = capturerFiltre();
         assertThat(filtre.statut()).isEqualTo(StatutEcole.PRIVE);
         assertThat(filtre.ville()).isEqualTo("Casablanca");
+        assertThat(filtre.nom()).isEqualTo("informatique");
         assertThat(filtre.filiere()).isEqualTo("informatique");
         assertThat(filtre.fraisMax()).isEqualTo(45000);
         assertThat(filtre.niveau()).isEqualTo("Cycle ingénieur");
