@@ -32,7 +32,7 @@ interface ChatMessage extends ChatHistoryMessage {
           } @else {
             <div #messagesBox class="messages" aria-live="polite">
               @if (!messages().length) {
-                <p class="empty">Posez une question sur une école, une filière, les frais ou les admissions.</p>
+                <p class="empty">Posez une question sur une école, une filière, les frais ou les admissions, ou demandez des recommandations personnalisées.</p>
               }
               @for (message of messages(); track $index) {
                 <article class="message" [class.user]="message.role === 'user'" [class.assistant]="message.role === 'assistant'">
@@ -67,7 +67,7 @@ interface ChatMessage extends ChatHistoryMessage {
             <form class="composer" (submit)="send($event)">
               <input #questionInput type="text" name="question" [value]="question()"
                      (input)="onInput($event)" maxlength="2000"
-                     placeholder="Posez votre question…" aria-label="Votre question au coach IA"
+                     placeholder="Posez une question ou demandez des recommandations…" aria-label="Votre question au coach IA"
                      [disabled]="streaming()" autocomplete="off" />
               <button class="send" type="submit" [disabled]="streaming() || !question().trim()" aria-label="Envoyer la question">
                 {{ streaming() ? '…' : 'Envoyer' }}

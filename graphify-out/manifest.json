@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/steps/steps.component.ts": {
-    "mtime": 1798709342.0824852,
-    "seen": 1798709470.4192462,
-    "ast_hash": "64bdfca11f6ad47c87c8e3c3e19c2eb6",
+    "mtime": 1798710109.0175364,
+    "seen": 1798713261.820152,
+    "ast_hash": "bc92b06f29948573fdb571f3b1031892",
     "semantic_hash": ""
   },
   "frontend/src/main.ts": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1798581191.69858,
-    "seen": 1798581275.3566115,
-    "ast_hash": "56060b91631856056bd8ea9c6bfbdd44",
+    "mtime": 1798713026.3967316,
+    "seen": 1798713261.8589149,
+    "ast_hash": "20cdc36d723658b8eee62fb1be87e69c",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/chatbot/chatbot.component.ts": {
-    "mtime": 1798581191.70858,
-    "seen": 1798581275.3222032,
-    "ast_hash": "7dca90931eeaac949230587e0ded3c35",
+    "mtime": 1798711992.4816625,
+    "seen": 1798713261.8185043,
+    "ast_hash": "8188cb784c17c879f1b70ae52c513a23",
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-comparison.component.spec.ts": {
@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/config.py": {
-    "mtime": 1798581191.783396,
-    "seen": 1798581275.3421297,
-    "ast_hash": "76e64c24f719e4e52836cf72969bdd23",
+    "mtime": 1798713026.3957317,
+    "seen": 1798713261.8361208,
+    "ast_hash": "a195d4ae06e61ee53cd7b090b0b33eb0",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/embeddings.py": {
@@ -1518,21 +1518,21 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/main.py": {
-    "mtime": 1798581191.7843082,
-    "seen": 1798581275.3421447,
-    "ast_hash": "04faeadfb1c5f7a462480fd08795ef2b",
+    "mtime": 1798711984.101662,
+    "seen": 1798713261.8363347,
+    "ast_hash": "3108e4c406cce13e9e5499236127c19f",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/prompts.py": {
-    "mtime": 1798581191.7844646,
-    "seen": 1798581275.3421488,
-    "ast_hash": "3b874eebdfd888c11cea01eed2dabf2a",
+    "mtime": 1798713026.4388041,
+    "seen": 1798713261.836337,
+    "ast_hash": "1f965c5d090653e62d691e4584f68fb9",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/rag.py": {
-    "mtime": 1798581191.7846425,
-    "seen": 1798581275.3421535,
-    "ast_hash": "7bf99d23828a99dcf23469d4acc3d110",
+    "mtime": 1798712774.0077147,
+    "seen": 1798713261.8363395,
+    "ast_hash": "aa33ddaf56e02254043f78f5ba3ef3f6",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/schemas.py": {
@@ -1644,9 +1644,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/README.md": {
-    "mtime": 1798581191.7830205,
-    "seen": 1798581275.3570685,
-    "ast_hash": "74dfce967fe5dfea34237dafa8371bb3",
+    "mtime": 1798713026.3957317,
+    "seen": 1798713261.860107,
+    "ast_hash": "0efbb5fdf575312840bd19fc41dc4a57",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/docs/user_stories.md": {
@@ -2718,9 +2718,9 @@
     "semantic_hash": ""
   },
   "deploy/docker-compose.prod.yml": {
-    "mtime": 1798581191.6965802,
-    "seen": 1798581275.3566074,
-    "ast_hash": "84b903a282869531fc6b3e1cc9caeb17",
+    "mtime": 1798713026.4017317,
+    "seen": 1798713261.8589103,
+    "ast_hash": "60de025a08a402702706551a748ada9e",
     "semantic_hash": ""
   },
   "e2e/README.md": {
@@ -2787,6 +2787,18 @@
     "mtime": 1798632523.9545245,
     "seen": 1798632627.9268818,
     "ast_hash": "47f35898bf3acd74cdd2f30a05eb90f8",
+    "semantic_hash": ""
+  },
+  "pfa-backend/coach-ia/app/recommendations.py": {
+    "mtime": 1798711916.2036574,
+    "seen": 1798713261.8363428,
+    "ast_hash": "797bfe1d860e3edd93e580bf5fdbf7a1",
+    "semantic_hash": ""
+  },
+  "pfa-backend/coach-ia/tests/test_recommendations_greetings.py": {
+    "mtime": 1798713026.3957317,
+    "seen": 1798713261.8372686,
+    "ast_hash": "75f9c1ab50bd6c1826dd8b07dd865845",
     "semantic_hash": ""
   }
 }

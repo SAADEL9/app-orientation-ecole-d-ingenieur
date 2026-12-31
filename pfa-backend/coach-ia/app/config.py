@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     rag_chunk_overlap: int = Field(default=100, ge=0)
     followup_user_turns: int = Field(default=2, ge=0, le=5)
 
+    # Recommandations personnalisées (recommendation-service)
+    recommendation_service_url: str = "http://localhost:8084"
+    recommendation_timeout: float = Field(default=8.0, gt=0)
+    recommendation_top_n: int = Field(default=3, ge=1, le=10)
+
     # Limites d'entrée
     max_history_messages: int = Field(default=6, ge=0, le=20)
     max_history_chars: int = Field(default=4000, ge=0)

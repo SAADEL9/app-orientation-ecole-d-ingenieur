@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/footer/footer.component.ts": {
-    "mtime": 1797947283.9480536,
-    "seen": 1798107125.7065215,
-    "ast_hash": "61561648f02511e429f7d2180c91f3ae",
+    "mtime": 1798709342.0264852,
+    "seen": 1798709470.4150655,
+    "ast_hash": "f4ad7a53faa11b98ebd9aeacfd20c724",
     "semantic_hash": ""
   },
   "frontend/src/app/hero/hero.component.ts": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/home/home.component.ts": {
-    "mtime": 1797947283.9508002,
-    "seen": 1798107125.7065282,
-    "ast_hash": "8ac1293eff8739ccd2a5805d09a200c7",
+    "mtime": 1798709359.2174864,
+    "seen": 1798709470.4152002,
+    "ast_hash": "db15a632f1bc6d0fb2e430b44b02bead",
     "semantic_hash": ""
   },
   "frontend/src/app/navbar/navbar.component.ts": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/steps/steps.component.ts": {
-    "mtime": 1797947283.9580352,
-    "seen": 1798107125.7065642,
-    "ast_hash": "05cb5a6f1afcd9187072e13c8e21c9dc",
+    "mtime": 1798709342.0824852,
+    "seen": 1798709470.4192462,
+    "ast_hash": "64bdfca11f6ad47c87c8e3c3e19c2eb6",
     "semantic_hash": ""
   },
   "frontend/src/main.ts": {
@@ -1464,9 +1464,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/schools-preview/schools-preview.component.ts": {
-    "mtime": 1797947283.9569256,
-    "seen": 1798107125.706557,
-    "ast_hash": "c74f5c211e97ce2cc8d026997813202c",
+    "mtime": 1798709359.2174864,
+    "seen": 1798709470.4189727,
+    "ast_hash": "979a77cbe914ce9dbe355e0a9cee93b2",
     "semantic_hash": ""
   },
   ".github/scripts/install-tool.sh": {

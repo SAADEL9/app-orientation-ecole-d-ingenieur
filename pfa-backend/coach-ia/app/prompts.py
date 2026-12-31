@@ -103,3 +103,164 @@ def build_refusal(official_source: str | None) -> str:
         "son site officiel ou le portail officiel des concours, pour obtenir une "
         "information à jour."
     )
+
+
+GREETING_RESPONSE = (
+    "Bonjour ! Je suis le coach d'orientation de Masari. "
+    "Je peux vous renseigner sur les écoles d'ingénieurs, les filières, les frais, "
+    "les concours et les conditions d'admission, ou vous proposer des "
+    "recommandations personnalisées selon votre profil. Que souhaitez-vous savoir ?"
+)
+
+QUESTIONNAIRE_REQUIRED_TEXT = (
+    "Pour vous proposer des recommandations personnalisées, je dois d'abord connaître "
+    "votre profil. Répondez au questionnaire d'orientation, puis revenez me demander "
+    "vos recommandations."
+)
+
+RECOMMENDATION_FORBIDDEN_TEXT = (
+    "Les recommandations personnalisées sont disponibles pour les comptes étudiants. "
+    "Connectez-vous avec un compte étudiant ayant complété le questionnaire d'orientation."
+)
+
+RECOMMENDATION_UNAVAILABLE_TEXT = (
+    "Je ne peux pas récupérer vos recommandations pour le moment, car le service de "
+    "recommandation est temporairement indisponible. Réessayez dans quelques instants."
+)
+
+RECOMMENDATION_EMPTY_TEXT = (
+    "Votre questionnaire est bien enregistré, mais aucune recommandation n'a pu être "
+    "calculée pour le moment. Vérifiez que le catalogue est disponible et réessayez "
+    "plus tard."
+)
+
+def _format_number(value: object) -> str:
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if float(value).is_integer():
+            return f"{int(value):,}".replace(",", " ")
+        return f"{value:,.1f}".replace(",", " ").replace(".", ",")
+    return str(value)
+
+
+def _format_list(values: object) -> str | None:
+    if not isinstance(values, list):
+        return None
+    cleaned = [str(value).strip() for value in values if value is not None and str(value).strip()]
+    return ", ".join(cleaned) if cleaned else None
+
+
+def _statut_label(statut: object) -> str | None:
+    labels = {"PUBLIC": "Public", "PRIVE": "Privé"}
+    if isinstance(statut, str):
+        return labels.get(statut.upper(), statut)
+    return None
+
+
+def format_recommendation_answer(items: list[dict], profil_utilise: bool) -> str:
+    """Réponse en français, directement construite depuis le moteur de recommandation."""
+    lines = ["Voici les recommandations personnalisées établies à partir de votre profil :"]
+    for index, item in enumerate(items, start=1):
+        rang = item.get("rang", index)
+        filiere = str(item.get("filiereNom") or "Filière non précisée").strip()
+        ecole = item.get("ecole") if isinstance(item.get("ecole"), dict) else {}
+        formation = item.get("formation") if isinstance(item.get("formation"), dict) else {}
+        conditions = (
+            item.get("conditionsAcces")
+            if isinstance(item.get("conditionsAcces"), dict)
+            else {}
+        )
+
+        header_parts = [f"{rang}. {filiere}"]
+        if ecole.get("nom"):
+            detail_parts = []
+            ville = ecole.get("ville") or conditions.get("ville")
+            if ville:
+                detail_parts.append(str(ville))
+            statut = _statut_label(ecole.get("statut") or conditions.get("statut"))
+            if statut:
+                detail_parts.append(statut)
+            detail = f" ({', '.join(detail_parts)})" if detail_parts else ""
+            header_parts.append(f" — {ecole['nom']}{detail}")
+        lines.append("".join(header_parts))
+
+        score = item.get("score")
+        admissible = item.get("admissible")
+        if score is not None:
+            score_line = f"   Score : {score}/100"
+            if isinstance(admissible, bool):
+                score_line += f" · Admissible : {'oui' if admissible else 'non'}"
+            lines.append(score_line)
+
+        formation_parts = []
+        niveau = formation.get("niveau") or conditions.get("niveau")
+        for value in (formation.get("nom"), niveau):
+            text = str(value).strip() if value else ""
+            if text and text.casefold() not in {part.casefold() for part in formation_parts}:
+                formation_parts.append(text)
+        duree = formation.get("duree")
+        if duree is None:
+            duree = conditions.get("duree")
+        if duree is not None:
+            formation_parts.append(f"{duree} ans")
+        alternance = formation.get("alternance")
+        if alternance is not None:
+            formation_parts.append(f"alternance : {'oui' if alternance else 'non'}")
+        if formation_parts:
+            lines.append("   Formation : " + " · ".join(formation_parts))
+
+        acces_parts = []
+        if conditions.get("moyenneMin") is not None:
+            acces_parts.append(f"moyenne minimale : {_format_number(conditions['moyenneMin'])}/20")
+        matieres = _format_list(conditions.get("matieresCle"))
+        if matieres:
+            acces_parts.append(f"matières clés : {matieres}")
+        concours = ecole.get("typeConcours") or conditions.get("typeConcours")
+        if concours:
+            acces_parts.append(f"admission : {concours}")
+        frais = ecole.get("fraisScolaire")
+        if frais is None:
+            frais = conditions.get("fraisScolaire")
+        if frais is not None:
+            acces_parts.append(f"frais annuels : {_format_number(frais)} MAD")
+        if acces_parts:
+            lines.append("   Conditions d'accès : " + " ; ".join(acces_parts) + ".")
+
+        points = item.get("pointsAttention")
+        point_texts = []
+        if isinstance(points, list):
+            for point in points:
+                if not isinstance(point, dict) or not point.get("message"):
+                    continue
+                gravite = str(point.get("gravite") or "").upper()
+                if gravite == "INFO":
+                    continue
+                prefix = f"[{gravite}] " if gravite else ""
+                point_texts.append(prefix + str(point["message"]).strip())
+        if point_texts:
+            lines.append("   Points d'attention : " + " ; ".join(point_texts[:3]))
+
+        criteres = item.get("criteres")
+        atouts = []
+        if isinstance(criteres, list):
+            for critere in criteres:
+                if not isinstance(critere, dict):
+                    continue
+                libelle = critere.get("libelle")
+                sous_score = critere.get("sousScore")
+                if libelle and isinstance(sous_score, (int, float)) and not isinstance(sous_score, bool) and sous_score >= 70:
+                    atouts.append(str(libelle).strip())
+        if atouts:
+            lines.append("   Atouts : " + ", ".join(atouts))
+
+    if not profil_utilise:
+        lines.append("")
+        lines.append(
+            "Le profil complet n'était pas disponible : ces recommandations reposent "
+            "sur les informations déclarées dans votre questionnaire."
+        )
+    lines.append("")
+    lines.append(
+        "Ces recommandations sont une aide à la décision : vérifiez toujours les dates, "
+        "frais et conditions d'admission auprès des établissements."
+    )
+    return "\n".join(lines)

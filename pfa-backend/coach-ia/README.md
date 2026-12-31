@@ -18,12 +18,13 @@ Inclus :
   base de connaissances, avertissement et garde-fous anti-injection ;
 - historique court et limité fourni par le client, utilisé pour les questions
   de suivi ;
+- réponses directes aux salutations (bonjour, salut, salutation…) ;
+- recommandations personnalisées : sur demande de l'étudiant, le coach appelle
+  le `recommendation-service` avec son JWT et présente le classement
+  personnalisé (ou invite à compléter le questionnaire s'il est absent) ;
 - jeu d'évaluation français et script de calibration du seuil.
 
 Hors de ce lot (volontairement) :
-- personnalisation par le profil / les recommandations (US22) : le prompt
-  système et la construction du contexte sont isolés dans `app/rag.py` et
-  `app/prompts.py` pour ajouter plus tard un fournisseur de contexte ;
 - stockage de l'historique des conversations (US24), limitation de débit
   (US25), frontend, gateway et autres services ;
 - génération de réponses en arabe/darija.
@@ -91,6 +92,9 @@ principales sont surchargeables dans l'environnement de la machine ou dans un
 | `AUTH_JWKS_URI` | `http://localhost:8081/.well-known/jwks.json` | JWKS RS256 de l'auth-service |
 | `AUTH_ISSUER` | `orientation-auth` | Émetteur JWT exigé |
 | `AUTH_ROLES_CLAIM` | `roles` | Claim contenant les rôles (`ADMIN`, `STUDENT`) |
+| `RECOMMENDATION_SERVICE_URL` | `http://localhost:8084` (Compose : `http://recommendation-service:8084`) | URL du recommendation-service |
+| `RECOMMENDATION_TIMEOUT` | `8` | Délai d'appel au recommendation-service (secondes) |
+| `RECOMMENDATION_TOP_N` | `3` | Nombre de recommandations présentées dans la réponse |
 | `RAG_MIN_SCORE` | `0.5891` | Seuil de similarité cosinus calibré (voir Évaluation) |
 | `RAG_TOP_K` | `5` | Nombre de passages récupérés |
 | `RAG_CHUNK_SIZE` / `RAG_CHUNK_OVERLAP` | `800` / `100` | Découpage en caractères |
