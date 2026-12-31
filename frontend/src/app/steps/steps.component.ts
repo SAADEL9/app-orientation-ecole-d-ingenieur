@@ -13,6 +13,7 @@ import { Component } from '@angular/core';
         @for (s of steps; track s.title) {
           <li>
             <span class="n">{{ $index + 1 }}</span>
+            <span class="ghost" aria-hidden="true">0{{ $index + 1 }}</span>
             <h3>{{ s.title }}</h3>
             <p>{{ s.text }}</p>
           </li>
@@ -21,19 +22,19 @@ import { Component } from '@angular/core';
     </section>
   `,
   styles: [`
-    .steps { padding: 26px 0 56px; }
+    .steps { padding: 56px 0 80px; }
     .eyebrow { margin: 0 0 8px; color: var(--teal); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     h2 { margin: 0 0 10px; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.025em; }
-    .sub { margin: 0 0 34px; color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 560px; }
-    ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-    li { position: relative; overflow: hidden; background: linear-gradient(180deg, #fff, #fbfcff); border: 1px solid var(--line); border-radius: 20px; padding: 28px; transition: transform .2s, box-shadow .2s, border-color .2s; }
-    li::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, var(--teal), var(--mint)); opacity: 0; transition: opacity .2s; }
+    .sub { margin: 0 0 36px; color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 560px; }
+    ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    li { position: relative; overflow: hidden; background: linear-gradient(180deg, #fff, #fbfcff); border: 1px solid var(--line); border-radius: 22px; padding: 28px; transition: transform .2s, box-shadow .2s, border-color .2s; }
     li:hover { transform: translateY(-4px); border-color: rgba(27,127,158,.35); box-shadow: 0 26px 54px -34px rgba(14,31,77,.4); }
-    li:hover::before { opacity: 1; }
-    .n { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--navy), var(--teal-dark)); color: #fff; display: grid; place-items: center; font-weight: 700; margin-bottom: 18px; box-shadow: 0 10px 20px -12px rgba(14,31,77,.8); }
+    .n { width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(135deg, var(--navy), var(--teal-dark)); color: #fff; display: grid; place-items: center; font-weight: 700; margin-bottom: 20px; box-shadow: 0 10px 20px -12px rgba(14,31,77,.8); }
+    .ghost { position: absolute; top: 12px; right: 20px; color: var(--navy); font-size: 60px; font-weight: 800; line-height: 1; letter-spacing: -.04em; opacity: .05; pointer-events: none; transition: opacity .2s; }
+    li:hover .ghost { opacity: .09; }
     h3 { margin: 0 0 8px; font-size: 18px; }
     li p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 15px; }
-    @media (max-width: 800px) { ol { grid-template-columns: 1fr; } }
+    @media (max-width: 800px) { ol { grid-template-columns: 1fr; } .steps { padding: 40px 0 56px; } }
   `],
 })
 export class StepsComponent {

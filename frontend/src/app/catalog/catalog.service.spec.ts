@@ -19,6 +19,7 @@ describe('CatalogService', () => {
 
   it('loads schools with only populated filters and pagination', () => {
     service.ecoles({
+      nom: ' emsi ',
       statut: 'PUBLIC',
       ville: ' Rabat ',
       filiere: '',
@@ -29,6 +30,7 @@ describe('CatalogService', () => {
     }).subscribe();
 
     const request = http.expectOne((req) => req.url === '/api/catalog/ecoles');
+    expect(request.request.params.get('nom')).toBe('emsi');
     expect(request.request.params.get('statut')).toBe('PUBLIC');
     expect(request.request.params.get('ville')).toBe('Rabat');
     expect(request.request.params.get('fraisMax')).toBe('45000');
@@ -70,9 +72,10 @@ describe('CatalogService', () => {
   });
 
   it('omits blank filters and empty pagination parameters', () => {
-    service.ecoles({ ville: '   ', filiere: ' génie ', fraisMax: '', niveau: '' }).subscribe();
+    service.ecoles({ nom: '   ', ville: '   ', filiere: ' génie ', fraisMax: '', niveau: '' }).subscribe();
 
     const request = http.expectOne((request) => request.url === '/api/catalog/ecoles');
+    expect(request.request.params.has('nom')).toBeFalse();
     expect(request.request.params.has('ville')).toBeFalse();
     expect(request.request.params.has('niveau')).toBeFalse();
     expect(request.request.params.has('fraisMax')).toBeFalse();

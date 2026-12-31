@@ -41,11 +41,24 @@ interface DefinitionAxe {
           <h2 id="weight-title">Pondérations</h2>
           <p>Ajuste l’importance de chaque critère pour voir le classement évoluer.</p>
         </div>
-        @if (previewing()) {
-          <span class="preview-status" role="status">Mise à jour de l’aperçu…</span>
-        }
+        <div class="weight-head-tools">
+          @if (previewing()) {
+            <span class="preview-status" role="status">Mise à jour de l’aperçu…</span>
+          }
+          <button
+            type="button"
+            class="weight-toggle"
+            (click)="basculer()"
+            [attr.aria-expanded]="ouvert()"
+            aria-controls="weight-body"
+          >
+            {{ ouvert() ? 'Masquer les pondérations' : 'Afficher les pondérations' }}
+          </button>
+        </div>
       </div>
 
+      @if (ouvert()) {
+      <div class="weight-body" id="weight-body">
       <div class="weight-grid">
         @for (axe of axes; track axe.cle) {
           <div class="weight-row">
@@ -94,27 +107,34 @@ interface DefinitionAxe {
         </button>
       </div>
       <p class="weight-status" role="status" aria-live="polite">{{ message() }}</p>
+      </div>
+      }
     </section>
   `,
   styles: [`
     :host { display:block; }
-    .weight-panel { margin:0 0 22px; padding:20px 22px; border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:0 14px 40px -32px rgba(14,31,77,.45); }
-    .weight-head { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:16px; }
-    .weight-head h2 { margin:0; color:var(--navy); font-size:19px; }
+    .weight-panel { margin:0 0 24px; padding:22px 24px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 14px 40px -32px rgba(14,31,77,.45); }
+    .weight-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .weight-head h2 { margin:0; color:var(--navy); font-size:18px; }
     .weight-head p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    .weight-head-tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; }
     .preview-status { color:var(--teal-dark); font-size:12px; font-weight:700; }
+    .weight-toggle { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--navy); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; transition:border-color .2s, background .2s, color .2s; }
+    .weight-toggle:hover { border-color:rgba(27,127,158,.45); }
+    .weight-toggle[aria-expanded="true"] { border-color:rgba(27,127,158,.55); background:#eaf7fb; color:var(--teal-dark); }
+    .weight-body { margin-top:16px; }
     .weight-grid { display:flex; flex-direction:column; gap:12px; }
-    .weight-row { display:grid; grid-template-columns:minmax(150px,220px) minmax(0,1fr) 96px; align-items:center; gap:14px; }
+    .weight-row { display:grid; grid-template-columns:minmax(150px,210px) minmax(0,1fr) 104px; align-items:center; gap:14px; }
     .weight-row label { color:var(--navy); font-size:13px; font-weight:700; }
     .weight-row input[type="range"] { width:100%; accent-color:var(--teal); cursor:pointer; }
     .weight-row input[type="range"]:focus-visible { outline:3px solid var(--teal); outline-offset:4px; border-radius:6px; }
-    .weight-values { display:flex; justify-content:flex-end; align-items:baseline; gap:6px; color:var(--navy); font-variant-numeric:tabular-nums; }
-    .weight-values strong { font-size:14px; }
-    .weight-values span { min-width:44px; color:var(--muted); font-size:12px; text-align:right; }
+    .weight-values { display:flex; justify-content:flex-end; align-items:center; gap:7px; color:var(--navy); font-variant-numeric:tabular-nums; }
+    .weight-values strong { display:inline-grid; place-items:center; min-width:32px; padding:2px 8px; border-radius:999px; background:var(--mint); color:var(--navy); font-size:12.5px; }
+    .weight-values span { min-width:46px; color:var(--muted); font-size:12px; text-align:right; }
     .weight-help { margin:14px 0 0; color:var(--muted); font-size:12px; }
     .weight-error { margin:10px 0 0; padding:9px 12px; border-radius:10px; background:#fde8e8; color:#8b1e1e; font-size:13px; font-weight:700; }
     .weight-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:14px; }
-    .weight-actions button { padding:9px 16px; }
+    .weight-actions button { padding:10px 18px; font-size:14px; }
     .weight-actions button:disabled { cursor:not-allowed; opacity:.45; }
     .weight-status { min-height:18px; margin:8px 0 0; color:var(--teal-dark); font-size:12px; font-weight:700; text-align:right; }
     @media(max-width:720px) {
@@ -143,6 +163,7 @@ export class WeightPanelComponent implements OnChanges, OnDestroy {
   ];
 
   readonly poids = signal<Ponderation>({ ...PONDERATION_DEFAUTS });
+  readonly ouvert = signal(false);
   readonly saving = signal(false);
   readonly previewing = signal(false);
   readonly message = signal('');
@@ -191,6 +212,10 @@ export class WeightPanelComponent implements OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.apercu$.complete();
     this.subscriptions.unsubscribe();
+  }
+
+  basculer(): void {
+    this.ouvert.update((ouvert) => !ouvert);
   }
 
   changerPoids(cle: AxePonderation, event: Event): void {

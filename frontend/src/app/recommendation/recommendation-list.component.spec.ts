@@ -283,6 +283,9 @@ describe('RecommendationListComponent', () => {
     fixture.detectChanges();
 
     expect(text(fixture)).toContain('Pondérations');
+    expect(element(fixture).querySelectorAll('app-weight-panel input[type="range"]').length).toBe(0);
+    element(fixture).querySelector<HTMLButtonElement>('app-weight-panel .weight-toggle')!.click();
+    fixture.detectChanges();
     expect(element(fixture).querySelectorAll('app-weight-panel input[type="range"]').length).toBe(5);
     const navigate = spyOn(router, 'navigate');
 
@@ -319,6 +322,8 @@ describe('RecommendationListComponent', () => {
     http.expectOne(matchesUrl(url)).flush(recommandationResponse());
     fixture.detectChanges();
 
+    element(fixture).querySelector<HTMLButtonElement>('app-weight-panel .weight-toggle')!.click();
+    fixture.detectChanges();
     element(fixture).querySelector<HTMLButtonElement>('app-weight-panel .save-button')!.click();
     const put = http.expectOne('/api/recommendation/ponderation');
     expect(put.request.method).toBe('PUT');

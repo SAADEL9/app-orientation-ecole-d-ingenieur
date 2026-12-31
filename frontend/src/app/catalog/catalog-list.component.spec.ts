@@ -62,8 +62,29 @@ describe('CatalogListComponent', () => {
     expect(text(fixture)).toContain('Page 1 sur 2');
   });
 
+  it('masque les filtres par défaut et les affiche avec le bouton', () => {
+    const fixture = setup('ecoles');
+    http.expectOne(matchesUrl('/api/catalog/ecoles')).flush(pageResult([ecoleResume()]));
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.filter-grid')).toBeNull();
+    const bouton = el.querySelector<HTMLButtonElement>('.filter-toggle')!;
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.filter-grid')).not.toBeNull();
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.filter-grid')).toBeNull();
+  });
+
   it('restores filters, page and page size from the URL', () => {
     const fixture = setup('ecoles', {
+      nom: 'emsi',
       statut: 'PUBLIC',
       ville: 'Rabat',
       page: '1',
@@ -72,6 +93,7 @@ describe('CatalogListComponent', () => {
     });
 
     const request = http.expectOne(matchesUrl('/api/catalog/ecoles'));
+    expect(request.request.params.get('nom')).toBe('emsi');
     expect(request.request.params.get('statut')).toBe('PUBLIC');
     expect(request.request.params.get('ville')).toBe('Rabat');
     expect(request.request.params.get('page')).toBe('1');
@@ -84,6 +106,25 @@ describe('CatalogListComponent', () => {
     expect(sizeSelect?.value).toBe('10');
     expect(text(fixture)).toContain('Page 2 sur 3');
     expect(fixture.componentInstance.pageSize).toBe(10);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.filter-grid')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.filter-count')?.textContent).toContain('2');
+  });
+
+  it('sends the search bar term as the nom query parameter', () => {
+    const fixture = setup('ecoles');
+    http.expectOne(matchesUrl('/api/catalog/ecoles')).flush(pageResult([]));
+    fixture.detectChanges();
+
+    const navigate = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('.search-box input')!;
+    input.value = '  emsi  ';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector('form')!.dispatchEvent(new Event('submit'));
+
+    expect(navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
+      queryParams: jasmine.objectContaining({ nom: 'emsi', page: 0, size: 20, sort: 'nom,asc' }),
+    }));
   });
 
   it('navigates with normalized query parameters when filters are submitted', () => {

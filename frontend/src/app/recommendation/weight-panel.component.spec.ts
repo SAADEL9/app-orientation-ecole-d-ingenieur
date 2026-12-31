@@ -20,7 +20,10 @@ describe('WeightPanelComponent', () => {
   const urlPonderation = '/api/recommendation/ponderation';
   const matches = (url: string) => (request: { url: string }) => request.url === url;
 
-  function create(initial: PonderationDetail | null = ponderationDetail()): ComponentFixture<WeightPanelComponent> {
+  function create(
+    initial: PonderationDetail | null = ponderationDetail(),
+    ouvrir = true,
+  ): ComponentFixture<WeightPanelComponent> {
     TestBed.configureTestingModule({
       imports: [WeightPanelComponent],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -29,6 +32,10 @@ describe('WeightPanelComponent', () => {
     fixture.componentRef.setInput('initial', initial);
     fixture.detectChanges();
     http = TestBed.inject(HttpTestingController);
+    if (ouvrir) {
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.weight-toggle')!.click();
+      fixture.detectChanges();
+    }
     return fixture;
   }
 
@@ -41,6 +48,24 @@ describe('WeightPanelComponent', () => {
   }
 
   afterEach(() => http?.verify());
+
+  it('masque les pondérations par défaut et les affiche avec le bouton', () => {
+    const fixture = create(ponderationDetail(), false);
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.weight-grid')).toBeNull();
+    const bouton = el.querySelector<HTMLButtonElement>('.weight-toggle')!;
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('input[type="range"]').length).toBe(5);
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+
+    bouton.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.weight-grid')).toBeNull();
+  });
 
   it('affiche les cinq curseurs 0–100 par pas de 5 avec valeurs et pourcentages normalisés', () => {
     const fixture = create(ponderationDetail({

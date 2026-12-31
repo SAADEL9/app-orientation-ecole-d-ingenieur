@@ -25,34 +25,56 @@ import { RouterLink } from '@angular/router';
           <a routerLink="/" fragment="comment">Comment ça marche ?</a>
         </nav>
         <section class="notice">
-          <h2>À savoir</h2>
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+            À savoir
+          </h2>
           <p>Masari est une aide à la décision, pas une source officielle. Vérifie les dates, les frais et les conditions auprès des établissements.</p>
         </section>
       </div>
       <div class="footer-rule"></div>
       <div class="container footer-bottom">
         <span>© {{ year }} Masari</span>
-        <a routerLink="/">Retour à l’accueil <span aria-hidden="true">↑</span></a>
+        <a class="top-link" routerLink="/">Retour à l’accueil <span aria-hidden="true">↑</span></a>
       </div>
     </footer>
   `,
   styles: [`
-    .site-footer { margin-top: 56px; padding-top: 8px; background: #0e1f4d; color: #fff; }
-    .footer-grid { display: grid; grid-template-columns: 1.3fr .8fr 1.2fr; gap: clamp(28px, 6vw, 84px); padding-block: 48px; }
-    .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-size: 23px; font-weight: 800; letter-spacing: -.02em; }
-    .brand svg { width: 38px; height: 32px; }
-    .identity p,.notice p { max-width: 330px; margin: 14px 0 0; color: #cbd5ee; font-size: 13px; line-height: 1.7; }
-    h2 { margin: 3px 0 16px; color: #fff; font-size: 14px; }
+    .site-footer {
+      position: relative; overflow: hidden; margin-top: 56px; color: #fff;
+      background:
+        radial-gradient(720px 320px at 86% -10%, rgba(27,127,158,.32), transparent 70%),
+        linear-gradient(180deg, #102457 0%, #0b1a41 100%);
+    }
+    .site-footer::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--teal), var(--mint), transparent); opacity: .85; }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr .7fr 1.1fr; align-items: start; gap: clamp(32px, 5vw, 72px); padding-block: 56px 44px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: #fff; font-size: 25px; font-weight: 800; letter-spacing: -.02em; }
+    .brand svg { width: 40px; height: 34px; }
+    .identity p { max-width: 300px; margin: 16px 0 0; color: #b9c6e6; font-size: 14px; line-height: 1.7; }
+    h2 { display: flex; align-items: center; gap: 8px; margin: 2px 0 16px; color: #8fb4d9; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
     .footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; }
-    .footer-links a,.footer-bottom a { color: #cbd5ee; font-size: 13px; transition: color .15s ease; }
-    .footer-links a:hover,.footer-bottom a:hover { color: #65d1c0; }
-    .notice { padding-left: 22px; border-left: 2px solid #65d1c0; }
-    .notice p { margin-top: 0; }
-    .footer-rule { height: 1px; background: rgba(255,255,255,.16); }
-    .footer-bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 17px; padding-right: 76px; color: #aebbd9; font-size: 12px; }
-    .footer-bottom a span { margin-left: 5px; color: #65d1c0; }
-    @media (max-width: 700px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px 22px; padding-block: 36px; } .identity { grid-column: 1/-1; } .notice { padding-left: 14px; } }
-    @media (max-width: 420px) { .footer-grid { grid-template-columns: 1fr; } .identity { grid-column: auto; } }
+    .footer-links h2 { margin-bottom: 5px; }
+    .footer-links a { color: #cbd5ee; font-size: 14px; transition: color .15s ease, transform .15s ease; }
+    .footer-links a:hover { color: var(--mint); transform: translateX(3px); }
+    .notice { padding: 22px 24px; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: rgba(255,255,255,.06); }
+    .notice h2 { color: var(--mint); margin-bottom: 10px; }
+    .notice h2 svg { width: 16px; height: 16px; }
+    .notice p { margin: 0; color: #c3cfea; font-size: 13px; line-height: 1.7; }
+    .footer-rule { height: 1px; background: rgba(255,255,255,.14); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 16px; padding-right: 76px; color: #9fb0d4; font-size: 12.5px; }
+    .top-link { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(255,255,255,.04); color: #cbd5ee; transition: color .15s ease, background .15s ease, border-color .15s ease; }
+    .top-link span { color: var(--mint); font-size: 14px; transition: transform .2s ease; }
+    .top-link:hover { color: #fff; border-color: rgba(101,209,192,.55); background: rgba(101,209,192,.1); }
+    .top-link:hover span { transform: translateY(-2px); }
+    @media (max-width: 820px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px 24px; padding-block: 44px 36px; }
+      .identity { grid-column: 1/-1; }
+    }
+    @media (max-width: 560px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .identity { grid-column: auto; }
+      .notice { padding: 18px 20px; }
+    }
   `],
 })
 export class FooterComponent {

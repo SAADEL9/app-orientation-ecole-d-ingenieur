@@ -28,6 +28,13 @@ public final class FiliereSpecifications {
         );
     }
 
+    public static Specification<Filiere> avecNom(String nom) {
+        return (root, query, builder) -> builder.like(
+                builder.lower(root.<String>get("nom")),
+                "%" + nom.toLowerCase(Locale.ROOT) + "%"
+        );
+    }
+
     public static Specification<Filiere> avecFiliere(String filiere) {
         return (root, query, builder) -> builder.like(
                 builder.lower(root.<String>get("nom")),
