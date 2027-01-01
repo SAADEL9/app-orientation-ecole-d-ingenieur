@@ -1,21 +1,24 @@
 # Masari: CI/CD and security pipeline
 
-Status: **planned, not implemented yet** (revised December 2026). This replaces the
-earlier ACR-based plan. The workflows and gating logic below were reviewed against
-the repository; expect a round of adjustments on the first real run.
+Status: **implemented on `feature/devops`** (January 2027). This document records
+the design decisions; the workflows in `.github/workflows/` and
+`AZURE_TERRAFORM_DEPLOY.md` are the implementation source of truth.
+Sections below retain the original design review for history; where they differ
+from the live workflows, follow the workflow files and runbook.
 
 ## 1. Decisions
 
 | Topic | Choice | Why |
 |---|---|---|
 | Registry | GitHub Container Registry (GHCR) | No extra Azure login, and the student ACR free tier was not confirmed. The repo is public, so public packages are free; check package visibility. |
-| CI | One workflow, on every pull request and push to `main` | Same checks for everyone. |
-| Deploy | **Manual** workflow (`workflow_dispatch`) that can start and stop the VM | Auto-shutdown would make push-triggered deploys fail. |
+| CI | One workflow, on pull requests and pushes to `main`, `develop`, and topic branches | Same checks for everyone, including the DevOps branch. |
+| Deploy | Automatic after successful CI on `main`, plus manual redeploy for a SHA with successful main CI | VM starts on demand; production environment can require reviewers. |
 | Image tags | Full Git SHA only, never `latest` | Rollback means redeploying an older SHA. |
-| Actions | **Pinned to commit SHAs**, updated by Dependabot | Version tags can be moved by an attacker (Trivy action, March 2026). |
+| Actions | **Pinned to commit SHAs**, updated by Dependabot | Workflow code stays fixed to reviewed revisions. |
 | Tools | Downloaded with a pinned version **and SHA-256 check** | A tampered binary fails the build. |
 | Environments | One production environment, no staging | Budget: a second VM would use the credit. |
 | Backups | `pg_dumpall` before every deploy, last 5 kept | A rollback does not undo database migrations. |
+| Monitoring | Prometheus scrapes internal service metrics; Grafana is loopback-only | Useful dashboards without opening a public monitoring port. |
 
 ## 2. How it runs
 
@@ -28,17 +31,18 @@ pull request / push to main
  ├─ docker-config (hadolint,      │
  │    compose rules)              │
  ├─ test-java / angular / python ─┘
- └─ images: build → Grype scan → (main only) push to GHCR with SBOM + provenance
+ └─ images: build → Trivy scan → (main only) push to GHCR with SBOM + provenance
           └─ ci-ok  (the single check to require in branch protection)
+               └─ main push only → reusable Deploy workflow
 
-Deploy (manual): start VM → copy files → backup DB → pull → up --wait
-   → smoke + security checks → automatic rollback on failure → optional VM deallocate
+Deploy (CI success on main): start VM → copy files → backup DB → pull → up --wait
+   → smoke + security checks → automatic rollback on failure
 
-DAST (weekly + manual): start the stack on a runner → OWASP ZAP baseline scan
+DAST (PR, main, weekly + manual): start the stack on a runner → OWASP ZAP baseline scan
 ```
 
-Folders are detected automatically: `pom.xml`, `angular.json`, `requirements.txt`
-and `Dockerfile`. One image is built per folder with a Dockerfile. The image name
+Folders are detected automatically: `pom.xml`, `angular.json`, `requirements.txt`,
+`pyproject.toml` and `Dockerfile`. One image is built per folder with a Dockerfile. The image name
 is the folder name, except the Angular app, which is always `frontend`. In
 production compose the image names are `${IMAGE_PREFIX}-<name>:<sha>`.
 
@@ -47,9 +51,9 @@ Repo-specific detection rules:
 - Exclude the stray root `pfa-backend/pom.xml` module (its `contextLoads` test
   fails with no datasource) and `config-service` (exists, not deployed by the
   production compose) from CI matrices and Dependabot.
-- The deployed images are the seven backend services (`api-gateway`,
+- The deployed images are the seven Spring services (`api-gateway`,
   `auth-service`, `catalog-service`, `profile-service`, `recommendation-service`,
-  `tracking-service`, `eureka-service`) plus `frontend`.
+  `tracking-service`, `eureka-service`), `coach-ia`, and `frontend`.
 - Delete the old `.github/workflows/catalog-service-ci.yml`: it uses unpinned
   `@v4` actions (zizmor will fail) and duplicates catalog CI.
 
@@ -64,7 +68,7 @@ Repo-specific detection rules:
 | Dependency scan | Known vulnerabilities in Maven, npm, pip packages | OSV-Scanner | Yes (CVSS 7 or higher) |
 | Dockerfile lint | Root user, bad practices | hadolint | Yes (warning and above) |
 | Compose rules | Any published port other than Caddy, any `build:` in production | `jq` on `compose config` | Yes |
-| Image scan | Critical OS or library vulnerabilities that already have a fix | Grype | Yes |
+| Image scan | Critical OS or library vulnerabilities that already have a fix | Trivy | Yes |
 | Post-deploy checks | HTTPS redirect, security headers, anonymous access refused, database and Eureka ports closed | `smoke-test.sh` | Yes (triggers rollback) |
 | DAST | Weak headers, exposed endpoints, cookie flags on the running app | OWASP ZAP baseline | No, report only at first |
 
@@ -349,8 +353,8 @@ jobs:
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
         run: |
-          .github/scripts/install-tool.sh https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538 grype
-          grype "docker:$IMAGE" --fail-on critical --only-fixed
+          .github/scripts/install-tool.sh https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 trivy
+          trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -570,9 +574,9 @@ esac
 
 ### 4.5 `.github/dependabot.yml`
 
-Covers the seven deployed Maven services, the frontend npm package, all eight
-deployed Dockerfiles, and GitHub Actions. Add `config-service` if it is ever
-deployed; the stray root `pfa-backend` module is intentionally excluded.
+The live Dependabot configuration checks GitHub Actions, Docker images in
+production Compose, and Coach IA Python dependencies. OSV-Scanner covers Maven,
+npm, and pip vulnerability checks in CI.
 
 ```yaml
 version: 2

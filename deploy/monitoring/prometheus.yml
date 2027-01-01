@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: [prometheus:9090]
+
+  - job_name: java-services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - api-gateway:8080
+          - auth-service:8081
+          - catalog-service:8082
+          - profile-service:8083
+          - recommendation-service:8084
+          - tracking-service:8085
+          - eureka-service:8761
+
+  - job_name: coach-ia
+    metrics_path: /metrics
+    static_configs:
+      - targets: [coach-ia:8000]

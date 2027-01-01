@@ -10,6 +10,11 @@
 		-Server
 	}
 
+	@coachMetrics path /api/coach/metrics
+	route @coachMetrics {
+		respond "" 404
+	}
+
 	handle /api/coach/* {
 		uri strip_prefix /api/coach
 		reverse_proxy coach-ia:8000 {

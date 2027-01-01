@@ -154,7 +154,10 @@ services:
     ports:
       - "8086:8000"
     env_file:
-      - pfa-backend/coach-ia/.env
+      - path: pfa-backend/coach-ia/.env.example
+        required: true
+      - path: pfa-backend/coach-ia/.env
+        required: false
     environment:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-gemma3:4b}

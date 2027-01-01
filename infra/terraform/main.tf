@@ -161,23 +161,23 @@ resource "azurerm_user_assigned_identity" "deploy" {
 }
 
 resource "azurerm_federated_identity_credential" "github_main" {
-  name                      = "github-main"
+  name                      = "github-production"
   user_assigned_identity_id = azurerm_user_assigned_identity.deploy.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
   # Immutable GitHub OIDC subject (owner ID 155107889, repo ID 1469223501).
-  subject = "repo:SAADEL9@155107889/app-orientation-ecole-d-ingenieur@1469223501:ref:refs/heads/main"
+  subject = "repo:SAADEL9@155107889/app-orientation-ecole-d-ingenieur@1469223501:environment:production"
 }
 
 resource "azurerm_role_assignment" "deploy_nsg" {
-  scope                            = azurerm_resource_group.main.id
+  scope                            = azurerm_network_security_group.main.id
   role_definition_name             = "Network Contributor"
   principal_id                     = azurerm_user_assigned_identity.deploy.principal_id
   skip_service_principal_aad_check = true
 }
 
 resource "azurerm_role_assignment" "deploy_vm_start" {
-  scope                            = azurerm_resource_group.main.id
+  scope                            = azurerm_linux_virtual_machine.main.id
   role_definition_name             = "Virtual Machine Contributor"
   principal_id                     = azurerm_user_assigned_identity.deploy.principal_id
   skip_service_principal_aad_check = true
