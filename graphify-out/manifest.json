@@ -18,15 +18,15 @@
     "semantic_hash": ""
   },
   "frontend/src/app/app.component.ts": {
-    "mtime": 1798632481.2365234,
-    "seen": 1798632627.926886,
-    "ast_hash": "e70b813a6d756f25d574da96dae8826a",
+    "mtime": 1798804362.9544456,
+    "seen": 1798804417.0813277,
+    "ast_hash": "d7ed04a7e98230ed10a7866141a84952",
     "semantic_hash": ""
   },
   "frontend/src/app/app.routes.ts": {
-    "mtime": 1798581191.7065802,
-    "seen": 1798581275.3199463,
-    "ast_hash": "763e6a7bc08a2ccff788503134fdc77d",
+    "mtime": 1798752191.3741806,
+    "seen": 1798752429.7558243,
+    "ast_hash": "bc4871f03d92fbb8c0c3fd55d1775a9c",
     "semantic_hash": ""
   },
   "frontend/src/app/auth/auth.guard.ts": {
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/navbar/navbar.component.ts": {
-    "mtime": 1798584084.717396,
-    "seen": 1798584263.718347,
-    "ast_hash": "2ccc4ecb29e10240b86e36d01f32dca6",
+    "mtime": 1798751436.5461287,
+    "seen": 1798751659.541032,
+    "ast_hash": "88ce81b0cdeb66fe4f2fa4d2830eca2f",
     "semantic_hash": ""
   },
   "frontend/src/app/stats/stats.component.ts": {
@@ -108,8 +108,8 @@
     "semantic_hash": ""
   },
   "frontend/src/main.ts": {
-    "mtime": 1797947283.9670534,
-    "seen": 1798107125.7065954,
+    "mtime": 1798752191.4161806,
+    "seen": 1798752429.763189,
     "ast_hash": "f6c2ed30d8000cd19626e428b224ffe9",
     "semantic_hash": ""
   },
@@ -1362,15 +1362,15 @@
     "semantic_hash": ""
   },
   "frontend/src/app/chatbot/chatbot.component.spec.ts": {
-    "mtime": 1798581191.70858,
-    "seen": 1798581275.3221984,
-    "ast_hash": "b7ea76e5d8f92825597b6747e7643123",
+    "mtime": 1798752196.0211809,
+    "seen": 1798752429.7583947,
+    "ast_hash": "0168480870ca76ca9fcc79bf9d4d8dbf",
     "semantic_hash": ""
   },
   "frontend/src/app/chatbot/chatbot.component.ts": {
-    "mtime": 1798711992.4816625,
-    "seen": 1798713261.8185043,
-    "ast_hash": "8188cb784c17c879f1b70ae52c513a23",
+    "mtime": 1798809195.2125604,
+    "seen": 1798809220.543022,
+    "ast_hash": "48db1b5bec6a3cb82b08c5119880df44",
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-comparison.component.spec.ts": {
@@ -1524,15 +1524,15 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/prompts.py": {
-    "mtime": 1798713026.4388041,
-    "seen": 1798713261.836337,
-    "ast_hash": "1f965c5d090653e62d691e4584f68fb9",
+    "mtime": 1798808337.09854,
+    "seen": 1798808378.5083783,
+    "ast_hash": "00ef79639c905e001b02fc304b3dfdfd",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/rag.py": {
-    "mtime": 1798712774.0077147,
-    "seen": 1798713261.8363395,
-    "ast_hash": "aa33ddaf56e02254043f78f5ba3ef3f6",
+    "mtime": 1798808313.6955395,
+    "seen": 1798808378.5083823,
+    "ast_hash": "860c2bad72b89393edaee535e79d2a25",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/schemas.py": {
@@ -1626,8 +1626,8 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/tests/test_retrieval_chat.py": {
-    "mtime": 1798581191.954853,
-    "seen": 1798581275.3422146,
+    "mtime": 1798808350.4445403,
+    "seen": 1798808378.5098648,
     "ast_hash": "5a2ecbd91fe75229ac4ae1d9553c758d",
     "semantic_hash": ""
   },
@@ -2799,6 +2799,18 @@
     "mtime": 1798713026.3957317,
     "seen": 1798713261.8372686,
     "ast_hash": "75f9c1ab50bd6c1826dd8b07dd865845",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/chatbot/coach-format.spec.ts": {
+    "mtime": 1798751532.6371355,
+    "seen": 1798751659.5397048,
+    "ast_hash": "b4c7ed8b204fdb3d0d8a6405fdcdc16a",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/chatbot/coach-format.ts": {
+    "mtime": 1798751418.2131276,
+    "seen": 1798751659.5397117,
+    "ast_hash": "4a91633594064d83e380be061f042e8e",
     "semantic_hash": ""
   }
 }

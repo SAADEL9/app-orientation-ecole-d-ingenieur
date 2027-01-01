@@ -13,27 +13,17 @@ describe('ChatbotComponent', () => {
     return fixture;
   }
 
-  it('ouvre et ferme le panneau du coach', () => {
+  it('affiche la page dédiée sans bouton flottant', () => {
     const fixture = creer();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.panel')).toBeNull();
-
-    (el.querySelector('.fab') as HTMLButtonElement).click();
-    fixture.detectChanges();
+    expect(el.querySelector('.coach-page h1')?.textContent).toContain('Coach IA');
     expect(el.querySelector('.panel')).not.toBeNull();
-
-    (el.querySelector('.panel .close') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(el.querySelector('.panel')).toBeNull();
+    expect(el.querySelector('.fab')).toBeNull();
   });
 
   it('invite à se connecter quand l’utilisateur n’est pas authentifié', () => {
     const fixture = creer();
     const el: HTMLElement = fixture.nativeElement;
-
-    (el.querySelector('.fab') as HTMLButtonElement).click();
-    fixture.detectChanges();
-
     expect(el.querySelector('.login-link')?.textContent).toContain('Se connecter');
     expect(el.querySelector('.composer')).toBeNull();
   });
@@ -59,8 +49,6 @@ describe('ChatbotComponent', () => {
     ]);
     const el: HTMLElement = fixture.nativeElement;
 
-    (el.querySelector('.fab') as HTMLButtonElement).click();
-    fixture.detectChanges();
     const input = el.querySelector('.composer input') as HTMLInputElement;
     input.value = 'Quels sont les frais ?';
     input.dispatchEvent(new Event('input'));

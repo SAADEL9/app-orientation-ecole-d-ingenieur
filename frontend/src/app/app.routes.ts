@@ -12,6 +12,7 @@ import { CatalogListComponent } from './catalog/catalog-list.component';
 import { CatalogDetailComponent } from './catalog/catalog-detail.component';
 import { CatalogComparisonComponent } from './catalog/catalog-comparison.component';
 import { RecommendationListComponent } from './recommendation/recommendation-list.component';
+import { ChatbotComponent } from './chatbot/chatbot.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -30,5 +31,6 @@ export const routes: Routes = [
   { path: 'mon-profil', component: StudentProfileComponent, canActivate: [studentGuard] },
   { path: 'questionnaire', loadComponent: () => import('./questionnaire/questionnaire.component').then(m => m.QuestionnaireComponent), canActivate: [studentGuard] },
   { path: 'recommandations', component: RecommendationListComponent, canActivate: [studentGuard] },
+  { path: 'coach', component: ChatbotComponent },
   ...ADMIN_ROUTES,
 ];

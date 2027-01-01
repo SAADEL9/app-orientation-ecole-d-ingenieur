@@ -217,6 +217,26 @@ def is_recommendation_request(question: str) -> bool:
     )
 
 
+def retrieval_query_variants(question: str) -> list[str]:
+    """Ajoute une formulation métier pour les demandes générales en informatique.
+
+    Les brochures décrivent souvent les spécialités (réseaux, cybersécurité,
+    développement, IA) sans reprendre la formulation « filière informatique ».
+    La requête d'origine reste prioritaire et toutes les variantes passent par
+    le même seuil de pertinence.
+    """
+    variants = [question]
+    tokens = set(_folded_tokens(question))
+    if "informatique" in tokens and tokens.intersection({"ecole", "ecoles"}):
+        variants.append(
+            question
+            + " ingénierie informatique réseaux intelligence artificielle "
+            + "sciences des données cybersécurité développement digital "
+            + "systèmes d'information génie logiciel"
+        )
+    return variants
+
+
 def _build_user_content(
     question: str, history: list[ChatHistoryMessage]
 ) -> str:
@@ -572,13 +592,25 @@ class CoachService:
         retrieval_query = correct_query_typos(
             retrieval_query, await self._get_query_vocabulary()
         )
-        query_vector = await self.embedder.embed_query(retrieval_query)
-        passages = await self.store.search(
-            query_vector=query_vector,
-            filters=filters or None,
-            limit=self.settings.rag_top_k,
-            min_score=self.settings.rag_min_score,
-        )
+        passages_by_id: dict[str, RetrievedPassage] = {}
+        for query_variant in retrieval_query_variants(retrieval_query):
+            query_vector = await self.embedder.embed_query(query_variant)
+            matches = await self.store.search(
+                query_vector=query_vector,
+                filters=filters or None,
+                limit=self.settings.rag_top_k,
+                min_score=self.settings.rag_min_score,
+            )
+            for passage in matches:
+                point_id = str(passage.payload.get("doc_id", "")) + ":" + str(
+                    passage.payload.get("chunk_index", "")
+                )
+                current = passages_by_id.get(point_id)
+                if current is None or passage.score > current.score:
+                    passages_by_id[point_id] = passage
+        passages = sorted(
+            passages_by_id.values(), key=lambda item: item.score, reverse=True
+        )[: self.settings.rag_top_k]
 
         if not passages:
             official_source = None
