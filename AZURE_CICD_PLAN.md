@@ -14,10 +14,11 @@ from the live workflows, follow the workflow files and runbook.
 | CI | One workflow, on pull requests and pushes to `main`, `develop`, and topic branches | Same checks for everyone, including the DevOps branch. |
 | Deploy | Automatic after successful CI on `main`, plus manual redeploy for a SHA with successful main CI | VM starts on demand; production environment can require reviewers. |
 | Image tags | Full Git SHA only, never `latest` | Rollback means redeploying an older SHA. |
-| Actions | **Pinned to commit SHAs**, updated by Dependabot | Version tags can be moved by an attacker (Trivy action, March 2026). |
+| Actions | **Pinned to commit SHAs**, updated by Dependabot | Workflow code stays fixed to reviewed revisions. |
 | Tools | Downloaded with a pinned version **and SHA-256 check** | A tampered binary fails the build. |
 | Environments | One production environment, no staging | Budget: a second VM would use the credit. |
 | Backups | `pg_dumpall` before every deploy, last 5 kept | A rollback does not undo database migrations. |
+| Monitoring | Prometheus scrapes internal service metrics; Grafana is loopback-only | Useful dashboards without opening a public monitoring port. |
 
 ## 2. How it runs
 
@@ -30,7 +31,7 @@ pull request / push to main
  ├─ docker-config (hadolint,      │
  │    compose rules)              │
  ├─ test-java / angular / python ─┘
- └─ images: build → Grype scan → (main only) push to GHCR with SBOM + provenance
+ └─ images: build → Trivy scan → (main only) push to GHCR with SBOM + provenance
           └─ ci-ok  (the single check to require in branch protection)
                └─ main push only → reusable Deploy workflow
 
@@ -67,7 +68,7 @@ Repo-specific detection rules:
 | Dependency scan | Known vulnerabilities in Maven, npm, pip packages | OSV-Scanner | Yes (CVSS 7 or higher) |
 | Dockerfile lint | Root user, bad practices | hadolint | Yes (warning and above) |
 | Compose rules | Any published port other than Caddy, any `build:` in production | `jq` on `compose config` | Yes |
-| Image scan | Critical OS or library vulnerabilities that already have a fix | Grype | Yes |
+| Image scan | Critical OS or library vulnerabilities that already have a fix | Trivy | Yes |
 | Post-deploy checks | HTTPS redirect, security headers, anonymous access refused, database and Eureka ports closed | `smoke-test.sh` | Yes (triggers rollback) |
 | DAST | Weak headers, exposed endpoints, cookie flags on the running app | OWASP ZAP baseline | No, report only at first |
 
@@ -352,8 +353,8 @@ jobs:
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
         run: |
-          .github/scripts/install-tool.sh https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538 grype
-          grype "docker:$IMAGE" --fail-on critical --only-fixed
+          .github/scripts/install-tool.sh https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 trivy
+          trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

@@ -14,7 +14,15 @@ compose=(docker compose -f docker-compose.prod.yml)
 set -a
 . ./.env
 set +a
-: "${DOMAIN:?}" "${DB_USER:?}" "${DB_PASSWORD:?}"
+: "${DOMAIN:?}" "${DB_USER:?}" "${DB_PASSWORD:?}" "${GRAFANA_ADMIN_PASSWORD:?}"
+[[ "$GRAFANA_ADMIN_PASSWORD" != "replace-with-generated-random-password" ]] || {
+  echo "Set GRAFANA_ADMIN_PASSWORD in /opt/masari/.env before deploying" >&2
+  exit 2
+}
+[[ ${#GRAFANA_ADMIN_PASSWORD} -ge 24 ]] || {
+  echo "GRAFANA_ADMIN_PASSWORD must be at least 24 characters" >&2
+  exit 2
+}
 
 mkdir -p backups
 

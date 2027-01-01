@@ -6,4 +6,16 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: deps
+  - package-ecosystem: pip
+    directory: /pfa-backend/coach-ia
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: deps
 

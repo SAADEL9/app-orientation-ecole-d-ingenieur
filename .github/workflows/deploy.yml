@@ -149,9 +149,9 @@ jobs:
           VM_USER: ${{ secrets.VM_USER }}
           VM_HOST: ${{ vars.VM_HOST }}
         run: |
-          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
+          scp -r -o BatchMode=yes -o StrictHostKeyChecking=yes \
             deploy/docker-compose.prod.yml deploy/Caddyfile deploy/.env.example \
-            deploy/remote-deploy.sh deploy/smoke-test.sh \
+            deploy/remote-deploy.sh deploy/smoke-test.sh deploy/monitoring \
             "$VM_USER@$VM_HOST:/opt/masari/"
 
       - name: Deploy

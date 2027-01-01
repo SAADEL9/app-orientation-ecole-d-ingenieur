@@ -202,15 +202,37 @@ SMTP_PORT=587
 SMTP_USER=
 SMTP_PASSWORD=
 MAIL_FROM=no-reply@masari.example.com
+GRAFANA_ADMIN_USER=admin
+GRAFANA_ADMIN_PASSWORD=<output-of-openssl-rand-base64-32>
+GRAFANA_BIND_PORT=3000
 EOF
 chmod 600 /opt/masari/.env
 ```
+
+Generate the Grafana password with `openssl rand -base64 32` and paste its
+output into `.env`. The production workflow refuses the example placeholder or
+a password shorter than 24 characters.
 
 - `APP_COOKIE_SECURE=true` is already set in `docker-compose.prod.yml`, so the
   site must be served over HTTPS (Caddy does this).
 - Leave `SMTP_*` empty if you do not need password-reset emails for now.
 - Add `https://<DOMAIN>` to the authorized JavaScript origins of your Google
   OAuth client.
+
+### Open the monitoring dashboard
+
+Prometheus scrapes the Java Actuator endpoints and the coach IA `/metrics`
+endpoint on the private Compose network. Grafana and Prometheus are not exposed
+to the internet; Grafana binds only to the VM loopback interface. Open an SSH
+tunnel from your computer:
+
+```bash
+ssh -N -L 3000:127.0.0.1:3000 masari@<public_ip>
+```
+
+Then open `http://localhost:3000` and sign in with the credentials in the VM's
+`/opt/masari/.env`. The **Masari application overview** dashboard and Prometheus
+data source are provisioned automatically. Prometheus retains 15 days of data.
 
 ## 6. Configure GitHub
 
@@ -304,8 +326,8 @@ Or manually:
 
 | Task | How |
 |---|---|
-| Deploy a new version | Merge to `main`, wait for CI, run **Deploy (manual)** with the new SHA |
-| Roll back | Run **Deploy (manual)** with an older green SHA; a failed smoke check also rolls back automatically |
+| Deploy a new version | Merge to `main`; successful CI deploys automatically |
+| Roll back | Run **Deploy** manually with an older SHA whose `ci-ok` gate passed; failed smoke checks also roll back automatically |
 | Check deployed tag | `cat /opt/masari/.deployed_tag` on the VM |
 | Pre-deploy backups | `/opt/masari/backups/pre-<sha>-<timestamp>.sql.gz` on the VM (last 5 kept) |
 | Save credit | Run `az vm deallocate -g rg-masari-prod -n vm-masari-prod`, or rely on auto-shutdown; a plain OS shutdown still bills compute |
@@ -316,7 +338,8 @@ Or manually:
 ## Cost and sizing notes
 
 - `Standard_B2as_v2` has 8 GB RAM, enough headroom for seven JVMs + PostgreSQL;
-  the 2 GB swap and the per-container `mem_limit` values are the safety net.
+  Prometheus and Grafana add up to 640 MB of container limits. The 2 GB swap
+  and per-container `mem_limit` values are the safety net.
   Watch `free -h` and `docker stats` after the first deploy.
 - Auto-shutdown plus deallocation after demos keeps the student credit from
   draining. Start the VM (`az vm start`) before running the Deploy workflow.
@@ -334,5 +357,9 @@ Or manually:
 - **HTTP 502 on `/api/...`:** give Eureka and the gateway a minute after startup,
   then check `docker compose -f /opt/masari/docker-compose.prod.yml logs api-gateway`
   on the VM (only Caddy is reachable from outside).
+- **Grafana is unreachable:** verify the SSH tunnel is running and Grafana is
+  healthy with `docker compose -f /opt/masari/docker-compose.prod.yml ps grafana`.
+- **Prometheus targets are down:** check that each service exposes its metrics
+  endpoint and inspect `docker compose -f /opt/masari/docker-compose.prod.yml logs prometheus`.
 - **`terraform apply` fails on VM size:** pick another size/region that has
   capacity (see step 0).

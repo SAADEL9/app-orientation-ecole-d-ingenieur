@@ -131,12 +131,12 @@ jobs:
         run: |
           find . -name Dockerfile -not -path '*/node_modules/*' -print0 \
             | xargs -0 -r hadolint --failure-threshold warning --ignore DL3008 --ignore DL3018
-      - name: Production compose is valid and exposes only Caddy
+      - name: Production compose is valid and exposes only Caddy plus loopback Grafana
         if: ${{ hashFiles('deploy/docker-compose.prod.yml') != '' && hashFiles('deploy/.env.example') != '' }}
         run: |
           export IMAGE_TAG=ci
           docker compose --env-file deploy/.env.example -f deploy/docker-compose.prod.yml config --format json > compose.json
-          jq -e '[.services | to_entries[] | select(.key != "caddy" and ((.value.ports // []) | length > 0))] | length == 0' compose.json
+          jq -e '[.services | to_entries[] | select(.key != "caddy" and ((.value.ports // []) | length > 0) and (.key != "grafana" or any(.value.ports[]; .host_ip != "127.0.0.1" or .target != 3000 or .published != "3000")))] | length == 0' compose.json
           jq -e '[.services[] | select(.build)] | length == 0' compose.json
           jq -e '. as $root | ["catalog-service", "profile-service", "recommendation-service"] | all(.[]; $root.services[.].environment.AUTH_JWKS_URI == "http://auth-service:8081/.well-known/jwks.json")' compose.json
 
@@ -291,12 +291,12 @@ jobs:
           tags: ${{ steps.meta.outputs.image }}
           cache-from: type=gha,scope=${{ matrix.image.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}
-      - name: Scan image (blocks on critical vulnerabilities that have a fix)
+      - name: Scan image with Trivy (blocks on fixed critical vulnerabilities)
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
         run: |
-          .github/scripts/install-tool.sh https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538 grype
-          grype "docker:$IMAGE" --fail-on critical --only-fixed
+          .github/scripts/install-tool.sh https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 trivy
+          trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
