@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798815203.7867029,
-    "seen": 1798838157.6530232,
-    "ast_hash": "37b0c20e7a30c6436904eb00d11d832f",
+    "mtime": 1798840501.1460717,
+    "seen": 1798841158.0145767,
+    "ast_hash": "fa7665334747736a9dc5d60ed6f13522",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -1632,15 +1632,15 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1798839547.7920492,
-    "seen": 1798840137.4188888,
-    "ast_hash": "4102aa8d8677b8a5de6bc7659cb2d21d",
+    "mtime": 1798841120.999435,
+    "seen": 1798841158.014235,
+    "ast_hash": "d19e0c5b0d85865a88dd1bb2dda4c543",
     "semantic_hash": ""
   },
   "AZURE_CICD_PLAN.md": {
-    "mtime": 1798840064.2490613,
-    "seen": 1798840137.4190466,
-    "ast_hash": "c952b42c1c501eb5b6ae2b59a9d890d8",
+    "mtime": 1798840513.594072,
+    "seen": 1798841158.014449,
+    "ast_hash": "2e702f30d55463ec136a380e4f892650",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/README.md": {
@@ -2694,15 +2694,15 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1798839487.8760478,
-    "seen": 1798840137.4189541,
-    "ast_hash": "7199800dee482005d85d7c6acd1d379b",
+    "mtime": 1798841120.9010866,
+    "seen": 1798841158.0143404,
+    "ast_hash": "94d67ae146b1397bc0f65635f72d5024",
     "semantic_hash": ""
   },
   "AZURE_TERRAFORM_DEPLOY.md": {
-    "mtime": 1798839606.8700507,
-    "seen": 1798840137.4190493,
-    "ast_hash": "6a91c3f5639e785ce91afa0a5d09e6c3",
+    "mtime": 1798840449.4530706,
+    "seen": 1798841158.0144536,
+    "ast_hash": "1958412120b7cf1c1e3f21a980beee45",
     "semantic_hash": ""
   },
   "README_ADMINISTRATION.md": {
@@ -2847,6 +2847,12 @@
     "mtime": 1798839464.0454497,
     "seen": 1798840137.4193645,
     "ast_hash": "e1f1e570a7fd538a124bb6628efa3a5b",
+    "semantic_hash": ""
+  },
+  "DEVOPS.md": {
+    "mtime": 1798840449.3512685,
+    "seen": 1798841158.0144603,
+    "ast_hash": "ca6f4cb51b34d17aab0eeeb82b88ae42",
     "semantic_hash": ""
   }
 }
