@@ -165,8 +165,8 @@ resource "azurerm_federated_identity_credential" "github_main" {
   user_assigned_identity_id = azurerm_user_assigned_identity.deploy.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  # Immutable GitHub OIDC subject (owner ID 155107889, repo ID 1469223501).
-  subject = "repo:SAADEL9@155107889/app-orientation-ecole-d-ingenieur@1469223501:environment:production"
+  # Immutable GitHub OIDC subject for deployments from the main branch.
+  subject = "repo:SAADEL9@155107889/app-orientation-ecole-d-ingenieur@1469223501:ref:refs/heads/main"
 }
 
 resource "azurerm_role_assignment" "deploy_nsg" {

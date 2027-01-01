@@ -12,11 +12,11 @@ from the live workflows, follow the workflow files and runbook.
 |---|---|---|
 | Registry | GitHub Container Registry (GHCR) | No extra Azure login, and the student ACR free tier was not confirmed. The repo is public, so public packages are free; check package visibility. |
 | CI | One workflow, on pull requests and pushes to `main`, `develop`, and topic branches | Same checks for everyone, including the DevOps branch. |
-| Deploy | Automatic after successful CI on `main`, plus manual redeploy for a SHA with successful main CI | VM starts on demand; production environment can require reviewers. |
+| Deploy | Automatic after successful CI on `main`, plus manual redeploy for a SHA with successful main CI | VM starts on demand; Azure OIDC trust is scoped to the `main` branch. |
 | Image tags | Full Git SHA only, never `latest` | Rollback means redeploying an older SHA. |
 | Actions | **Pinned to commit SHAs**, updated by Dependabot | Workflow code stays fixed to reviewed revisions. |
 | Tools | Downloaded with a pinned version **and SHA-256 check** | A tampered binary fails the build. |
-| Environments | One production environment, no staging | Budget: a second VM would use the credit. |
+| Environments | Deployments are restricted to `main`; no GitHub deployment environment or staging environment | Budget: a second VM would use the credit. |
 | Backups | `pg_dumpall` before every deploy, last 5 kept | A rollback does not undo database migrations. |
 | Monitoring | Prometheus scrapes internal service metrics; Grafana is loopback-only | Useful dashboards without opening a public monitoring port. |
 

@@ -67,7 +67,7 @@ infra/terraform/
 | Public IP | Standard SKU, static |
 | NIC + VM | Ubuntu 24.04 (`Canonical:ubuntu-24_04-lts:server:latest`), SSH key only, no password |
 | Auto-shutdown | `azurerm_dev_test_global_vm_shutdown_schedule` at `auto_shutdown_time` in `auto_shutdown_tz` |
-| Deploy identity | User-assigned managed identity `id-masari-prod-deploy`, GitHub OIDC federated credential for the GitHub `production` environment, and narrowly scoped **Network Contributor** (NSG) plus **Virtual Machine Contributor** (VM) roles |
+| Deploy identity | User-assigned managed identity `id-masari-prod-deploy`, GitHub OIDC federated credential for `main`, and narrowly scoped **Network Contributor** (NSG) plus **Virtual Machine Contributor** (VM) roles |
 
 `cloud-init` runs on first boot and:
 
@@ -257,7 +257,7 @@ deploys run only after CI succeeds for a push to `main`; the manual workflow
 supports redeploying a previously validated SHA.
 
 Terraform creates a user-assigned managed identity (`id-masari-prod-deploy`) with
-a GitHub OIDC federated credential for the `production` GitHub environment.
+a GitHub OIDC federated credential for pushes to the repository's `main` branch.
 It grants **Network Contributor** only on the VM's NSG and **Virtual Machine
 Contributor** only on the VM. This needs no Entra ID app-registration
 permissions (which student tenants often block).
@@ -269,8 +269,9 @@ permissions (which student tenants often block).
    `AZURE_SUBSCRIPTION_ID` (`az account show --query id -o tsv`), and variable
    `AZURE_RESOURCE_GROUP` (`rg-masari-prod`). Set `AZURE_VM_NAME` to the
    Terraform `vm_name` output so the workflow starts the intended VM.
-4. Create the GitHub Actions environment named `production`. Add required
-   reviewers or a wait timer there if production approval is desired.
+4. Store the Actions variables at repository scope. The deploy job does not use
+   a GitHub environment, so environment-scoped variables and approval rules do
+   not apply.
 
 If login fails with `AADSTS700213`, check the `subject claim` in the workflow log
 and update `azurerm_federated_identity_credential.github_main.subject` to match.
