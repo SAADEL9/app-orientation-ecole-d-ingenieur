@@ -59,6 +59,15 @@ catalog of engineering schools and programs.
   detail and comparison pages; the home page previews a few schools.
 - OpenAPI/Swagger documentation.
 
+### AI orientation coach (`coach-ia`)
+- FastAPI RAG service that indexes admin-managed PDF, Markdown and text documents
+  into Qdrant and answers student questions in French with retrieved sources.
+- BGE-M3 embeddings and Ollama generation by default; OpenRouter can be selected
+  for answer generation with a server-side API key.
+- Streams answers over SSE, applies relevance thresholds and prompt-injection
+  protections, and can call `recommendation-service` for personalized results.
+- Full setup and API details: [`pfa-backend/coach-ia/README.md`](pfa-backend/coach-ia/README.md).
+
 ### Administration (`/admin`, `ADMIN` role)
 - Angular admin area guarded by `adminGuard`, with tabs **Utilisateurs**,
   **Catalogue** (Écoles / Filières) and **Statistiques**.
@@ -77,28 +86,47 @@ catalog of engineering schools and programs.
 ### Scaffolding
 - `tracking-service` only contains its Spring Boot application class. Student
   tracking is still a milestone.
+- `config-service` is a scaffold and is not started by Docker Compose.
 
 ## Architecture
 
-```
-Browser
-  │
-  ▼
-Angular 18 SPA (nginx :80) ──/api/*──▶ API Gateway :8080
-                                          │  Eureka :8761 (discovery)
-          ┌───────────────┬───────────────┼────────────────┐
-          ▼               ▼               ▼                ▼
-    auth-service     catalog-service  profile-service  recommendation-service
-       :8081             :8082            :8083             :8084
-                                                       tracking-service :8085
-          │               │               │
-          └────── PostgreSQL :5432 (one database per service) ──────┘
+```mermaid
+flowchart LR
+    Browser --> Frontend[Angular SPA / nginx]
+    Frontend --> Gateway[API Gateway]
+    Frontend --> Coach[Coach IA / FastAPI]
+    Gateway --> Eureka[Eureka discovery]
+    Gateway --> Auth[Auth service]
+    Gateway --> Catalog[Catalog service]
+    Gateway --> Profile[Profile service]
+    Gateway --> Recommend[Recommendation service]
+    Gateway --> Tracking[Tracking scaffold]
+    Auth --> DB[(PostgreSQL)]
+    Catalog --> DB
+    Profile --> DB
+    Recommend --> DB
+    Tracking --> DB
+    Coach --> Qdrant[(Qdrant vector store)]
+    Coach --> LLM[Ollama or OpenRouter]
+    Prometheus[Prometheus] -. scrape .-> Auth
+    Prometheus -. scrape .-> Catalog
+    Prometheus -. scrape .-> Profile
+    Prometheus -. scrape .-> Recommend
+    Prometheus -. scrape .-> Coach
+    Grafana[Grafana dashboard] --> Prometheus
 ```
 
-The gateway strips the `/api` prefix and routes by service name through Eureka.
-`auth-service` signs tokens and exposes its public keys at
-`/.well-known/jwks.json`; `profile-service` validates tokens against that JWKS.
-All data is isolated per service in its own PostgreSQL database.
+The API gateway strips the `/api` prefix and discovers Spring services through
+Eureka. In production, Caddy terminates HTTPS and routes the coach and gateway
+APIs; locally, nginx serves the SPA and proxies API calls. `auth-service` signs
+tokens and exposes its public key set at `/.well-known/jwks.json`; protected
+services validate access tokens against that JWKS. Each Spring domain service
+uses its own database in the shared PostgreSQL server. The coach stores document
+vectors in Qdrant and uses the selected LLM for generation.
+
+Prometheus scrapes application metrics on the private production Compose
+network. Grafana is bound to the VM loopback address and is reached through an
+SSH tunnel; see [DEVOPS.md](DEVOPS.md).
 
 ## Services
 
@@ -111,20 +139,28 @@ All data is isolated per service in its own PostgreSQL database.
 | `profile-service` | 8083 | `profile_db` | Student profile, transcripts, academic summary, bac catalog | Active |
 | `recommendation-service` | 8084 | `recommendation_db` | Questionnaire storage, weighted program ranking, attention points, weight preview | Active |
 | `tracking-service` | 8085 | `tracking_db` | Future student tracking / analytics | Scaffold |
+| `coach-ia` | 8086 | — | FastAPI RAG coach, document ingestion and SSE chat | Active |
+| `qdrant` | 6333 | `qdrant_storage` volume | Vector store for coach documents | Infrastructure |
 | `eureka-service` | 8761 | — | Service discovery | Infrastructure |
 | `config-service` | — | — | Centralized config scaffold; not started by Compose | Inactive |
 | `postgres` | 5432 | all DBs | PostgreSQL 16 | Infrastructure |
 | `mailpit` | 8025 (web), 1025 (SMTP) | — | Development mailbox | Infrastructure |
+| `prometheus` | Internal | `prometheus_data` volume | Production metrics collection, 15-day retention | Production monitoring |
+| `grafana` | `127.0.0.1:3000` | `grafana_data` volume | Provisioned application dashboard | Production monitoring |
 
 ## Stack
 
 - **Backend:** Java 21, Spring Boot 4.2, Spring Cloud 2026.0 (Gateway MVC,
   Eureka, Config), Spring Security OAuth2 Resource Server, Spring Data JPA /
-  Hibernate, PostgreSQL 16, Lombok, springdoc-openapi, Maven wrapper per service.
+  Hibernate, Micrometer/Prometheus, PostgreSQL 16, Lombok, springdoc-openapi,
+  Maven wrapper per service.
+- **AI coach:** Python 3.12, FastAPI, LlamaIndex, Qdrant, Ollama embeddings and
+  generation, optional OpenRouter generation.
 - **Frontend:** Angular 18 with standalone components, Angular Material 18,
   RxJS, SCSS.
 - **Tests:** JUnit 5, Mockito, AssertJ, Testcontainers; Karma + Jasmine.
-- **Runtime:** Docker Compose, nginx, Mailpit.
+- **Runtime and monitoring:** Docker Compose, nginx, Caddy in production,
+  Mailpit, Prometheus and Grafana.
 
 ## Repository layout
 
@@ -136,11 +172,14 @@ pfa-backend/
   catalog-service/             Schools/programs catalog (see its README)
   profile-service/             Student profile and transcripts
   recommendation-service/      Questionnaire, scoring and recommendations (see its README)
+  coach-ia/                    FastAPI retrieval-augmented orientation coach
   tracking-service/            Scaffold
   eureka-service/              Service registry
   config-service/              Config server scaffold (not used yet)
 infra/postgres/init.sql        Creates the databases/users on first start
 infra/postgres/seed-catalog.sql Idempotent fictional demo data for the catalog
+deploy/                        Production Compose, Caddy, deployment scripts and monitoring config
+DEVOPS.md                      CI/CD, Azure deployment, security and monitoring guide
 e2e/                           End-to-end admin tests through the gateway (see its README)
 docker-compose.yml             Full local stack
 TASKS_catalog_consultation.md  Specification of the catalog module (RF6–RF10)
@@ -182,6 +221,7 @@ docker compose up -d --build
 | http://localhost:8082/swagger-ui.html | Catalog API docs |
 | http://localhost:8083/swagger-ui.html | Profile API docs |
 | http://localhost:8084/swagger-ui.html | Recommendation API docs |
+| http://localhost:8086/docs | Coach IA API docs |
 
 After `catalog-service` has started once (so Hibernate creates the schema), load
 the fictional demo catalog if needed:
@@ -233,6 +273,12 @@ cd pfa-backend/api-gateway          && ./mvnw spring-boot:run   # :8080
 `profile-service` reads JWTs from `AUTH_JWKS_URI` (default
 `http://localhost:8081/.well-known/jwks.json`).
 
+The local Compose stack starts Coach IA and Qdrant too. To get real coach
+answers, start Ollama on the host and install the configured embedding and chat
+models, or configure `LLM_PROVIDER=openrouter` and `OPENROUTER_API_KEY` in
+`pfa-backend/coach-ia/.env`. See the coach README for the full setup; the API
+health and docs pages can load even if an LLM is not configured.
+
 ## Configuration
 
 Docker Compose passes the main settings as environment variables; defaults live
@@ -247,6 +293,7 @@ in each service's `application.yml`.
 | `MAIL_HOST`, `MAIL_PORT`, `FRONTEND_URL` | auth config | Reset-email delivery and link target |
 | `AUTH_JWKS_URI` | auth/catalog/profile/recommendation config | Where resource servers fetch the JWKS public keys |
 | `SPRING_DATASOURCE_*` | Compose | Per-service database URL/credentials |
+| `LLM_PROVIDER`, `OPENROUTER_API_KEY`, `OLLAMA_*` | coach IA `.env` / Compose | Select and configure coach generation and embeddings |
 
 Development defaults (database passwords, `ddl-auto: update`, non-secure
 cookies) are for local use only; production needs secrets, HTTPS, and proper
@@ -377,16 +424,18 @@ The precise formulas, contract codes and configuration are documented in
 ## Tests
 
 ```bash
-cd frontend && npm test                 # Karma + Jasmine (headless Chrome)
-cd pfa-backend/auth-service && ./mvnw test
-cd pfa-backend/catalog-service && ./mvnw verify   # Testcontainers: Docker required
-cd pfa-backend/profile-service && ./mvnw test     # Testcontainers: Docker required
-cd pfa-backend/recommendation-service && ./mvnw test
+(cd frontend && npm test)                                  # Karma + Jasmine (headless Chrome)
+(cd pfa-backend/auth-service && ./mvnw test)
+(cd pfa-backend/catalog-service && ./mvnw verify)           # Testcontainers: Docker required
+(cd pfa-backend/profile-service && ./mvnw test)             # Testcontainers: Docker required
+(cd pfa-backend/recommendation-service && ./mvnw test)
+(cd pfa-backend/coach-ia && python -m pytest)
 ```
 
 CI (`.github/workflows/ci.yml`) discovers every backend module and the Angular
-frontend: it runs Maven `verify` for each backend service (PostgreSQL is started
-for database-backed tests) and runs Angular unit tests plus a production build.
+frontend, plus the Python coach service. It runs Maven `verify`, coach IA
+`pytest`, Angular unit tests and a production build. CI/CD, ZAP, Trivy and Azure
+deployment details are in [DEVOPS.md](DEVOPS.md).
 
 ### End-to-end administration (stack requise)
 

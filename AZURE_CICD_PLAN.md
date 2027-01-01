@@ -51,9 +51,9 @@ Repo-specific detection rules:
 - Exclude the stray root `pfa-backend/pom.xml` module (its `contextLoads` test
   fails with no datasource) and `config-service` (exists, not deployed by the
   production compose) from CI matrices and Dependabot.
-- The deployed images are the seven backend services (`api-gateway`,
+- The deployed images are the seven Spring services (`api-gateway`,
   `auth-service`, `catalog-service`, `profile-service`, `recommendation-service`,
-  `tracking-service`, `eureka-service`) plus `frontend`.
+  `tracking-service`, `eureka-service`), `coach-ia`, and `frontend`.
 - Delete the old `.github/workflows/catalog-service-ci.yml`: it uses unpinned
   `@v4` actions (zizmor will fail) and duplicates catalog CI.
 
@@ -574,9 +574,9 @@ esac
 
 ### 4.5 `.github/dependabot.yml`
 
-Covers the seven deployed Maven services, the frontend npm package, all eight
-deployed Dockerfiles, and GitHub Actions. Add `config-service` if it is ever
-deployed; the stray root `pfa-backend` module is intentionally excluded.
+The live Dependabot configuration checks GitHub Actions, Docker images in
+production Compose, and Coach IA Python dependencies. OSV-Scanner covers Maven,
+npm, and pip vulnerability checks in CI.
 
 ```yaml
 version: 2

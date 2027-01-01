@@ -286,7 +286,8 @@ and update `azurerm_federated_identity_credential.github_main.subject` to match.
    GHCR, pulls the images, creates missing databases, backs them up, starts the
    stack, then runs the smoke checks. A failed smoke test rolls back.
 
-If GHCR pulls fail, make sure the seven backend images and the `frontend` image
+If GHCR pulls fail, make sure the seven Spring service images, the `coach-ia`
+image and the `frontend` image
 exist under the commit SHA and that the **Deploy** workflow has `packages: read`
 access to them (package settings → visibility public also works for a public
 repo).
