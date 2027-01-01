@@ -1,7 +1,7 @@
 # Graph Report - pfa  (2027-01-01)
 
 ## Corpus Check
-- 455 files · ~219,928 words
+- 455 files · ~220,469 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 80 file(s) not represented in the graph (top: (none) 43, .properties 18, .cmd 9)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e38690b9`
+- Built from commit: `17da0b0d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

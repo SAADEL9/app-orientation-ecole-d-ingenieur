@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'feature/**', 'fix/**', 'chore/**']
 
 permissions:
   contents: read
@@ -16,6 +16,7 @@ jobs:
   # ---------------------------------------------------------------- discovery
   detect:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       java: ${{ steps.find.outputs.java }}
       angular: ${{ steps.find.outputs.angular }}
@@ -44,13 +45,14 @@ jobs:
           {
             echo "java=$(find_dirs pom.xml | to_json)"
             echo "angular=$(find_dirs angular.json | to_json)"
-            echo "python=$(find_dirs requirements.txt | to_json)"
+            echo "python=$( { find_dirs requirements.txt; find_dirs pyproject.toml; } | sort -u | to_json)"
             echo "docker=${docker:-[]}"
           } >> "$GITHUB_OUTPUT"
 
   # ----------------------------------------------------------- security gates
   secrets:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,6 +65,7 @@ jobs:
 
   workflow-security:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,6 +80,7 @@ jobs:
 
   sast:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -99,13 +103,24 @@ jobs:
         run: .github/scripts/install-tool.sh https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8 osv-scanner
       - name: Scan Maven, npm and pip lockfiles (blocks on CVSS >= 7)
         run: |
-          osv-scanner scan source --recursive --config=osv-scanner.toml --format json --output-file osv.json . || true
+          set +e
+          osv-scanner scan source --recursive --config=osv-scanner.toml --format json --output-file osv.json .
+          status=$?
+          set -e
+          # OSV-Scanner returns 1 when vulnerabilities are found. Other non-zero
+          # values indicate scanner/configuration failures and must fail CI.
+          if [ "$status" -gt 1 ]; then
+            echo "OSV-Scanner failed with exit code $status"
+            exit "$status"
+          fi
+          test -s osv.json || { echo "OSV-Scanner did not produce osv.json"; exit 1; }
           count=$(jq '[.results[]?.packages[]?.groups[]? | select((.max_severity // "0" | tonumber) >= 7)] | length' osv.json)
           echo "High/critical vulnerability groups: $count"
           test "$count" -eq 0
 
   docker-config:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -130,6 +145,7 @@ jobs:
     needs: detect
     if: needs.detect.outputs.java != '[]'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -191,6 +207,7 @@ jobs:
     needs: detect
     if: needs.detect.outputs.angular != '[]'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -235,7 +252,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt pytest
+      - name: Install project and test dependencies
+        run: |
+          if [ -f pyproject.toml ]; then
+            pip install '.[dev]'
+          else
+            pip install -r requirements.txt pytest
+          fi
       - run: python -m pytest
 
   # ------------------------------------------------------------------- images
@@ -243,6 +266,7 @@ jobs:
     needs: [detect, test-java, test-angular, test-python, secrets, workflow-security, dependencies, sast, docker-config]
     if: ${{ !failure() && !cancelled() && needs.detect.outputs.docker != '[]' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
       packages: write

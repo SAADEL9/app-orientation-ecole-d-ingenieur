@@ -1,6 +1,10 @@
-name: Deploy (manual)
+name: Deploy
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       image_tag:
@@ -10,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: deploy-production
@@ -17,18 +22,32 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
     permissions:
       contents: read
       packages: read
       id-token: write
+      actions: read
+    env:
+      TAG: ${{ github.event.workflow_run.head_sha || inputs.image_tag }}
     steps:
-      - name: Validate image_tag
+      - name: Validate deployment SHA
         env:
-          TAG: ${{ inputs.image_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "image_tag must be a full 40-character commit SHA"; exit 1; }
+          [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "Deployment SHA must be a full 40-character commit SHA"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$TAG&branch=main&status=success&per_page=100" > ci-runs.json
+            runs=$(jq --arg sha "$TAG" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .conclusion == "success")] | length' ci-runs.json)
+            [ "$runs" -gt 0 ] || { echo "No successful CI run on main found for $TAG"; exit 1; }
+          fi
 
       - name: Azure login
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
@@ -40,8 +59,13 @@ jobs:
       - name: Start VM if stopped
         env:
           RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          VM_NAME: ${{ vars.AZURE_VM_NAME }}
         run: |
-          vm=$(az vm list --resource-group "$RG" --query "[0].name" -o tsv)
+          if [ -n "$VM_NAME" ]; then
+            vm=$(az vm show --resource-group "$RG" --name "$VM_NAME" --query name -o tsv)
+          else
+            vm=$(az vm list --resource-group "$RG" --query "[0].name" -o tsv)
+          fi
           [ -n "$vm" ] || { echo "No VM found in resource group $RG"; exit 1; }
           power=$(az vm get-instance-view --resource-group "$RG" --name "$vm" \
             --query "instanceView.statuses[?starts_with(code,'PowerState/')].code | [0]" -o tsv)
@@ -70,7 +94,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.image_tag }}
+          ref: ${{ env.TAG }}
           persist-credentials: false
 
       - name: Configure SSH
@@ -107,7 +131,6 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VM_USER: ${{ secrets.VM_USER }}
           VM_HOST: ${{ vars.VM_HOST }}
-          TAG: ${{ inputs.image_tag }}
         run: |
           # shellcheck disable=SC2029  # TAG, GITHUB_ACTOR and VM_HOST are meant to expand locally
           printf '%s\n' "$GHCR_TOKEN" | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$VM_USER@$VM_HOST" \

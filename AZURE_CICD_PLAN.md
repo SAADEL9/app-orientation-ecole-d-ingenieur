@@ -1,16 +1,18 @@
 # Masari: CI/CD and security pipeline
 
-Status: **planned, not implemented yet** (revised December 2026). This replaces the
-earlier ACR-based plan. The workflows and gating logic below were reviewed against
-the repository; expect a round of adjustments on the first real run.
+Status: **implemented on `feature/devops`** (January 2027). This document records
+the design decisions; the workflows in `.github/workflows/` and
+`AZURE_TERRAFORM_DEPLOY.md` are the implementation source of truth.
+Sections below retain the original design review for history; where they differ
+from the live workflows, follow the workflow files and runbook.
 
 ## 1. Decisions
 
 | Topic | Choice | Why |
 |---|---|---|
 | Registry | GitHub Container Registry (GHCR) | No extra Azure login, and the student ACR free tier was not confirmed. The repo is public, so public packages are free; check package visibility. |
-| CI | One workflow, on every pull request and push to `main` | Same checks for everyone. |
-| Deploy | **Manual** workflow (`workflow_dispatch`) that can start and stop the VM | Auto-shutdown would make push-triggered deploys fail. |
+| CI | One workflow, on pull requests and pushes to `main`, `develop`, and topic branches | Same checks for everyone, including the DevOps branch. |
+| Deploy | Automatic after successful CI on `main`, plus manual redeploy for a SHA with successful main CI | VM starts on demand; production environment can require reviewers. |
 | Image tags | Full Git SHA only, never `latest` | Rollback means redeploying an older SHA. |
 | Actions | **Pinned to commit SHAs**, updated by Dependabot | Version tags can be moved by an attacker (Trivy action, March 2026). |
 | Tools | Downloaded with a pinned version **and SHA-256 check** | A tampered binary fails the build. |
@@ -31,14 +33,14 @@ pull request / push to main
  └─ images: build → Grype scan → (main only) push to GHCR with SBOM + provenance
           └─ ci-ok  (the single check to require in branch protection)
 
-Deploy (manual): start VM → copy files → backup DB → pull → up --wait
-   → smoke + security checks → automatic rollback on failure → optional VM deallocate
+Deploy (CI success on main): start VM → copy files → backup DB → pull → up --wait
+   → smoke + security checks → automatic rollback on failure
 
-DAST (weekly + manual): start the stack on a runner → OWASP ZAP baseline scan
+DAST (PR, main, weekly + manual): start the stack on a runner → OWASP ZAP baseline scan
 ```
 
-Folders are detected automatically: `pom.xml`, `angular.json`, `requirements.txt`
-and `Dockerfile`. One image is built per folder with a Dockerfile. The image name
+Folders are detected automatically: `pom.xml`, `angular.json`, `requirements.txt`,
+`pyproject.toml` and `Dockerfile`. One image is built per folder with a Dockerfile. The image name
 is the folder name, except the Angular app, which is always `frontend`. In
 production compose the image names are `${IMAGE_PREFIX}-<name>:<sha>`.
 

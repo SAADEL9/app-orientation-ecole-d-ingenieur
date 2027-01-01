@@ -67,7 +67,7 @@ infra/terraform/
 | Public IP | Standard SKU, static |
 | NIC + VM | Ubuntu 24.04 (`Canonical:ubuntu-24_04-lts:server:latest`), SSH key only, no password |
 | Auto-shutdown | `azurerm_dev_test_global_vm_shutdown_schedule` at `auto_shutdown_time` in `auto_shutdown_tz` |
-| Deploy identity | User-assigned managed identity `id-masari-prod-deploy`, GitHub OIDC federated credential for `main`, and **Network Contributor** on the resource group (used by the Deploy workflow to manage the temporary SSH rule) |
+| Deploy identity | User-assigned managed identity `id-masari-prod-deploy`, GitHub OIDC federated credential for the GitHub `production` environment, and narrowly scoped **Network Contributor** (NSG) plus **Virtual Machine Contributor** (VM) roles |
 
 `cloud-init` runs on first boot and:
 
@@ -229,35 +229,37 @@ and compare the fingerprint).
 
 ### Azure managed identity for the Deploy workflow
 
-Required: the workflow logs in to Azure to temporarily allow the runner's IP on
-port 22 in the NSG, then removes that rule. (Starting and stopping the VM stays
-manual: `az vm start` / `az vm deallocate`.)
+The production workflow uses OIDC to start the VM when needed and temporarily
+allow the runner's IP on port 22 in the NSG, then removes that rule. Automatic
+deploys run only after CI succeeds for a push to `main`; the manual workflow
+supports redeploying a previously validated SHA.
 
 Terraform creates a user-assigned managed identity (`id-masari-prod-deploy`) with
-a GitHub OIDC federated credential for `SAADEL9/app-orientation-ecole-d-ingenieur`
-branch `main`, and grants it **Network Contributor** on `rg-masari-prod`. This
-needs no Entra ID app-registration permissions (which student tenants often
-block).
+a GitHub OIDC federated credential for the `production` GitHub environment.
+It grants **Network Contributor** only on the VM's NSG and **Virtual Machine
+Contributor** only on the VM. This needs no Entra ID app-registration
+permissions (which student tenants often block).
 
 1. From `infra/terraform`, run `terraform apply`.
 2. Read `terraform output -raw deploy_client_id`.
 3. Add secrets `AZURE_CLIENT_ID` (the `deploy_client_id` output),
    `AZURE_TENANT_ID` (`az account show --query tenantId -o tsv`),
    `AZURE_SUBSCRIPTION_ID` (`az account show --query id -o tsv`), and variable
-   `AZURE_RESOURCE_GROUP` (`rg-masari-prod`).
+   `AZURE_RESOURCE_GROUP` (`rg-masari-prod`). Set `AZURE_VM_NAME` to the
+   Terraform `vm_name` output so the workflow starts the intended VM.
+4. Create the GitHub Actions environment named `production`. Add required
+   reviewers or a wait timer there if production approval is desired.
 
 If login fails with `AADSTS700213`, check the `subject claim` in the workflow log
 and update `azurerm_federated_identity_credential.github_main.subject` to match.
 
 ## 7. First deploy
 
-1. Push/merge to `main` and wait for **CI** to finish green. Copy the full
-   40-character commit SHA.
-2. Make sure the VM is running (auto-shutdown deallocates it at night):
-   `az vm start -g rg-masari-prod -n vm-masari-prod` if needed.
-3. Actions → **Deploy (manual)** → Run workflow with `image_tag` = the SHA from
-   step 1.
-4. The workflow opens port 22 in the NSG for the runner's IP (and removes the
+1. Push/merge to `main` and wait for **CI** to finish green. The deploy workflow
+   starts automatically using that exact commit SHA.
+2. To redeploy an older revision, Actions → **Deploy** → Run workflow with
+   `image_tag` set to a full SHA that has a successful CI run on `main`.
+3. The workflow opens port 22 in the NSG for the runner's IP (and removes the
    rule even on failure), copies `deploy/` files to `/opt/masari`, logs in to
    GHCR, pulls the images, creates missing databases, backs them up, starts the
    stack, then runs the smoke checks. A failed smoke test rolls back.
