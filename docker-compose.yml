@@ -153,6 +153,8 @@ services:
     build: pfa-backend/coach-ia
     ports:
       - "8086:8000"
+    env_file:
+      - pfa-backend/coach-ia/.env
     environment:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-gemma3:4b}
@@ -165,6 +167,9 @@ services:
       AUTH_JWKS_URI: ${AUTH_JWKS_URI:-http://auth-service:8081/.well-known/jwks.json}
       AUTH_ISSUER: ${AUTH_ISSUER:-orientation-auth}
       AUTH_ROLES_CLAIM: ${AUTH_ROLES_CLAIM:-roles}
+      RECOMMENDATION_SERVICE_URL: ${RECOMMENDATION_SERVICE_URL:-http://recommendation-service:8084}
+      RECOMMENDATION_TIMEOUT: ${RECOMMENDATION_TIMEOUT:-8}
+      RECOMMENDATION_TOP_N: ${RECOMMENDATION_TOP_N:-3}
       RAG_MIN_SCORE: ${RAG_MIN_SCORE:-0.5891}
       RAG_TOP_K: ${RAG_TOP_K:-5}
       RAG_CHUNK_SIZE: ${RAG_CHUNK_SIZE:-800}

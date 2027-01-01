@@ -22,6 +22,7 @@ import { fr } from '../i18n/fr';
         <nav class="links" [class.open]="open()" aria-label="Navigation principale" (click)="open.set(false)">
           <a routerLink="/catalogue/ecoles" routerLinkActive="active">Écoles</a>
           <a routerLink="/catalogue/filieres" routerLinkActive="active">Filières</a>
+          <a routerLink="/coach" routerLinkActive="active">Coach IA</a>
           @if (isAuthenticated && !isAdmin) {
             <a routerLink="/questionnaire" routerLinkActive="active">Questionnaire d’orientation</a>
             <a routerLink="/recommandations" routerLinkActive="active">Mes recommandations</a>

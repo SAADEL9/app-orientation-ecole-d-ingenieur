@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +21,12 @@ class Settings(BaseSettings):
     ollama_num_ctx: int = Field(default=8192, ge=512)
     ollama_request_timeout: float = 120.0
 
+    # Provider de génération. Les embeddings restent servis par Ollama.
+    llm_provider: Literal["ollama", "openrouter"] = "ollama"
+    openrouter_api_key: str | None = None
+    openrouter_model: str = "openrouter/auto"
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+
     # Qdrant
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
@@ -38,6 +45,11 @@ class Settings(BaseSettings):
     rag_chunk_size: int = Field(default=800, ge=100)
     rag_chunk_overlap: int = Field(default=100, ge=0)
     followup_user_turns: int = Field(default=2, ge=0, le=5)
+
+    # Recommandations personnalisées (recommendation-service)
+    recommendation_service_url: str = "http://localhost:8084"
+    recommendation_timeout: float = Field(default=8.0, gt=0)
+    recommendation_top_n: int = Field(default=3, ge=1, le=10)
 
     # Limites d'entrée
     max_history_messages: int = Field(default=6, ge=0, le=20)

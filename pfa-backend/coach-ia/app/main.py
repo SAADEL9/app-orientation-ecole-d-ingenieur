@@ -5,21 +5,29 @@ from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials
 
-from .auth import JwtVerifier, Principal, get_current_principal, require_admin
+from .auth import (
+    JwtVerifier,
+    Principal,
+    bearer_scheme,
+    get_current_principal,
+    require_admin,
+)
 from .config import Settings, get_settings
 from .embeddings import Embedder, OllamaEmbedder
 from .ingestion import (
     DocumentExtractionError,
     UnsupportedDocumentType,
 )
-from .llm import ChatLLM, OllamaChatLLM
+from .llm import ChatLLM, build_chat_llm
 from .rag import (
     ChatLimitError,
     CoachService,
     DocumentFields,
     DocumentNotFoundError,
 )
+from .recommendations import RecommendationProvider
 from .schemas import (
     ChatRequest,
     ImportResponse,
@@ -67,6 +75,7 @@ def create_app(
     embedder: Embedder | None = None,
     llm: ChatLLM | None = None,
     verifier: JwtVerifier | None = None,
+    recommendations: RecommendationProvider | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     store = store or QdrantVectorStore(
@@ -80,18 +89,19 @@ def create_app(
         model=settings.ollama_embed_model,
         request_timeout=settings.ollama_request_timeout,
     )
-    llm = llm or OllamaChatLLM(
-        base_url=settings.ollama_base_url,
-        model=settings.ollama_llm_model,
-        request_timeout=settings.ollama_request_timeout,
-        num_ctx=settings.ollama_num_ctx,
-    )
+    llm = llm or build_chat_llm(settings)
     verifier = verifier or JwtVerifier(
         jwks_uri=settings.auth_jwks_uri,
         issuer=settings.auth_issuer,
         roles_claim=settings.auth_roles_claim,
     )
-    coach = CoachService(settings=settings, store=store, embedder=embedder, llm=llm)
+    coach = CoachService(
+        settings=settings,
+        store=store,
+        embedder=embedder,
+        llm=llm,
+        recommendations=recommendations,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -220,10 +230,12 @@ def create_app(
         payload: ChatRequest,
         request: Request,
         _: Principal = Depends(get_current_principal),
+        credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     ) -> StreamingResponse:
         coach_: CoachService = get_coach(request)
+        access_token = credentials.credentials if credentials else None
         try:
-            plan = await coach_.prepare_chat(payload)
+            plan = await coach_.prepare_chat(payload, access_token=access_token)
         except ChatLimitError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         except Exception as exc:
