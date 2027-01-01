@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
 
 from app.config import Settings  # noqa: E402
 from app.embeddings import OllamaEmbedder  # noqa: E402
-from app.llm import OllamaChatLLM  # noqa: E402
+from app.llm import build_chat_llm  # noqa: E402
 from app.rag import CoachService, DocumentFields  # noqa: E402
 from app.schemas import ChatFilters, ChatHistoryMessage, ChatRequest  # noqa: E402
 from app.store import QdrantVectorStore  # noqa: E402
@@ -50,12 +50,7 @@ def build_service(settings: Settings) -> tuple[CoachService, AsyncQdrantClient]:
         model=settings.ollama_embed_model,
         request_timeout=settings.ollama_request_timeout,
     )
-    llm = OllamaChatLLM(
-        base_url=settings.ollama_base_url,
-        model=settings.ollama_llm_model,
-        request_timeout=settings.ollama_request_timeout,
-        num_ctx=settings.ollama_num_ctx,
-    )
+    llm = build_chat_llm(settings)
     return CoachService(settings=settings, store=store, embedder=embedder, llm=llm), client
 
 

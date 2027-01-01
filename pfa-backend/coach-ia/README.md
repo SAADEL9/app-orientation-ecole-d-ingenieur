@@ -3,8 +3,8 @@
 Service FastAPI du coach virtuel d'orientation pour les écoles d'ingénieurs
 marocaines. Il ingère des documents (PDF, Markdown, texte), les découpe en
 passages, calcule leurs embeddings **BGE-M3** via **Ollama**, les stocke dans
-**Qdrant** et répond en français en **streaming** à partir des seuls passages
-retrouvés, avec les sources utilisées.
+**Qdrant** et répond en français en **streaming** via Ollama ou OpenRouter à
+partir des seuls passages retrouvés, avec les sources utilisées.
 
 > Les documents d'exemple et d'évaluation dans `eval/fixtures/`, `tests/` et
 > `docs/` sont **fictifs** : aucune donnée réelle d'école n'est inventée.
@@ -31,15 +31,23 @@ Hors de ce lot (volontairement) :
 
 ## Démarrage avec Docker Compose
 
-Prérequis : Docker + Docker Compose, et [Ollama](https://ollama.com/) installé
-sur la machine hôte.
+Prérequis : Docker + Docker Compose. Ollama est requis pour les embeddings;
+il peut aussi générer les réponses. OpenRouter peut remplacer Ollama pour la
+génération si une clé API est configurée.
 
-1. Télécharger les modèles Ollama (une seule fois) :
+1. Télécharger les modèles Ollama (une seule fois; le modèle de chat est
+   nécessaire seulement si `LLM_PROVIDER=ollama`) :
    ```bash
    ollama pull bge-m3                  # embeddings BGE-M3
    ollama pull gemma3:4b               # ou tout autre modèle de chat
    ```
    Le nom du modèle de chat est configurable par `OLLAMA_LLM_MODEL`.
+
+   Si le fichier `pfa-backend/coach-ia/.env` n'existe pas encore, créez-le en
+   copiant `.env.example`. Compose charge ce fichier dans le conteneur du coach.
+   Pour utiliser OpenRouter à la place d'Ollama pour les réponses, configurez
+   `LLM_PROVIDER=openrouter` et `OPENROUTER_API_KEY` dans ce fichier. Le modèle
+   est configurable avec `OPENROUTER_MODEL`.
 
 2. Sur Linux, Ollama doit écouter sur une interface joignable depuis un
    conteneur. Par défaut il écoute sur `127.0.0.1`, ce qui empêche le conteneur
@@ -66,6 +74,12 @@ sur la machine hôte.
    OLLAMA_BASE_URL=http://192.168.1.10:11434 docker compose up -d coach-ia qdrant
    ```
 
+   Exemple de lancement avec OpenRouter après configuration du `.env` du
+   service (la clé reste côté serveur et ne doit jamais être exposée au frontend) :
+   ```bash
+   docker compose up -d --build coach-ia qdrant
+   ```
+
 4. Vérifier :
    - API : <http://localhost:8086/health>
    - OpenAPI/Swagger : <http://localhost:8086/docs>
@@ -78,9 +92,10 @@ requêtes authentifiées.
 
 ### Variables d'environnement
 
-Voir [`pfa-backend/coach-ia/.env.example`](./.env.example). Les variables
-principales sont surchargeables dans l'environnement de la machine ou dans un
-`.env` à la racine du dépôt lors de `docker compose up` :
+Compose charge les réglages du LLM depuis
+[`pfa-backend/coach-ia/.env.example`](./.env.example), à copier vers
+`pfa-backend/coach-ia/.env`. Les autres variables Compose peuvent être
+surchargées dans l'environnement de la machine ou dans un `.env` à la racine :
 
 | Variable | Défaut | Rôle |
 |---|---|---|
@@ -88,6 +103,10 @@ principales sont surchargeables dans l'environnement de la machine ou dans un
 | `OLLAMA_LLM_MODEL` | `gemma3:4b` | Modèle de chat Ollama |
 | `OLLAMA_EMBED_MODEL` | `bge-m3` | Modèle d'embeddings |
 | `OLLAMA_NUM_CTX` | `8192` | Fenêtre de contexte du LLM (réduit la mémoire CPU) |
+| `LLM_PROVIDER` | `ollama` | Provider de génération : `ollama` ou `openrouter` |
+| `OPENROUTER_API_KEY` | — | Clé API OpenRouter (requise avec `LLM_PROVIDER=openrouter`) |
+| `OPENROUTER_MODEL` | `openrouter/auto` | Identifiant de modèle OpenRouter |
+| `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | URL de l'API OpenRouter |
 | `QDRANT_URL` | `http://localhost:6333` (Compose : `http://qdrant:6333`) | Qdrant |
 | `AUTH_JWKS_URI` | `http://localhost:8081/.well-known/jwks.json` | JWKS RS256 de l'auth-service |
 | `AUTH_ISSUER` | `orientation-auth` | Émetteur JWT exigé |
@@ -298,7 +317,7 @@ pfa-backend/coach-ia/
     prompts.py      # prompt système, avertissement, refus, détection de refus
     ingestion.py    # extraction PDF/MD/TXT, découpage LlamaIndex
     embeddings.py   # OllamaEmbedding (BGE-M3)
-    llm.py          # OllamaChatLLM (streaming LlamaIndex)
+    llm.py          # providers Ollama et OpenRouter (streaming SSE)
     store.py        # Qdrant (passages + registre documents)
     rag.py          # import, réindexation, retrieval, streaming
   tests/            # pytest (Qdrant mémoire, faux embedder/LLM, RSA généré)

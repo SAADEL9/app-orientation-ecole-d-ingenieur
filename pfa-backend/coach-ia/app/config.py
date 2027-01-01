@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +20,12 @@ class Settings(BaseSettings):
     ollama_embed_model: str = "bge-m3"
     ollama_num_ctx: int = Field(default=8192, ge=512)
     ollama_request_timeout: float = 120.0
+
+    # Provider de génération. Les embeddings restent servis par Ollama.
+    llm_provider: Literal["ollama", "openrouter"] = "ollama"
+    openrouter_api_key: str | None = None
+    openrouter_model: str = "openrouter/auto"
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
 
     # Qdrant
     qdrant_url: str = "http://localhost:6333"

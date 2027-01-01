@@ -153,6 +153,8 @@ services:
     build: pfa-backend/coach-ia
     ports:
       - "8086:8000"
+    env_file:
+      - pfa-backend/coach-ia/.env
     environment:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-gemma3:4b}

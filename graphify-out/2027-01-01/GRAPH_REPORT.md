@@ -1,17 +1,17 @@
 # Graph Report - pfa  (2027-01-01)
 
 ## Corpus Check
-- 455 files · ~219,379 words
+- 455 files · ~219,507 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 80 file(s) not represented in the graph (top: (none) 43, .properties 18, .cmd 9)
 
 ## Summary
-- 3933 nodes · 12140 edges · 186 communities (113 shown, 73 thin omitted)
+- 3935 nodes · 12145 edges · 179 communities (111 shown, 68 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 866 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fca360cf`
+- Built from commit: `e38690b9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -36,11 +36,11 @@
 - VilleCode
 - @angular/core
 - AdminEcolesComponent
-- org.springframework.security.oauth2.jwt.Jwt
+- UserDto
 - Filiere.java
 - 4. Files to add when implementing
 - SecurityConfig
-- EcoleControllerTest.java
+- assertthat
 - Masari – Page d'accueil (Angular 18)
 - io.swagger.v3.oas.annotations.Operation
 - AGENTS.md
@@ -52,56 +52,56 @@
 - com.micro.service:profile-service
 - com.micro.service:recommendation-service
 - com.micro.service:tracking-service
-- .construire
+- .calculer
 - QuestionnaireComponent
-- RefreshToken
-- AbstractPostgresTest
+- User
+- catalogservice/support/DockerDisponibleCondition.java
 - AuthService
 - AdminFiliereDetailComponent
 - org.junit.jupiter.api.Test
-- .depart
+- .construire
 - API
 - ReleveNotesService
-- rag.py
-- TypeEvaluation
+- .prepare_chat
+- ReponsesQuestionnaire
 - eval_utils.py
 - lombok.RequiredArgsConstructor
 - TASKS – Consultation du catalogue (RF6 à RF10) – `catalog-service`
 - chatbot.component.ts
 - dependencies
-- ReleveNotesService.java
-- main.py
+- Journal des étapes franchies
+- rag.py
 - StudentProfileComponent
 - tsconfig.spec.json
-- Journal des étapes franchies
+- AdminCatalogueService
 - .depuis
-- recommendation.models.ts
+- recommendation-testing.ts
 - .ecole
 - karma.conf.js
 - admin-documents.component.ts
 - student-transcripts.component.ts
 - org.springframework.context.annotation.Bean
-- 5. Contrats d'API
-- FiliereAdminControllerTest
-- Ponderation
+- create_app
+- RecommendationClient
+- QuestionnaireService
 - FeignConfigTest
-- test_access_control.py
-- RecommandationControllerTest.java
+- test_health_docs.py
+- AuthControllerAdminTest.java
 - Plan de réalisation du frontend catalogue Masari
 - com.fasterxml.jackson.annotation.JsonCreator
 - org.springframework.http.ProblemDetail
 - .findWithFilieresById
 - org.springframework.transaction.annotation.Transactional
-- CatalogParcoursIntegrationTest.java
+- CatalogTestData.java
 - ClientsContratTest
 - TokenService.java
 - admin_e2e.py
 - UserAdminServiceTest
 - TokenServiceTest.java
-- EcoleIngenieur
+- EcoleAdminControllerTest
 - RegisterComponent
 - QdrantVectorStore
-- Filiere
+- EcoleIngenieur
 - Coach IA — service RAG (Masari)
 - 5. Coach IA
 - 8. Infrastructure et qualité
@@ -123,7 +123,7 @@
 - coach-ia
 - MoteurRecommandationTest
 - RecommendationListComponent
-- FormationAdminService.java
+- FormationAdminServiceTest
 - AdminStatistiquesComponent
 - RecommandationServiceTest
 - RecommandationControllerTest
@@ -137,48 +137,44 @@
 - UserRepository
 - QuestionnaireControllerTest
 - PointsAttentionEvaluatorTest
-- User
+- MetierCode
 - NavbarComponent
-- list
+- RecommandationControllerTest.java
 - GenerateurExplication
 - EcoleControllerTest
-- uuid
+- QuestionnaireControllerTest.java
 - Masari — Engineering school orientation platform
 - Azure deployment with Terraform — runbook
 - CoherenceQuestionnaire
-- FiliereControllerTest
-- CatalogueClient
+- devDependencies
+- CatalogueIndisponibleException
 - recommendation-list.component.ts
 - conftest.py
 - WeightPanelComponent
 - 7. Découpage pas à pas
-- ReponsesQuestionnaireTest
+- .reponsesValides
 - ReleveNotesController.java
-- Administration — US30, US33, US34
-- NiveauBac
+- ProblemDetail
+- .calculer
+- list
 - FormationAdminControllerTest
-- AdminCatalogueIntegrationTest
-- map
+- recommendation-service
+- ParametreInvalideException
 - CatalogComparisonComponent
 - smoke-test.sh script
-- ProblemDetail
+- IdentiteJwtTest
 - ProfileControllerTest
-- RecommandationService
 - Tests E2E
 - CatalogDetailComponent
 - .creer
 - StudentProfileService
 - .rechercher
-- Features
-- RecommendationApiError
+- recommendation.models.ts
 - ErreurMetierException
-- ReleveNotes
 - PasswordResetMailer
 - 9. Étapes
-- 4. Parcours et écrans
-- GoogleSignInButtonComponent
-- ProfileParcoursIntegrationTest
-- 5. Contrat d'API (base : `/catalog`)
+- google-sign-in-button.component.ts
+- SecurityConfigTest
 - Administration des utilisateurs (US33)
 
 ## God Nodes (most connected - your core abstractions)
@@ -208,18 +204,18 @@
 ## Import Cycles
 - None detected.
 
-## Communities (186 total, 73 thin omitted)
+## Communities (179 total, 68 thin omitted)
 
 ### Community 0 - "chat"
-Cohesion: 0.14
-Nodes (30): RecommendationClient, RecommendationResult, chat(), import_document(), parse_sse(), sse_sources(), stream_text(), test_system_prompt_rules_and_document_injection_containment() (+22 more)
+Cohesion: 0.12
+Nodes (36): RecommendationResult, chat(), import_document(), parse_sse(), reindex_document(), sse_sources(), stream_text(), auth() (+28 more)
 
 ### Community 1 - "CoachService"
 Cohesion: 0.11
 Nodes (10): content_hash(), DocumentExtractionError, extract_text(), normalize_filter_value(), split_passages(), _split_sentences(), UnsupportedDocumentType, CoachService (+2 more)
 
 ### Community 2 - "PasswordResetService"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (3): PasswordResetTokenRepository, PasswordResetService, PasswordResetServiceTest
 
 ### Community 3 - "AuthController"
@@ -259,24 +255,24 @@ Cohesion: 0.25
 Nodes (7): compilerOptions, outDir, types, extends, files, include, ./tsconfig.json
 
 ### Community 20 - "VilleCode"
-Cohesion: 0.08
-Nodes (15): VilleCode, AGADIR, CASABLANCA, EL_JADIDA, FES, KENITRA, MARRAKECH, MEKNES (+7 more)
+Cohesion: 0.12
+Nodes (13): VilleCode, AGADIR, CASABLANCA, EL_JADIDA, FES, KENITRA, MARRAKECH, MEKNES (+5 more)
 
 ### Community 21 - "@angular/core"
-Cohesion: 0.06
-Nodes (30): AppComponent, DashboardTestComponent, routes, authInterceptor(), AuthResponse, GoogleConfig, UtilisateursQuery, ForgotPasswordComponent (+22 more)
+Cohesion: 0.05
+Nodes (35): 6. Structure Angular suggérée, ADMIN_ROUTES, AppComponent, DashboardTestComponent, routes, adminGuard(), authGuard(), EtatAuth (+27 more)
 
 ### Community 22 - "AdminEcolesComponent"
 Cohesion: 0.12
 Nodes (10): EcoleAdmin, EcoleAdminRequest, AdminEcolesComponent, FormulaireEcole, formulaireVide(), creer(), page(), saisir() (+2 more)
 
-### Community 23 - "org.springframework.security.oauth2.jwt.Jwt"
-Cohesion: 0.12
-Nodes (4): StatutRequest, ReleveNotesController, ReleveNotesDto, IdentiteJwtTest
+### Community 23 - "UserDto"
+Cohesion: 0.20
+Nodes (3): UserDto, AuthResponse, StatutRequest
 
 ### Community 30 - "Filiere.java"
-Cohesion: 0.17
-Nodes (3): CritereAdmission, StudentProfile, PonderationUtilisateur
+Cohesion: 0.16
+Nodes (5): CritereAdmission, Formation, CritereAdmissionRepository, StudentProfile, PonderationUtilisateur
 
 ### Community 31 - "4. Files to add when implementing"
 Cohesion: 0.08
@@ -286,37 +282,29 @@ Nodes (23): 1. Decisions, 2. How it runs, 3. Security tests, 4.10 `deploy/smoke-
 Cohesion: 0.18
 Nodes (4): SecurityConfig, SecurityConfig, SecurityConfig, SecurityConfig
 
-### Community 33 - "EcoleControllerTest.java"
-Cohesion: 0.12
-Nodes (13): CatalogueFilter, ComparaisonEcolesResponse, ComparaisonFilieresResponse, EcoleDetail, EcoleResume, FiliereAvecFormations, FiliereDetail, FiliereResume (+5 more)
+### Community 33 - "assertthat"
+Cohesion: 0.15
+Nodes (9): StatistiquesServiceTest, CatalogueFilter, ComparaisonEcolesResponse, EcoleDetail, EcoleResume, StatutEcole, PRIVE, PUBLIC (+1 more)
 
 ### Community 34 - "Masari – Page d'accueil (Angular 18)"
 Cohesion: 0.40
 Nodes (4): Connexion Google, Lancer le projet, Masari – Page d'accueil (Angular 18), Structure
 
 ### Community 35 - "io.swagger.v3.oas.annotations.Operation"
-Cohesion: 0.18
-Nodes (3): EcoleController, FiliereController, Étape 3 : lecture, RF6, RF8, RF9
+Cohesion: 0.12
+Nodes (4): SecurityTestAdminController, ReleveNotesController, PonderationController, QuestionnaireController
 
 ### Community 37 - "3. Découpage pas à pas"
-Cohesion: 0.20
-Nodes (10): 3. Découpage pas à pas, Étape 0 — Cadrage, validation du plan et branche de travail, Étape 10 — US34 frontend : tableau de bord statistiques, Étape 11 — Intégration de bout en bout, documentation et CI, Étape 12 — Durcissement, revue finale et clôture, Étape 1 — Socle sécurité de `catalog-service`, Étape 2 — US30 backend : CRUD écoles, Étape 5 — US30 frontend : filières, formations et admissions (+2 more)
-
-### Community 45 - ".construire"
-Cohesion: 0.34
-Nodes (5): Contrat questionnaire — version 2, Contraintes, ReponsesTestBuilder, 2. Contrat canonique du questionnaire, Étape 2 — Questionnaire typé et versionné (socle US15)
+Cohesion: 0.22
+Nodes (9): 3. Découpage pas à pas, Étape 0 — Cadrage, validation du plan et branche de travail, Étape 10 — US34 frontend : tableau de bord statistiques, Étape 11 — Intégration de bout en bout, documentation et CI, Étape 12 — Durcissement, revue finale et clôture, Étape 1 — Socle sécurité de `catalog-service`, Étape 5 — US30 frontend : filières, formations et admissions, Étape 7 — US33 frontend : écran utilisateurs et rôles (+1 more)
 
 ### Community 46 - "QuestionnaireComponent"
 Cohesion: 0.07
 Nodes (21): minArrayLength(), QuestionnaireComponent, ACTIVITES, ALTERNANCES, APRES_DIPLOME, BUDGETS, DOMAINES, MATIERES (+13 more)
 
-### Community 47 - "RefreshToken"
-Cohesion: 0.23
-Nodes (4): RefreshToken, AccessTokenTests, RefreshTokenTests, TokenServiceTest
-
-### Community 48 - "AbstractPostgresTest"
+### Community 47 - "User"
 Cohesion: 0.14
-Nodes (4): DockerDisponibleCondition, ProfileServiceApplicationTests, AbstractPostgresTest, DockerDisponibleCondition
+Nodes (7): RefreshToken, User, RefreshTokenRepository, TokenService, AccessTokenTests, RefreshTokenTests, TokenServiceTest
 
 ### Community 49 - "AuthService"
 Cohesion: 0.05
@@ -327,72 +315,72 @@ Cohesion: 0.04
 Nodes (41): CritereAdmissionAdminRequest, FiliereAdmin, FiliereAdminDetail, FiliereAdminRequest, FormationAdmin, FormationAdminRequest, ecole(), ChampErreur (+33 more)
 
 ### Community 51 - "org.junit.jupiter.api.Test"
-Cohesion: 0.04
-Nodes (13): ApiGatewayApplicationTests, AuthServiceApplicationTests, SecurityConfigTest, CatalogParcoursIntegrationTest, EcoleAdminControllerTest, GlobalExceptionHandlerTest, ConfigServiceApplicationTests, EurekaServiceApplicationTests (+5 more)
+Cohesion: 0.05
+Nodes (12): ApiGatewayApplicationTests, AuthServiceApplicationTests, SecurityConfigTest, CatalogParcoursIntegrationTest, FiliereAdminControllerTest, GlobalExceptionHandlerTest, ConfigServiceApplicationTests, EurekaServiceApplicationTests (+4 more)
 
-### Community 52 - ".depart"
-Cohesion: 0.19
-Nodes (5): Resultat, SousScoreDomaine, Domaine, Objectifs, 3.2 Sous-scores (0–100)
+### Community 52 - ".construire"
+Cohesion: 0.21
+Nodes (6): Contrat questionnaire — version 2, Domaine, Objectifs, ReponsesTestBuilder, 2. Contrat canonique du questionnaire, 3.2 Sous-scores (0–100)
 
 ### Community 53 - "API"
 Cohesion: 0.12
 Nodes (16): Administration (US30, US34), API, catalog-service, Comparaison (RF10), Configuration, Documentation interactive, Données de démonstration, Démarrage local (+8 more)
 
 ### Community 54 - "ReleveNotesService"
-Cohesion: 0.22
-Nodes (5): CatalogueBacService, FiliereBacDto, MatiereBacDto, NoteMatiere, ReleveNotesService
-
-### Community 55 - "rag.py"
 Cohesion: 0.05
-Nodes (30): Embedder, ChatLLM, LLMMessage, build_refusal(), build_system_prompt(), _format_list(), _format_number(), format_passages() (+22 more)
+Nodes (35): CatalogueBacProperties, FiliereProperties, MatiereProperties, CatalogueBacService, CategorieMatiere, EDUCATION_ISLAMIQUE, EPS, INFORMATIQUE (+27 more)
 
-### Community 56 - "TypeEvaluation"
-Cohesion: 0.22
-Nodes (6): TypeEvaluation, CONTROLE_CONTINU, EXAMEN_NATIONAL, EXAMEN_REGIONAL, NoteMatiereRequest, ReleveNotesRequest
+### Community 55 - ".prepare_chat"
+Cohesion: 0.07
+Nodes (25): LLMMessage, build_refusal(), build_system_prompt(), _format_list(), _format_number(), format_passages(), format_recommendation_answer(), is_refusal_answer() (+17 more)
+
+### Community 56 - "ReponsesQuestionnaire"
+Cohesion: 0.12
+Nodes (10): ReponsesQuestionnaire, Gravite, ATTENTION, BLOQUANT, INFO, PointAttention, PointsAttentionEvaluator, Resultat (+2 more)
 
 ### Community 57 - "eval_utils.py"
-Cohesion: 0.11
-Nodes (23): get_settings(), Settings, build_retrieval_query(), ChatFilters, ChatHistoryMessage, ChatRequest, DocumentInfo, ImportResponse (+15 more)
+Cohesion: 0.12
+Nodes (20): get_settings(), Settings, build_retrieval_query(), ChatFilters, ChatHistoryMessage, ChatRequest, evaluate_threshold(), main() (+12 more)
 
 ### Community 58 - "lombok.RequiredArgsConstructor"
-Cohesion: 0.27
-Nodes (13): StatistiquesController, EcoleAdminController, FiliereAdminController, FormationAdminController, StatistiquesCatalogueController, SecurityTestAdminController, CatalogueBacController, ProfileController (+5 more)
+Cohesion: 0.19
+Nodes (14): StatistiquesController, EcoleAdminController, EcoleController, FiliereAdminController, FiliereController, FormationAdminController, StatistiquesCatalogueController, SecurityTestPublicController (+6 more)
 
 ### Community 59 - "TASKS – Consultation du catalogue (RF6 à RF10) – `catalog-service`"
-Cohesion: 0.18
-Nodes (8): 10. Hypothèses à valider avec l'équipe, 1. Contexte, 2. Exigences à réaliser, 3. Règles de travail (obligatoires), 4. Modèle de données (déjà créé : lis le code, ne le recrée pas), 6. Bonnes pratiques à respecter, 8. Hors périmètre (ne pas faire), TASKS – Consultation du catalogue (RF6 à RF10) – `catalog-service`
+Cohesion: 0.12
+Nodes (14): 10. Hypothèses à valider avec l'équipe, 1. Contexte, 2. Exigences à réaliser, 3. Règles de travail (obligatoires), 4. Modèle de données (déjà créé : lis le code, ne le recrée pas), 5. Contrat d'API (base : `/catalog`), 6. Bonnes pratiques à respecter, 8. Hors périmètre (ne pas faire) (+6 more)
 
 ### Community 60 - "chatbot.component.ts"
 Cohesion: 0.09
 Nodes (15): ChatbotComponent, ChatMessage, CoachAnswerPipe, escapeHtml(), ESCAPES, formatCoachAnswer(), inline(), buildHistory() (+7 more)
 
 ### Community 61 - "dependencies"
-Cohesion: 0.08
-Nodes (24): dependencies, @angular/animations, @angular/cdk, @angular/common, @angular/compiler, @angular/core, @angular/forms, @angular/material (+16 more)
+Cohesion: 0.15
+Nodes (13): dependencies, @angular/animations, @angular/cdk, @angular/common, @angular/compiler, @angular/core, @angular/forms, @angular/material (+5 more)
 
-### Community 62 - "ReleveNotesService.java"
-Cohesion: 0.09
-Nodes (16): CategorieMatiere, EDUCATION_ISLAMIQUE, EPS, INFORMATIQUE, LANGUES, MATHEMATIQUES, PHYSIQUE_CHIMIE, SCIENCES_AGRONOMIQUES (+8 more)
+### Community 62 - "Journal des étapes franchies"
+Cohesion: 0.18
+Nodes (7): StatistiquesRecommandationDto, PonderationUtilisateurRepository, QuestionnaireSubmissionRepository, StatistiquesService, StatistiquesControllerTest, StatistiquesServiceTest, Journal des étapes franchies
 
-### Community 63 - "main.py"
-Cohesion: 0.06
-Nodes (19): AuthError, get_current_principal(), get_verifier(), JwtVerifier, Principal, require_admin(), OllamaEmbedder, OllamaChatLLM (+11 more)
+### Community 63 - "rag.py"
+Cohesion: 0.07
+Nodes (14): AuthError, get_current_principal(), get_verifier(), JwtVerifier, Principal, require_admin(), Embedder, ChatLLM (+6 more)
 
 ### Community 65 - "tsconfig.spec.json"
 Cohesion: 0.25
 Nodes (7): compilerOptions, outDir, types, extends, files, include, ./tsconfig.json
 
-### Community 66 - "Journal des étapes franchies"
-Cohesion: 0.06
-Nodes (15): 6. Structure Angular suggérée, AdminCatalogueService, ADMIN_ROUTES, AdminShellComponent, EnfantTestComponent, HoteTestComponent, adminGuard(), authGuard() (+7 more)
+### Community 66 - "AdminCatalogueService"
+Cohesion: 0.09
+Nodes (5): AdminCatalogueService, AdminShellComponent, EnfantTestComponent, HoteTestComponent, Étape 4 — US30 frontend : shell admin et écran écoles
 
-### Community 68 - "recommendation.models.ts"
-Cohesion: 0.14
-Nodes (22): RFC-9457, CODE_QUESTIONNAIRE_ABSENT, ConditionsAcces, CritereNonEvaluable, CritereScore, DerniereSoumission, EcoleRecommandee, FormationRecommandee (+14 more)
+### Community 68 - "recommendation-testing.ts"
+Cohesion: 0.20
+Nodes (13): conditionsAcces(), critereNonEvaluable(), critereScore(), derniereSoumission(), ecoleRecommandee(), formationRecommandee(), pointAttention(), ponderation() (+5 more)
 
 ### Community 69 - ".ecole"
-Cohesion: 0.10
-Nodes (6): EcoleMapperTest, FiliereMapperTest, ComparaisonServiceTest, FiliereServiceTest, CatalogTestData, Étape 3 — US30 backend : filières, formations et critères d'admission
+Cohesion: 0.08
+Nodes (7): ComparaisonInvalideException, ComparaisonService, EcoleMapperTest, FiliereMapperTest, ComparaisonServiceTest, FiliereServiceTest, CatalogTestData
 
 ### Community 70 - "karma.conf.js"
 Cohesion: 0.29
@@ -406,69 +394,65 @@ Nodes (4): AdminDocumentsComponent, AdminRagService, DocumentRag, DocumentRagUpl
 Cohesion: 0.16
 Nodes (10): FiliereBac, MatiereBac, NiveauBac, NoteMatiere, ReleveNotesService, ResumeAcademique, TypeEvaluation, ANNEES (+2 more)
 
-### Community 79 - "org.springframework.context.annotation.Bean"
-Cohesion: 0.24
-Nodes (3): CatalogueClientFallbackFactory, ProfilClientFallbackFactory, ResilienceConfig
+### Community 80 - "create_app"
+Cohesion: 0.12
+Nodes (11): OllamaEmbedder, OllamaChatLLM, create_app(), chat(), event_stream(), get_coach(), import_document(), reindex_document() (+3 more)
 
-### Community 80 - "5. Contrats d'API"
-Cohesion: 0.40
-Nodes (5): 5.1 Existant, à faire évoluer, 5.2 Pondérations (US17), 5.3 Classement (US14 / US15 / US16), 5.4 Erreurs, 5. Contrats d'API
+### Community 81 - "RecommendationClient"
+Cohesion: 0.13
+Nodes (7): QuestionnaireAbsentError, RecommendationAccessError, RecommendationClient, RecommendationUnavailableError, test_recommendation_client_maps_errors(), test_recommendation_client_maps_responses_and_forwards_token(), handler()
 
-### Community 82 - "Ponderation"
-Cohesion: 0.20
-Nodes (3): PoidsEffectifs, Ponderation, PonderationTest
+### Community 82 - "QuestionnaireService"
+Cohesion: 0.25
+Nodes (3): QuestionnaireSubmission, QuestionnaireService, QuestionnaireServiceTest
 
-### Community 84 - "test_access_control.py"
-Cohesion: 0.17
-Nodes (11): reindex_document(), auth(), test_admin_endpoints_require_admin_role(), test_chat_requires_authenticated_user(), test_invalid_tokens_rejected_on_admin_endpoints(), test_rs256_signature_expiry_issuer_and_algorithm_checks(), test_health_and_openapi_docs_available(), test_reindex_failure_keeps_previous_version() (+3 more)
+### Community 83 - "FeignConfigTest"
+Cohesion: 0.26
+Nodes (3): Configuration, FeignConfig, FeignConfigTest
 
-### Community 85 - "RecommandationControllerTest.java"
-Cohesion: 0.15
-Nodes (5): StatistiquesControllerTest, SecurityConfigTest, StatistiquesCatalogueControllerTest, StatistiquesCatalogueIntegrationTest, StatistiquesControllerTest
+### Community 85 - "AuthControllerAdminTest.java"
+Cohesion: 0.12
+Nodes (10): AdminCatalogueIntegrationTest, CatalogServiceApplicationTests, StatistiquesCatalogueControllerTest, StatistiquesCatalogueIntegrationTest, StudentProfileRepository, ProfileParcoursIntegrationTest, ProfileServiceApplicationTests, ReleveNotesParcoursIntegrationTest (+2 more)
 
 ### Community 86 - "Plan de réalisation du frontend catalogue Masari"
-Cohesion: 0.12
-Nodes (16): 1. Objectif, 2. Etat actuel du projet, 3. Alignement avec le design existant, 5. Contrat d'intégration API, 7. Critères d'acceptation frontend, 8. Ordre conseillé d'implémentation, 9. Références du dépôt, A réaliser côté frontend (+8 more)
+Cohesion: 0.09
+Nodes (22): 1. Objectif, 2. Etat actuel du projet, 3. Alignement avec le design existant, 4. Parcours et écrans, 5. Contrat d'intégration API, 7. Critères d'acceptation frontend, 8. Ordre conseillé d'implémentation, 9. Références du dépôt (+14 more)
 
 ### Community 87 - "com.fasterxml.jackson.annotation.JsonCreator"
-Cohesion: 0.03
-Nodes (55): ActiviteCode, ANALYSER, CONSTRUIRE, EXPERIMENTER, ORGANISER, PROGRAMMER, AlternanceCode, NON (+47 more)
+Cohesion: 0.04
+Nodes (35): ActiviteCode, ANALYSER, CONSTRUIRE, EXPERIMENTER, ORGANISER, PROGRAMMER, AlternanceCode, NON (+27 more)
 
 ### Community 88 - "org.springframework.http.ProblemDetail"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (3): AuthExceptionHandler, GlobalExceptionHandler, GlobalExceptionHandler
 
 ### Community 89 - ".findWithFilieresById"
-Cohesion: 0.18
-Nodes (4): EcoleAdminRequest, ConflitCatalogueException, EcoleAdminService, EcoleAdminServiceTest
+Cohesion: 0.22
+Nodes (3): EcoleAdminRequest, EcoleAdminService, EcoleAdminServiceTest
 
 ### Community 90 - "org.springframework.transaction.annotation.Transactional"
-Cohesion: 0.14
-Nodes (10): EcoleRepository, RepartitionVille, FiliereRepository, RepartitionDomaine, ComparaisonService, EcoleService, FiliereService, StatistiquesCatalogueService (+2 more)
+Cohesion: 0.08
+Nodes (16): FiliereAdminRequest, RepartitionDomaine, RepartitionVille, StatistiquesCatalogueDto, ConflitCatalogueException, DemandeInvalideException, EcoleRepository, RepartitionVille (+8 more)
 
-### Community 91 - "CatalogParcoursIntegrationTest.java"
-Cohesion: 0.15
-Nodes (6): PageableFactory, ParametreInvalideException, CatalogServiceApplicationTests, EcoleRepositoryTest, FiliereRepositoryTest, AbstractPostgresTest
+### Community 91 - "CatalogTestData.java"
+Cohesion: 0.19
+Nodes (3): EcoleRepositoryTest, FiliereRepositoryTest, AbstractPostgresTest
 
 ### Community 94 - "admin_e2e.py"
 Cohesion: 0.09
 Nodes (10): ClientApi, code_probleme(), corps_route(), est_date_iso(), main(), parser_arguments(), prefixes_docker(), psql() (+2 more)
 
 ### Community 95 - "UserAdminServiceTest"
-Cohesion: 0.14
-Nodes (5): UserDto, AuthResponse, UserAdminService, Executable, UserAdminServiceTest
+Cohesion: 0.18
+Nodes (3): UserAdminService, Executable, UserAdminServiceTest
 
 ### Community 96 - "TokenServiceTest.java"
 Cohesion: 0.14
 Nodes (3): JwtConfig, RsaKeyProperties, JwksController
 
-### Community 97 - "EcoleIngenieur"
-Cohesion: 0.23
-Nodes (3): EcoleIngenieur, EcoleSpecifications, EcoleSpecificationsTest
-
-### Community 100 - "Filiere"
-Cohesion: 0.16
-Nodes (4): Filiere, FiliereMapper, FiliereSpecifications, FiliereSpecificationsTest
+### Community 100 - "EcoleIngenieur"
+Cohesion: 0.08
+Nodes (9): EcoleIngenieur, Filiere, FiliereService, EcoleSpecifications, FiliereSpecifications, FiliereControllerTest, EcoleSpecificationsTest, FiliereSpecificationsTest (+1 more)
 
 ### Community 101 - "Coach IA — service RAG (Masari)"
 Cohesion: 0.12
@@ -511,8 +495,8 @@ Cohesion: 0.11
 Nodes (6): Resultat, SousScoreAcademique, Couverture, FamillesFortes, Seuil, SousScoreAcademiqueTest
 
 ### Community 112 - "DomaineFiliere"
-Cohesion: 0.11
-Nodes (15): FiliereAdminRequest, DomaineFiliere, BIOMEDICAL, CYBER, DATA, DEV, ELECTRIQUE, ENERGIE (+7 more)
+Cohesion: 0.08
+Nodes (20): ComparaisonFilieresResponse, CritereAdmissionDto, FiliereAvecFormations, FiliereDetail, FiliereResume, FormationDto, DomaineFiliere, BIOMEDICAL (+12 more)
 
 ### Community 113 - "1. Comptes et accès"
 Cohesion: 0.40
@@ -536,26 +520,26 @@ Nodes (4): Resultat, SousScoreAlternance, Alternance, SousScoresTest
 
 ### Community 123 - "MoteurRecommandationTest"
 Cohesion: 0.12
-Nodes (9): CritereScore, CritereNonEvaluable, MoteurRecommandation, ScoreFiliere, MoteurRecommandationTest, 1.1 Où vit la logique, 1.2 Décisions structurantes (et pourquoi), 1. Décisions d'architecture (+1 more)
+Nodes (3): Ponderation, MoteurRecommandationTest, PonderationTest
 
 ### Community 124 - "RecommendationListComponent"
-Cohesion: 0.13
-Nodes (3): RecommendationListComponent, DomaineCode, GravitePointAttention
+Cohesion: 0.12
+Nodes (4): RecommendationListComponent, DomaineCode, GravitePointAttention, RecommandationFiliere
 
-### Community 125 - "FormationAdminService.java"
-Cohesion: 0.10
-Nodes (10): CritereAdmissionDto, CritereAdmissionRequest, FormationAdminRequest, FormationDto, Formation, DemandeInvalideException, CritereAdmissionRepository, FormationRepository (+2 more)
+### Community 125 - "FormationAdminServiceTest"
+Cohesion: 0.16
+Nodes (4): CritereAdmissionRequest, FormationAdminRequest, FormationAdminService, FormationAdminServiceTest
 
 ### Community 126 - "AdminStatistiquesComponent"
 Cohesion: 0.09
 Nodes (14): AdminStatistiquesComponent, LigneRepartition, bloc(), element(), normaliser(), texte(), texteDe(), AdminStatistiquesService (+6 more)
 
 ### Community 128 - "RecommandationControllerTest"
-Cohesion: 0.13
-Nodes (3): CatalogueIndisponibleException, PaginationInvalideException, RecommandationControllerTest
+Cohesion: 0.11
+Nodes (3): PaginationInvalideException, QuestionnaireAbsentException, RecommandationControllerTest
 
 ### Community 130 - "PonderationRequest"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (3): PonderationRequest, PonderationService, PonderationServiceTest
 
 ### Community 131 - "AuthControllerAdminTest"
@@ -563,40 +547,56 @@ Cohesion: 0.11
 Nodes (5): Role, ADMIN, STUDENT, RoleRequest, AuthControllerAdminTest
 
 ### Community 132 - "DomaineCode"
-Cohesion: 0.09
-Nodes (14): DomaineCode, BIOMEDICAL, CYBER, DATA, DEV, ELECTRIQUE, ENERGIE, GENIE_CIVIL (+6 more)
+Cohesion: 0.08
+Nodes (15): MoyenneCategorieDto, ResumeAcademiqueDto, DomaineCode, BIOMEDICAL, CYBER, DATA, DEV, ELECTRIQUE (+7 more)
 
 ### Community 133 - "catalog.models.ts"
 Cohesion: 0.06
 Nodes (28): url(), CritereComparaison, setup(), setup(), CatalogListComponent, setup(), CatalogFilters, CatalogKind (+20 more)
 
-### Community 138 - "QuestionnaireControllerTest"
-Cohesion: 0.10
-Nodes (7): DerniereSoumissionResponse, QuestionnaireSubmissionResponse, QuestionnaireSubmission, QuestionnaireSubmissionRepository, QuestionnaireService, QuestionnaireControllerTest, QuestionnaireServiceTest
+### Community 137 - "UserRepository"
+Cohesion: 0.13
+Nodes (4): StatistiquesUtilisateursDto, UserRepository, StatistiquesService, Étape 8 — US34 backend : statistiques utilisateurs et catalogue
 
-### Community 142 - "list"
-Cohesion: 0.06
-Nodes (24): CritereDto, EcoleDto, FiliereReferenceDto, FormationDto, MatiereForteDto, ProfilDto, ResumeAcademiqueDto, StatutEcoleCode (+16 more)
+### Community 140 - "MetierCode"
+Cohesion: 0.14
+Nodes (10): MetierCode, CIVIL, CYBER, DATA_SCIENTIST, DEVELOPPEUR, ENERGIE, INCONNU, INDUSTRIEL (+2 more)
 
-### Community 145 - "uuid"
+### Community 142 - "RecommandationControllerTest.java"
 Cohesion: 0.08
-Nodes (10): StatistiquesUtilisateursDto, StatistiquesService, StatistiquesServiceTest, RepartitionDomaine, RepartitionVille, StatistiquesCatalogueDto, StudentProfileRepository, StatistiquesRecommandationDto (+2 more)
+Nodes (20): CatalogueClient, FiliereReferenceDto, FormationDto, ProfilDto, ResumeAcademiqueDto, ProfilClient, ProfilClient, ConditionsAccesDto (+12 more)
+
+### Community 143 - "GenerateurExplication"
+Cohesion: 0.09
+Nodes (3): GenerateurExplication, Resultat, SousScoreDomaine
+
+### Community 144 - "EcoleControllerTest"
+Cohesion: 0.20
+Nodes (3): EcoleService, EcoleControllerTest, EcoleServiceTest
+
+### Community 145 - "QuestionnaireControllerTest.java"
+Cohesion: 0.11
+Nodes (3): API, DerniereSoumissionResponse, QuestionnaireSubmissionResponse
 
 ### Community 146 - "Masari — Engineering school orientation platform"
-Cohesion: 0.11
-Nodes (17): API overview, Architecture, Backend, Configuration, End-to-end administration (stack requise), Frontend, Getting started (Docker), Infrastructure (+9 more)
+Cohesion: 0.07
+Nodes (29): Accounts and access (`auth-service`), Administration (`/admin`, `ADMIN` role), API overview, Architecture, Backend, Configuration, End-to-end administration (stack requise), Error codes (+21 more)
 
 ### Community 147 - "Azure deployment with Terraform — runbook"
 Cohesion: 0.12
 Nodes (16): 0. Prerequisites, 10. Day-2 operations, 1. Repository files, 2. Prepare the deploy SSH key, 3. Configure and apply Terraform, 4. Point DNS at the VM, 5. Prepare the VM, 6. Configure GitHub (+8 more)
 
-### Community 150 - "CatalogueClient"
-Cohesion: 0.10
-Nodes (7): CatalogueClient, ProfilClient, ProfilClient, CatalogueClientFallbackFactoryTest, ProfilClientFallbackFactoryTest, CatalogueIndisponibleTest, SondeCatalogueController
+### Community 149 - "devDependencies"
+Cohesion: 0.18
+Nodes (11): devDependencies, @angular/cli, @angular/compiler-cli, @angular-devkit/build-angular, @angular/platform-browser-dynamic, jasmine-core, karma, karma-chrome-launcher (+3 more)
+
+### Community 150 - "CatalogueIndisponibleException"
+Cohesion: 0.18
+Nodes (5): CatalogueClientFallbackFactory, ProfilClientFallbackFactory, CatalogueIndisponibleException, CatalogueClientFallbackFactoryTest, ProfilClientFallbackFactoryTest
 
 ### Community 151 - "recommendation-list.component.ts"
-Cohesion: 0.27
-Nodes (7): Ponderation, PonderationDetail, RecommandationResponse, RecommendationService, AxePonderation, DefinitionAxe, Étape 8 — Frontend : modèles et service
+Cohesion: 0.23
+Nodes (9): DerniereSoumission, Ponderation, PONDERATION_DEFAUTS, PonderationDetail, RecommandationResponse, RecommendationService, AxePonderation, DefinitionAxe (+1 more)
 
 ### Community 152 - "conftest.py"
 Cohesion: 0.10
@@ -607,56 +607,44 @@ Cohesion: 0.17
 Nodes (3): extrairePoids(), sommePoids(), WeightPanelComponent
 
 ### Community 154 - "7. Découpage pas à pas"
-Cohesion: 0.06
-Nodes (34): conditionsAcces(), Conditions d'accès, Configuration, Démarrage local, Logs, Moteur de score, Points d'attention, Pondérations (+26 more)
+Cohesion: 0.07
+Nodes (29): Pondérations, 10. Commandes utiles, 11. Journal d'avancement, 1.1 Où vit la logique, 1.2 Décisions structurantes (et pourquoi), 1. Décisions d'architecture, 3.1 Axes et poids par défaut, 3.3 Score final et classement (+21 more)
 
-### Community 157 - "Administration — US30, US33, US34"
-Cohesion: 0.13
-Nodes (14): 0. Décisions à valider (étape 0), 1.1 Où vit la logique, 1.2 Règles structurantes, 1. Décisions d'architecture, 2.1 US30 — Administration du catalogue (`catalog-service`), 2.2 US33 — Utilisateurs et rôles (`auth-service`), 2.3 US34 — Statistiques (`ADMIN`), 2.4 Codes HTTP et format d'erreur (+6 more)
+### Community 157 - "ProblemDetail"
+Cohesion: 0.10
+Nodes (19): ProblemDetail, Erreurs (`ProblemDetail`, RFC 9457), 0. Décisions à valider (étape 0), 1.1 Où vit la logique, 1.2 Règles structurantes, 1. Décisions d'architecture, 2.1 US30 — Administration du catalogue (`catalog-service`), 2.2 US33 — Utilisateurs et rôles (`auth-service`) (+11 more)
 
-### Community 159 - "NiveauBac"
-Cohesion: 0.19
-Nodes (6): CatalogueBacProperties, FiliereProperties, MatiereProperties, NiveauBac, DEUXIEME_BAC, PREMIERE_BAC
+### Community 159 - "list"
+Cohesion: 0.09
+Nodes (17): CritereDto, EcoleDto, MatiereForteDto, StatutEcoleCode, PRIVE, PUBLIC, BudgetCode, DE_30K_A_60K (+9 more)
+
+### Community 161 - "recommendation-service"
+Cohesion: 0.20
+Nodes (9): Démarrage local, Logs, Moteur de score, Points d'attention, recommendation-service, Score final et tri, Sous-scores (0–100), Stack (+1 more)
 
 ### Community 164 - "smoke-test.sh script"
 Cohesion: 0.46
 Nodes (6): rollback(), remote-deploy.sh script, bad(), check(), ok(), smoke-test.sh script
-
-### Community 165 - "ProblemDetail"
-Cohesion: 0.22
-Nodes (9): ProblemDetail, API, Erreurs (`ProblemDetail`, RFC 9457), Error codes, Questionnaire contract (version 2), Recommendations, Response shape, 7. Stratégie de tests (JUnit Jupiter, obligatoire) (+1 more)
 
 ### Community 168 - "Tests E2E"
 Cohesion: 0.29
 Nodes (6): Ce que couvre le scénario, Lancer le test, Mise à jour, Options, Prérequis, Tests E2E
 
 ### Community 172 - "StudentProfileService"
-Cohesion: 0.28
-Nodes (4): StudentProfileDto, StudentProfileRequest, StudentProfileMapper, StudentProfileService
+Cohesion: 0.21
+Nodes (5): StudentProfileDto, StudentProfileRequest, StudentProfileMapper, StudentProfileService, StudentProfileServiceTest
 
-### Community 174 - "Features"
-Cohesion: 0.25
-Nodes (8): Accounts and access (`auth-service`), Administration (`/admin`, `ADMIN` role), Features, Orientation questionnaire (Angular), Recommendations (`recommendation-service`), Scaffolding, School and program catalog (`catalog-service`), Student profile and transcripts (`profile-service`)
-
-### Community 175 - "RecommendationApiError"
-Cohesion: 0.29
-Nodes (3): corpsProbleme(), extraireChamps(), RecommendationApiError
-
-### Community 177 - "ReleveNotes"
-Cohesion: 0.20
-Nodes (4): ReleveNotes, ReleveNotesRepository, ReleveNotesParcoursIntegrationTest, ReleveNotesServiceTest
+### Community 175 - "recommendation.models.ts"
+Cohesion: 0.13
+Nodes (12): RFC-9457, CODE_QUESTIONNAIRE_ABSENT, ConditionsAcces, corpsProbleme(), CritereNonEvaluable, CritereScore, EcoleRecommandee, extraireChamps() (+4 more)
 
 ### Community 179 - "9. Étapes"
 Cohesion: 0.29
 Nodes (7): 9. Étapes, Étape 0 : prérequis, Étape 4 : filtres, RF7, Étape 5 : comparaison, RF10, Étape 6 : intégration et couverture, Étape 7 : DevOps (CI et conteneur), Étape 8 : clôture
 
-### Community 180 - "4. Parcours et écrans"
-Cohesion: 0.33
-Nodes (6): 4. Parcours et écrans, A. Catalogue des écoles, B. Catalogue des filières, C. Fiche école, D. Fiche filière, E. Comparaison
-
-### Community 183 - "5. Contrat d'API (base : `/catalog`)"
-Cohesion: 0.33
-Nodes (6): 5. Contrat d'API (base : `/catalog`), DTO (des `record` Java, dans le package `dto` ; **ne jamais exposer une entité**), Filtres (RF7), identiques pour `/ecoles` et `/filieres`, combinés en **ET**, tous optionnels, Format des erreurs, Pagination et tri, Règles de la comparaison (RF10)
+### Community 181 - "google-sign-in-button.component.ts"
+Cohesion: 0.21
+Nodes (5): GoogleCredentialResponse, GoogleIdentityServices, GoogleSignInButtonComponent, initialize(), Window
 
 ### Community 188 - "Administration des utilisateurs (US33)"
 Cohesion: 0.29
@@ -664,23 +652,23 @@ Nodes (6): Administration des utilisateurs (US33), Auth service keys, Endpoints,
 
 ## Knowledge Gaps
 - **141 isolated node(s):** `@angular/animations`, `@angular/compiler`, `tslib`, `zone.js`, `@angular-devkit/build-angular` (+136 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1002 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **73 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1003 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **68 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Journal des étapes franchies` connect `Journal des étapes franchies` to `AuthController`, `QuestionnaireControllerTest`, `uuid`, `AdminEcolesComponent`, `Administration — US30, US33, US34`, `FormationAdminControllerTest`, `AdminCatalogueIntegrationTest`, `ProblemDetail`, `AuthService`, `AdminFiliereDetailComponent`, `org.junit.jupiter.api.Test`, `FiliereAdminControllerTest`, `.findWithFilieresById`, `org.springframework.transaction.annotation.Transactional`, `UserAdminServiceTest`, `DomaineFiliere`, `AdminUtilisateursComponent`, `FormationAdminService.java`, `AdminStatistiquesComponent`?**
-  _High betweenness centrality (0.285) - this node is a cross-community bridge._
+- **Why does `Journal des étapes franchies` connect `Journal des étapes franchies` to `FormationAdminControllerTest`, `EcoleAdminControllerTest`, `AdminCatalogueService`, `AuthController`, `UserRepository`, `AuthService`, `AdminFiliereDetailComponent`, `org.junit.jupiter.api.Test`, `AdminUtilisateursComponent`, `@angular/core`, `AdminEcolesComponent`, `UserDto`, `AuthControllerAdminTest.java`, `.findWithFilieresById`, `org.springframework.transaction.annotation.Transactional`, `FormationAdminServiceTest`, `ProblemDetail`, `AdminStatistiquesComponent`?**
+  _High betweenness centrality (0.282) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `EcoleIngenieur` (e.g. with `.filiere()` and `10. Hypothèses à valider avec l'équipe`) actually correct?**
   _`EcoleIngenieur` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@angular/animations`, `@angular/compiler`, `tslib` to the rest of the system?**
   _141 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `chat` be split into smaller, more focused modules?**
-  _Cohesion score 0.13945578231292516 - nodes in this community are weakly interconnected._
-- **Why does `AuthService` connect `AuthService` to `Journal des étapes franchies`, `AdminUtilisateursComponent`, `@angular/core`, `chatbot.component.ts`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+  _Cohesion score 0.12467532467532468 - nodes in this community are weakly interconnected._
+- **Why does `AuthService` connect `AuthService` to `AdminCatalogueService`, `AdminUtilisateursComponent`, `@angular/core`, `google-sign-in-button.component.ts`, `chatbot.component.ts`, `Journal des étapes franchies`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Should `CoachService` be split into smaller, more focused modules?**
   _Cohesion score 0.11397849462365592 - nodes in this community are weakly interconnected._
-- **Why does `ProblemDetail` connect `ProblemDetail` to `Journal des étapes franchies`, `recommendation.models.ts`, `3. Découpage pas à pas`, `AuthController.java`, `.construire`, `5. Contrats d'API`, `API`, `recommendation-list.component.ts`, `5. Contrat d'API (base : `/catalog`)`, `7. Découpage pas à pas`, `Administration des utilisateurs (US33)`, `Administration — US30, US33, US34`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Why does `ProblemDetail` connect `ProblemDetail` to `AuthController.java`, `.calculer`, `recommendation.models.ts`, `QuestionnaireControllerTest.java`, `Masari — Engineering school orientation platform`, `API`, `@angular/core`, `recommendation-list.component.ts`, `7. Découpage pas à pas`, `TASKS – Consultation du catalogue (RF6 à RF10) – `catalog-service``, `Administration des utilisateurs (US33)`, `Journal des étapes franchies`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._

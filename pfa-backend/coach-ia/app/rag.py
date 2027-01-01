@@ -118,6 +118,11 @@ def build_retrieval_query(
 
 
 _QUERY_TOKEN_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9]+")
+_COMMON_QUERY_TERMS = (
+    "quelle", "quelles", "quel", "quels", "école", "écoles",
+    "filière", "filières", "formation", "formations", "informatique",
+    "admission", "admissions", "études", "ingénierie",
+)
 
 _GREETING_PREFIX_RE = re.compile(
     r"^\s*(?:bonjour|bonsoir|salutations?|salut|hello|coucou"
@@ -161,12 +166,31 @@ def _fold_token(token: str) -> str:
 def build_query_vocabulary(terms: list[str]) -> dict[str, str]:
     """Lexique des termes fiables (titres et métadonnées) pour corriger les fautes."""
     vocabulary: dict[str, str] = {}
-    for term in terms:
+    for term in [*_COMMON_QUERY_TERMS, *terms]:
         for token in _QUERY_TOKEN_RE.findall(term):
             folded = _fold_token(token)
-            if len(folded) >= 5 and folded.isalpha():
+            is_indexed_acronym = token.isupper() and len(folded) >= 4
+            if (len(folded) >= 5 or is_indexed_acronym) and folded.isalpha():
                 vocabulary.setdefault(folded, token)
     return vocabulary
+
+
+def find_school_filter(query: str, school_names: list[str]) -> str | None:
+    """Repère un nom d'école documenté dans la question pour cibler le RAG."""
+    query_words = " ".join(_folded_tokens(query))
+    matches = [
+        school
+        for school in school_names
+        if (normalized := " ".join(_folded_tokens(school)))
+        and f" {normalized} " in f" {query_words} "
+    ]
+    if not matches:
+        return None
+    # Ne pas appliquer un filtre ambigu si la question cite plusieurs écoles.
+    unique_matches = {normalize_filter_value(school) for school in matches}
+    if len(unique_matches) != 1:
+        return None
+    return next(iter(unique_matches))
 
 
 def correct_query_typos(query: str, vocabulary: dict[str, str]) -> str:
@@ -177,7 +201,7 @@ def correct_query_typos(query: str, vocabulary: dict[str, str]) -> str:
     def replace(match: re.Match[str]) -> str:
         token = match.group(0)
         folded = _fold_token(token)
-        if len(folded) < 5 or not folded.isalpha() or folded in vocabulary:
+        if len(folded) < 4 or not folded.isalpha() or folded in vocabulary:
             return token
         candidates = difflib.get_close_matches(
             folded, vocabulary, n=1, cutoff=0.74
@@ -218,12 +242,10 @@ def is_recommendation_request(question: str) -> bool:
 
 
 def retrieval_query_variants(question: str) -> list[str]:
-    """Ajoute une formulation métier pour les demandes générales en informatique.
+    """Ajoute des formulations métier pour les questions de catalogue fréquentes.
 
-    Les brochures décrivent souvent les spécialités (réseaux, cybersécurité,
-    développement, IA) sans reprendre la formulation « filière informatique ».
-    La requête d'origine reste prioritaire et toutes les variantes passent par
-    le même seuil de pertinence.
+    Les brochures décrivent parfois les spécialités ou le cursus sans reprendre
+    les mots exacts de la question. Toutes les variantes gardent le même seuil.
     """
     variants = [question]
     tokens = set(_folded_tokens(question))
@@ -233,6 +255,16 @@ def retrieval_query_variants(question: str) -> list[str]:
             + " ingénierie informatique réseaux intelligence artificielle "
             + "sciences des données cybersécurité développement digital "
             + "systèmes d'information génie logiciel"
+        )
+    asks_for_programs = tokens.intersection(
+        {"filiere", "filieres", "formation", "formations"}
+    )
+    mentions_school = tokens.intersection({"ecole", "ecoles"})
+    if asks_for_programs and mentions_school:
+        variants.append(
+            question
+            + " cursus ingénieur programme spécialités options domaines "
+            + "formation diplôme études supérieures"
         )
     return variants
 
@@ -280,6 +312,7 @@ class CoachService:
         self._write_lock = asyncio.Lock()
         self._collection_ready = False
         self._query_vocabulary: dict[str, str] | None = None
+        self._school_names: list[str] | None = None
 
     async def _get_query_vocabulary(self) -> dict[str, str]:
         if self._query_vocabulary is None:
@@ -291,6 +324,13 @@ class CoachService:
                 if document.get(field)
             ]
             self._query_vocabulary = build_query_vocabulary(terms)
+            self._school_names = list(
+                dict.fromkeys(
+                    str(document["school"]).strip()
+                    for document in documents
+                    if document.get("school") and str(document["school"]).strip()
+                )
+            )
         return self._query_vocabulary
 
     async def _ensure_passages_collection(self, embeddings: list[list[float]]) -> None:
@@ -592,6 +632,12 @@ class CoachService:
         retrieval_query = correct_query_typos(
             retrieval_query, await self._get_query_vocabulary()
         )
+        if "school" not in filters:
+            school = find_school_filter(
+                retrieval_query, self._school_names or []
+            )
+            if school:
+                filters["school"] = school
         passages_by_id: dict[str, RetrievedPassage] = {}
         for query_variant in retrieval_query_variants(retrieval_query):
             query_vector = await self.embedder.embed_query(query_variant)

@@ -1368,9 +1368,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/chatbot/chatbot.component.ts": {
-    "mtime": 1798804577.1624508,
-    "seen": 1798804643.8018577,
-    "ast_hash": "e0828d53e83b89067e92d899c44c4c2b",
+    "mtime": 1798809195.2125604,
+    "seen": 1798809220.543022,
+    "ast_hash": "48db1b5bec6a3cb82b08c5119880df44",
     "semantic_hash": ""
   },
   "frontend/src/app/catalog/catalog-comparison.component.spec.ts": {
@@ -1530,9 +1530,9 @@
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/rag.py": {
-    "mtime": 1798808313.6955395,
-    "seen": 1798808378.5083823,
-    "ast_hash": "860c2bad72b89393edaee535e79d2a25",
+    "mtime": 1798810644.2845948,
+    "seen": 1798810662.0844615,
+    "ast_hash": "27d78d7f8ec77b22632a9d3b4bbb76c3",
     "semantic_hash": ""
   },
   "pfa-backend/coach-ia/app/schemas.py": {

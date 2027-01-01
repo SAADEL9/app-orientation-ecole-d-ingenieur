@@ -20,7 +20,7 @@ from .ingestion import (
     DocumentExtractionError,
     UnsupportedDocumentType,
 )
-from .llm import ChatLLM, OllamaChatLLM
+from .llm import ChatLLM, build_chat_llm
 from .rag import (
     ChatLimitError,
     CoachService,
@@ -89,12 +89,7 @@ def create_app(
         model=settings.ollama_embed_model,
         request_timeout=settings.ollama_request_timeout,
     )
-    llm = llm or OllamaChatLLM(
-        base_url=settings.ollama_base_url,
-        model=settings.ollama_llm_model,
-        request_timeout=settings.ollama_request_timeout,
-        num_ctx=settings.ollama_num_ctx,
-    )
+    llm = llm or build_chat_llm(settings)
     verifier = verifier or JwtVerifier(
         jwks_uri=settings.auth_jwks_uri,
         issuer=settings.auth_issuer,
