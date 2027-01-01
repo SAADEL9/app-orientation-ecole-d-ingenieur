@@ -71,9 +71,7 @@ deployment failed after CI succeeded.
 
 ### Required GitHub configuration
 
-Create a GitHub Actions environment named `production`. Optional required
-reviewers can add a human approval before deployment. Configure these repository
-or environment secrets:
+Configure these repository Actions secrets:
 
 | Secret | Value |
 |---|---|
@@ -84,7 +82,7 @@ or environment secrets:
 | `VM_SSH_KEY` | Private SSH deploy key |
 | `VM_SSH_KNOWN_HOSTS` | Verified SSH host key line for the VM |
 
-Configure these Actions variables:
+Configure these repository Actions variables:
 
 | Variable | Value |
 |---|---|
@@ -94,9 +92,10 @@ Configure these Actions variables:
 
 `GITHUB_TOKEN` is supplied by GitHub Actions. The deploy workflow requests only
 the permissions it needs: read access to the package and workflow run data, and
-OIDC token issuance. Terraform binds the identity to the `production`
-environment and scopes Azure roles to the VM and NSG. Apply Terraform after
-changing this federation or its role assignments. Follow
+OIDC token issuance. Terraform binds the identity to pushes on the `main` branch
+and scopes Azure roles to the VM and NSG. This workflow does not use a GitHub
+deployment environment, so environment-level approvals and variables do not
+apply. Apply Terraform after changing this federation or its role assignments. Follow
 [AZURE_TERRAFORM_DEPLOY.md](AZURE_TERRAFORM_DEPLOY.md) for key setup, Terraform
 and the first deploy.
 
@@ -155,9 +154,9 @@ severity thresholds.
   vulnerabilities without a fix; scanner/download failures also fail closed.
 - **Manual deploy rejects a SHA:** confirm that the SHA belongs to `main` and
   that its CI run contains a successful `ci-ok` job.
-- **Azure OIDC login fails:** check the `production` environment exists, the
-  Terraform federated subject matches it, and the client, tenant and
-  subscription IDs are correct.
+- **Azure OIDC login fails:** compare the logged subject with the Terraform
+  federated subject for `refs/heads/main`, and check the client, tenant and
+  subscription IDs.
 - **Deployment reports a missing Grafana password:** update
   `/opt/masari/.env` with a generated password of at least 24 characters.
 - **Grafana shows down Prometheus targets:** inspect
