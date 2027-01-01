@@ -28,7 +28,8 @@ public class SecurityConfig {
                         .requestMatchers("/auth/register", "/auth/login", "/auth/google",
                                 "/auth/config", "/auth/refresh", "/auth/logout",
                                 "/auth/forgot-password", "/auth/reset-password",
-                                "/.well-known/**", "/actuator/health").permitAll()
+                                "/.well-known/**", "/actuator/health",
+                                "/actuator/prometheus").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();

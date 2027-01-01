@@ -67,7 +67,7 @@ infra/terraform/
 | Public IP | Standard SKU, static |
 | NIC + VM | Ubuntu 24.04 (`Canonical:ubuntu-24_04-lts:server:latest`), SSH key only, no password |
 | Auto-shutdown | `azurerm_dev_test_global_vm_shutdown_schedule` at `auto_shutdown_time` in `auto_shutdown_tz` |
-| Deploy identity | User-assigned managed identity `id-masari-prod-deploy`, GitHub OIDC federated credential for `main`, and **Network Contributor** on the resource group (used by the Deploy workflow to manage the temporary SSH rule) |
+| Deploy identity | User-assigned managed identity `id-masari-prod-deploy`, GitHub OIDC federated credential for the GitHub `production` environment, and narrowly scoped **Network Contributor** (NSG) plus **Virtual Machine Contributor** (VM) roles |
 
 `cloud-init` runs on first boot and:
 
@@ -202,15 +202,37 @@ SMTP_PORT=587
 SMTP_USER=
 SMTP_PASSWORD=
 MAIL_FROM=no-reply@masari.example.com
+GRAFANA_ADMIN_USER=admin
+GRAFANA_ADMIN_PASSWORD=<output-of-openssl-rand-base64-32>
+GRAFANA_BIND_PORT=3000
 EOF
 chmod 600 /opt/masari/.env
 ```
+
+Generate the Grafana password with `openssl rand -base64 32` and paste its
+output into `.env`. The production workflow refuses the example placeholder or
+a password shorter than 24 characters.
 
 - `APP_COOKIE_SECURE=true` is already set in `docker-compose.prod.yml`, so the
   site must be served over HTTPS (Caddy does this).
 - Leave `SMTP_*` empty if you do not need password-reset emails for now.
 - Add `https://<DOMAIN>` to the authorized JavaScript origins of your Google
   OAuth client.
+
+### Open the monitoring dashboard
+
+Prometheus scrapes the Java Actuator endpoints and the coach IA `/metrics`
+endpoint on the private Compose network. Grafana and Prometheus are not exposed
+to the internet; Grafana binds only to the VM loopback interface. Open an SSH
+tunnel from your computer:
+
+```bash
+ssh -N -L 3000:127.0.0.1:3000 masari@<public_ip>
+```
+
+Then open `http://localhost:3000` and sign in with the credentials in the VM's
+`/opt/masari/.env`. The **Masari application overview** dashboard and Prometheus
+data source are provisioned automatically. Prometheus retains 15 days of data.
 
 ## 6. Configure GitHub
 
@@ -229,40 +251,43 @@ and compare the fingerprint).
 
 ### Azure managed identity for the Deploy workflow
 
-Required: the workflow logs in to Azure to temporarily allow the runner's IP on
-port 22 in the NSG, then removes that rule. (Starting and stopping the VM stays
-manual: `az vm start` / `az vm deallocate`.)
+The production workflow uses OIDC to start the VM when needed and temporarily
+allow the runner's IP on port 22 in the NSG, then removes that rule. Automatic
+deploys run only after CI succeeds for a push to `main`; the manual workflow
+supports redeploying a previously validated SHA.
 
 Terraform creates a user-assigned managed identity (`id-masari-prod-deploy`) with
-a GitHub OIDC federated credential for `SAADEL9/app-orientation-ecole-d-ingenieur`
-branch `main`, and grants it **Network Contributor** on `rg-masari-prod`. This
-needs no Entra ID app-registration permissions (which student tenants often
-block).
+a GitHub OIDC federated credential for the `production` GitHub environment.
+It grants **Network Contributor** only on the VM's NSG and **Virtual Machine
+Contributor** only on the VM. This needs no Entra ID app-registration
+permissions (which student tenants often block).
 
 1. From `infra/terraform`, run `terraform apply`.
 2. Read `terraform output -raw deploy_client_id`.
 3. Add secrets `AZURE_CLIENT_ID` (the `deploy_client_id` output),
    `AZURE_TENANT_ID` (`az account show --query tenantId -o tsv`),
    `AZURE_SUBSCRIPTION_ID` (`az account show --query id -o tsv`), and variable
-   `AZURE_RESOURCE_GROUP` (`rg-masari-prod`).
+   `AZURE_RESOURCE_GROUP` (`rg-masari-prod`). Set `AZURE_VM_NAME` to the
+   Terraform `vm_name` output so the workflow starts the intended VM.
+4. Create the GitHub Actions environment named `production`. Add required
+   reviewers or a wait timer there if production approval is desired.
 
 If login fails with `AADSTS700213`, check the `subject claim` in the workflow log
 and update `azurerm_federated_identity_credential.github_main.subject` to match.
 
 ## 7. First deploy
 
-1. Push/merge to `main` and wait for **CI** to finish green. Copy the full
-   40-character commit SHA.
-2. Make sure the VM is running (auto-shutdown deallocates it at night):
-   `az vm start -g rg-masari-prod -n vm-masari-prod` if needed.
-3. Actions → **Deploy (manual)** → Run workflow with `image_tag` = the SHA from
-   step 1.
-4. The workflow opens port 22 in the NSG for the runner's IP (and removes the
+1. Push/merge to `main` and wait for **CI** to finish green. The deploy workflow
+   starts automatically using that exact commit SHA.
+2. To redeploy an older revision, Actions → **Deploy** → Run workflow with
+   `image_tag` set to a full SHA that has a successful CI run on `main`.
+3. The workflow opens port 22 in the NSG for the runner's IP (and removes the
    rule even on failure), copies `deploy/` files to `/opt/masari`, logs in to
    GHCR, pulls the images, creates missing databases, backs them up, starts the
    stack, then runs the smoke checks. A failed smoke test rolls back.
 
-If GHCR pulls fail, make sure the seven backend images and the `frontend` image
+If GHCR pulls fail, make sure the seven Spring service images, the `coach-ia`
+image and the `frontend` image
 exist under the commit SHA and that the **Deploy** workflow has `packages: read`
 access to them (package settings → visibility public also works for a public
 repo).
@@ -302,8 +327,8 @@ Or manually:
 
 | Task | How |
 |---|---|
-| Deploy a new version | Merge to `main`, wait for CI, run **Deploy (manual)** with the new SHA |
-| Roll back | Run **Deploy (manual)** with an older green SHA; a failed smoke check also rolls back automatically |
+| Deploy a new version | Merge to `main`; successful CI deploys automatically |
+| Roll back | Run **Deploy** manually with an older SHA whose `ci-ok` gate passed; failed smoke checks also roll back automatically |
 | Check deployed tag | `cat /opt/masari/.deployed_tag` on the VM |
 | Pre-deploy backups | `/opt/masari/backups/pre-<sha>-<timestamp>.sql.gz` on the VM (last 5 kept) |
 | Save credit | Run `az vm deallocate -g rg-masari-prod -n vm-masari-prod`, or rely on auto-shutdown; a plain OS shutdown still bills compute |
@@ -314,7 +339,8 @@ Or manually:
 ## Cost and sizing notes
 
 - `Standard_B2as_v2` has 8 GB RAM, enough headroom for seven JVMs + PostgreSQL;
-  the 2 GB swap and the per-container `mem_limit` values are the safety net.
+  Prometheus and Grafana add up to 640 MB of container limits. The 2 GB swap
+  and per-container `mem_limit` values are the safety net.
   Watch `free -h` and `docker stats` after the first deploy.
 - Auto-shutdown plus deallocation after demos keeps the student credit from
   draining. Start the VM (`az vm start`) before running the Deploy workflow.
@@ -332,5 +358,9 @@ Or manually:
 - **HTTP 502 on `/api/...`:** give Eureka and the gateway a minute after startup,
   then check `docker compose -f /opt/masari/docker-compose.prod.yml logs api-gateway`
   on the VM (only Caddy is reachable from outside).
+- **Grafana is unreachable:** verify the SSH tunnel is running and Grafana is
+  healthy with `docker compose -f /opt/masari/docker-compose.prod.yml ps grafana`.
+- **Prometheus targets are down:** check that each service exposes its metrics
+  endpoint and inspect `docker compose -f /opt/masari/docker-compose.prod.yml logs prometheus`.
 - **`terraform apply` fails on VM size:** pick another size/region that has
   capacity (see step 0).

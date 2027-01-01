@@ -6,6 +6,7 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from .auth import (
     JwtVerifier,
@@ -76,6 +77,7 @@ def create_app(
     llm: ChatLLM | None = None,
     verifier: JwtVerifier | None = None,
     recommendations: RecommendationProvider | None = None,
+    instrument_metrics: bool = False,
 ) -> FastAPI:
     settings = settings or get_settings()
     store = store or QdrantVectorStore(
@@ -258,7 +260,13 @@ def create_app(
             },
         )
 
+    if instrument_metrics:
+        Instrumentator(
+            excluded_handlers=["/health", "/metrics"]
+        ).instrument(app).expose(
+            app, endpoint="/metrics", include_in_schema=False
+        )
     return app
 
 
-app = create_app()
+app = create_app(instrument_metrics=True)
