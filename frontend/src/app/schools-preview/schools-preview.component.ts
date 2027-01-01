@@ -40,14 +40,14 @@ import { EcoleResume } from '../catalog/catalog.models';
   `,
   styles: [`
     :host { display: block; background: #fff; border-top: 1px solid var(--line); }
-    .schools { padding: 56px 0 72px; }
-    .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .schools { padding: 56px 0 80px; }
+    .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
     .eyebrow { margin: 0 0 8px; color: var(--teal); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     h2 { margin: 0 0 10px; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.025em; }
     .sub { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 560px; }
     .heading .btn { flex-shrink: 0; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .school { display: flex; flex-direction: column; min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, #fff, #fbfcff); transition: transform .2s, border-color .2s, box-shadow .2s; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .school { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, #fff, #fbfcff); transition: transform .2s, border-color .2s, box-shadow .2s; }
     .school:hover { transform: translateY(-3px); border-color: rgba(27,127,158,.35); box-shadow: 0 24px 48px -34px rgba(14,31,77,.45); }
     .topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .badge { display: inline-flex; padding: 6px 10px; border-radius: 999px; background: var(--mint); color: #105744; font-size: 11px; font-weight: 800; }
@@ -55,15 +55,16 @@ import { EcoleResume } from '../catalog/catalog.models';
     .city { color: var(--muted); font-size: 13px; }
     .city span { color: var(--teal); font-size: 17px; }
     h3 { margin: 18px 0 16px; font-size: 19px; line-height: 1.35; letter-spacing: -.02em; }
-    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 0; margin: 0 0 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 13px 14px; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
     .facts dt { margin-bottom: 5px; color: var(--muted); font-size: 11px; }
     .facts dd { margin: 0; overflow-wrap: anywhere; color: var(--navy); font-size: 13px; font-weight: 700; }
     .detail-link { display: flex; align-items: center; justify-content: space-between; margin-top: auto; color: var(--teal-dark); font-size: 14px; font-weight: 800; }
-    .detail-link span { font-size: 20px; transition: transform .2s; }
-    .detail-link:hover span { transform: translateX(4px); }
+    .detail-link span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); font-size: 17px; transition: transform .2s, background .2s, color .2s; }
+    .detail-link:hover span { background: var(--teal-dark); color: #fff; transform: translateX(3px); }
     @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 700px) {
       .schools { padding: 40px 0 56px; }
+      .facts { padding: 12px; }
       .heading { flex-direction: column; align-items: flex-start; }
       .grid { grid-template-columns: 1fr; }
     }

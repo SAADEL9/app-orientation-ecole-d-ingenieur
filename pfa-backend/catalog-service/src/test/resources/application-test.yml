@@ -4,7 +4,9 @@ spring:
       enabled: false
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      # Un seul conteneur PostgreSQL est partagé par les contextes de test :
+      # « create » crée le schéma sans le supprimer à la fermeture d'un contexte.
+      ddl-auto: create
 eureka:
   client:
     enabled: false

@@ -49,6 +49,8 @@ public class EcoleController {
             @RequestParam(required = false) String statut,
             @Parameter(description = "Ville de l'école (insensible à la casse)", example = "Casablanca")
             @RequestParam(required = false) String ville,
+            @Parameter(description = "Nom d'école contenant le texte (insensible à la casse)", example = "EMSI")
+            @RequestParam(required = false) String nom,
             @Parameter(description = "Nom de filière contenant le texte (insensible à la casse)", example = "informatique")
             @RequestParam(required = false) String filiere,
             @Parameter(description = "Frais de scolarité maximum, entier positif ou nul", example = "45000")
@@ -64,7 +66,7 @@ public class EcoleController {
                     example = "nom,asc"
             )
             @RequestParam(defaultValue = "nom,asc") String sort) {
-        CatalogueFilter filtre = CatalogueFilter.depuis(statut, ville, filiere, fraisMax, niveau);
+        CatalogueFilter filtre = CatalogueFilter.depuis(statut, ville, nom, filiere, fraisMax, niveau);
         Pageable pageable = PageableFactory.creer(page, size, sort, EcoleService.CHAMPS_TRIABLES);
         return ecoleService.lister(filtre, pageable);
     }

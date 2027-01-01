@@ -7,7 +7,7 @@ export interface QuestionnaireDraft {
   lastStep: number;
 }
 
-const STORAGE_KEY = 'masari.questionnaire.draft.v1';
+const STORAGE_KEY = 'masari.questionnaire.draft.v2';
 const API = '/api/recommendation/questionnaire';
 
 @Injectable({ providedIn: 'root' })

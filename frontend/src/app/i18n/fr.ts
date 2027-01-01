@@ -22,7 +22,7 @@ export const fr = {
     emptyCta: 'Compléter mon profil',
     sections: {
       informations: 'Mes informations',
-      bac: 'A. Informations sur le baccalauréat',
+      bac: 'Informations sur le baccalauréat',
       autres: 'Autres informations',
     },
     fields: {

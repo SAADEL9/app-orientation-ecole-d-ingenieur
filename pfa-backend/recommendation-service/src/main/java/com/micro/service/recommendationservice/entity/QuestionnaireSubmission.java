@@ -18,6 +18,9 @@ import java.util.UUID;
 @Setter
 public class QuestionnaireSubmission {
 
+    /** Version lue pour les soumissions enregistrées avant le versionnage. */
+    public static final int VERSION_INITIALE = 1;
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -29,6 +32,18 @@ public class QuestionnaireSubmission {
     @Column(nullable = false, columnDefinition = "text")
     private String answers;
 
+    /** Version du contrat de questionnaire ; nulle pour les anciennes soumissions. */
+    @Column(name = "version")
+    private Integer version;
+
     @Column(name = "submitted_at", nullable = false)
     private Instant submittedAt;
+
+    /**
+     * Version exposée par l'API : une soumission antérieure au versionnage
+     * (version nulle) est lue comme la version 1.
+     */
+    public int versionEffective() {
+        return version == null ? VERSION_INITIALE : version;
+    }
 }

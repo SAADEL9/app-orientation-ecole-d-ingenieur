@@ -1,0 +1,38 @@
+[
+  {
+    "file": "efit_genie_logiciel.md",
+    "title": "Guide fictif EFIT — Génie Logiciel",
+    "source": "https://efit.example.invalid/genie-logiciel",
+    "version": "2026.1",
+    "school": "EFIT",
+    "program": "Génie Logiciel",
+    "level": "post-bac"
+  },
+  {
+    "file": "efit_genie_civil.md",
+    "title": "Guide fictif EFIT — Génie Civil",
+    "source": "https://efit.example.invalid/genie-civil",
+    "version": "2026.1",
+    "school": "EFIT",
+    "program": "Génie Civil",
+    "level": "post-bac"
+  },
+  {
+    "file": "iftd_data_science.md",
+    "title": "Guide fictif IFTD — Data Science",
+    "source": "https://iftd.example.invalid/data-science",
+    "version": "2026.2",
+    "school": "IFTD",
+    "program": "Data Science",
+    "level": "bac+2"
+  },
+  {
+    "file": "guide_preparation.txt",
+    "title": "Guide fictif de préparation aux candidatures",
+    "source": "https://guide.example.invalid/preparation",
+    "version": "2026.1",
+    "school": null,
+    "program": null,
+    "level": null
+  }
+]

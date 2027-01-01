@@ -13,19 +13,59 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
   template: `
     <section class="catalog-page container">
       <header class="page-heading">
-        <p class="eyebrow">Masari · Orientation post-bac</p>
-        <h1>{{ kind === 'ecoles' ? 'Écoles d’ingénieurs' : 'Filières' }}</h1>
-        <p>Explore les formations et établissements pour trouver ceux qui correspondent à ton parcours.</p>
+        <div class="heading-copy">
+          <h1>{{ kind === 'ecoles' ? 'Écoles d’ingénieurs' : 'Filières' }}</h1>
+        </div>
+        <nav class="catalog-tabs" aria-label="Type de catalogue">
+          <a routerLink="/catalogue/ecoles" queryParamsHandling="preserve"
+            [class.active]="kind === 'ecoles'" [attr.aria-current]="kind === 'ecoles' ? 'page' : null">Écoles</a>
+          <a routerLink="/catalogue/filieres" queryParamsHandling="preserve"
+            [class.active]="kind === 'filieres'" [attr.aria-current]="kind === 'filieres' ? 'page' : null">Filières</a>
+        </nav>
       </header>
 
-      <nav class="catalog-tabs" aria-label="Type de catalogue">
-        <a routerLink="/catalogue/ecoles" queryParamsHandling="preserve"
-          [class.active]="kind === 'ecoles'" [attr.aria-current]="kind === 'ecoles' ? 'page' : null">Écoles</a>
-        <a routerLink="/catalogue/filieres" queryParamsHandling="preserve"
-          [class.active]="kind === 'filieres'" [attr.aria-current]="kind === 'filieres' ? 'page' : null">Filières</a>
-      </nav>
-
       <form class="filter-panel" [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+        <div class="search-row" role="search">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" />
+            </svg>
+            <input
+              formControlName="nom"
+              type="search"
+              autocomplete="off"
+              [attr.aria-label]="kind === 'ecoles' ? 'Rechercher une école' : 'Rechercher une filière'"
+              [placeholder]="kind === 'ecoles' ? 'Rechercher une école…' : 'Rechercher une filière…'"
+            />
+          </label>
+          <button class="btn primary search-submit" type="submit">Rechercher</button>
+        </div>
+
+        <div class="filter-bar">
+          <button
+            type="button"
+            class="filter-toggle"
+            (click)="basculerFiltres()"
+            [attr.aria-expanded]="filtresOuverts()"
+            aria-controls="catalog-filters"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
+            </svg>
+            {{ filtresOuverts() ? 'Masquer les filtres' : 'Filtres' }}
+            @if (nombreFiltresActifs > 0) {
+              <span class="filter-count">{{ nombreFiltresActifs }}</span>
+            }
+          </button>
+          @if (nombreFiltresActifs > 0) {
+            <span class="filter-active" aria-live="polite">
+              {{ nombreFiltresActifs }} filtre{{ nombreFiltresActifs > 1 ? 's' : '' }} actif{{ nombreFiltresActifs > 1 ? 's' : '' }}
+            </span>
+          }
+        </div>
+
+        @if (filtresOuverts()) {
+        <div class="filter-body" id="catalog-filters">
         <div class="filter-heading">
           <div><h2>Affiner la recherche</h2><p>Les critères sélectionnés sont combinés.</p></div>
           <button class="text-button" type="button" (click)="clearFilters()">Effacer les filtres</button>
@@ -75,13 +115,15 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
           <p>Recherche publique · aucun compte requis</p>
           <button class="btn primary" type="submit">Afficher les résultats</button>
         </div>
+        </div>
+        }
       </form>
 
       <section class="results" aria-labelledby="results-title">
         <div class="results-heading">
           <div>
             <h2 id="results-title">Résultats</h2>
-            @if (!loading()) { <p aria-live="polite">{{ totalElements }} résultat{{ totalElements === 1 ? '' : 's' }}</p> }
+            @if (!loading()) { <p class="result-count" aria-live="polite">{{ totalElements }} résultat{{ totalElements === 1 ? '' : 's' }}</p> }
           </div>
           @if (selection.ids(kind).length > 0) {
             <div class="compare-action">
@@ -183,49 +225,77 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
   `,
   styles: [`
     :host { display:block; color:var(--navy); }
-    .catalog-page { padding:42px 0 80px; }
-    .page-heading { margin:0 auto 28px; max-width:760px; text-align:center; }
-    .eyebrow { margin:0 0 8px; color:var(--teal); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    h1 { margin:0; font-size:clamp(32px,5vw,46px); letter-spacing:-.04em; }
-    .page-heading>p:last-child { margin:12px 0 0; color:var(--muted); line-height:1.6; }
-    .catalog-tabs { display:flex; justify-content:center; gap:8px; margin:0 0 24px; }
-    .catalog-tabs a { padding:10px 20px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--muted); font-size:14px; font-weight:700; }
-    .catalog-tabs a.active { border-color:var(--navy); background:var(--navy); color:#fff; }
-    .filter-panel { padding:24px; border:1px solid var(--line); border-radius:20px; background:#fff; box-shadow:0 16px 48px rgba(14,31,77,.06); }
+    .catalog-page { padding:36px 0 72px; }
+    .page-heading { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px 24px; margin:0 0 22px; }
+    .heading-copy { max-width:620px; }
+    h1 { margin:0; font-size:clamp(24px,3vw,30px); letter-spacing:-.02em; }
+    .page-heading p { margin:8px 0 0; color:var(--muted); line-height:1.6; }
+    .catalog-tabs { display:inline-flex; padding:4px; border:1px solid var(--line); border-radius:999px; background:#fff; box-shadow:0 10px 26px -22px rgba(14,31,77,.45); }
+    .catalog-tabs a { padding:8px 20px; border-radius:999px; color:var(--muted); font-size:13.5px; font-weight:700; transition:background .2s, color .2s; }
+    .catalog-tabs a:hover { color:var(--navy); }
+    .catalog-tabs a.active { background:var(--navy); color:#fff; }
+    .filter-panel { border:1px solid var(--line); border-radius:20px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 16px 48px -36px rgba(14,31,77,.5); }
+    .search-row { display:flex; flex-wrap:wrap; gap:10px; padding:18px 20px 0; }
+    .search-box { flex:1 1 240px; display:flex; align-items:center; gap:9px; min-height:46px; padding:0 15px; border:1px solid #dbe3f2; border-radius:999px; background:#fff; transition:border-color .2s, box-shadow .2s; }
+    .search-box:focus-within { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,127,158,.13); }
+    .search-box svg { width:18px; height:18px; flex:none; color:var(--muted); }
+    .search-box input { flex:1; min-width:0; padding:12px 0; border:0; outline:none; background:transparent; color:var(--navy); font:inherit; font-size:14px; font-weight:500; }
+    .search-box input::placeholder { color:#93a0b8; font-weight:400; }
+    .search-submit { padding:11px 22px; border-radius:999px; font-size:14px; justify-content:center; }
+    .filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:12px 20px 16px; }
+    .filter-toggle { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--navy); font:inherit; font-size:13.5px; font-weight:700; transition:border-color .2s, background .2s, color .2s; }
+    .filter-toggle svg { width:16px; height:16px; }
+    .filter-toggle:hover { border-color:rgba(27,127,158,.45); }
+    .filter-toggle[aria-expanded="true"] { border-color:rgba(27,127,158,.55); background:#eaf7fb; color:var(--teal-dark); }
+    .filter-count { min-width:20px; height:20px; padding:0 6px; display:grid; place-items:center; border-radius:999px; background:var(--navy); color:#fff; font-size:11px; font-weight:800; }
+    .filter-active { color:var(--muted); font-size:12.5px; font-weight:600; }
+    .filter-body { padding:0 24px 20px; border-top:1px solid var(--line); }
+    .filter-body .filter-heading { padding-top:16px; }
     .filter-heading,.results-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
-    h2 { margin:0; font-size:20px; letter-spacing:-.02em; }
-    .filter-heading p,.results-heading p { margin:5px 0 0; color:var(--muted); font-size:13px; }
-    .text-button { padding:8px 0; border:0; background:none; color:var(--teal-dark); font:inherit; font-size:13px; font-weight:700; }
-    .filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:22px; }
-    .field { display:flex; flex-direction:column; gap:7px; color:var(--navy); font-size:13px; font-weight:700; }
-    .field input,.field select { width:100%; min-height:44px; padding:10px 12px; border:1px solid #ccd6e8; border-radius:10px; outline:none; background:#fff; color:var(--navy); font:inherit; font-size:14px; font-weight:400; }
+    h2 { margin:0; font-size:19px; letter-spacing:-.01em; }
+    .filter-heading p,.results-heading p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    .text-button { padding:7px 12px; border:0; border-radius:999px; background:transparent; color:var(--teal-dark); font:inherit; font-size:12.5px; font-weight:700; transition:background .2s; }
+    .text-button:hover { background:var(--mint); }
+    .filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:16px; }
+    .field { display:flex; flex-direction:column; gap:6px; color:var(--navy); font-size:12.5px; font-weight:700; }
+    .field input,.field select { width:100%; min-height:42px; padding:9px 12px; border:1px solid #dbe3f2; border-radius:10px; outline:none; background:#fff; color:var(--navy); font:inherit; font-size:13.5px; font-weight:500; transition:border-color .2s, box-shadow .2s; }
+    .field input::placeholder { color:#93a0b8; font-weight:400; }
+    .field input:hover,.field select:hover { border-color:#b9c6dd; }
     .field input:focus,.field select:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,127,158,.13); }
-    .filter-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:18px; margin-top:18px; border-top:1px solid var(--line); }
+    .filter-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:14px; margin-top:16px; border-top:1px solid var(--line); }
     .filter-actions p { margin:0; color:var(--muted); font-size:12px; }
-    .filter-actions .btn { justify-content:center; }
-    .results { margin-top:38px; }
-    .results-heading { margin-bottom:18px; }
-    .compare-action { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; font-weight:700; }
-    .limit-hint { padding:4px 9px; border-radius:999px; background:#fff1df; color:#8a4c08; font-size:11px; font-weight:800; }
+    .filter-actions .btn { justify-content:center; padding:10px 20px; font-size:14px; border-radius:999px; }
+    .results { margin-top:32px; }
+    .results-heading { margin-bottom:16px; }
+    .results-heading > div { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+    .results-heading .result-count { display:inline-flex; margin:0; padding:3px 10px; border-radius:999px; background:var(--mint); color:var(--navy); font-size:11.5px; font-weight:700; }
+    .compare-action { display:flex; align-items:center; gap:10px; padding:5px 5px 5px 14px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--muted); font-size:12.5px; font-weight:700; }
+    .compare-action .btn { padding:8px 14px; font-size:12.5px; border-radius:999px; }
+    .limit-hint { padding:4px 9px; border-radius:999px; background:#fff1df; color:#8a4c08; font-size:10.5px; font-weight:800; }
     .card-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
-    .catalog-card { display:flex; flex-direction:column; min-width:0; padding:22px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(180deg,#fff,#fbfcff); transition:transform .2s,border-color .2s,box-shadow .2s; }
-    .catalog-card:hover { transform:translateY(-3px); border-color:rgba(27,127,158,.35); box-shadow:0 24px 48px -34px rgba(14,31,77,.45); }
+    .catalog-card { position:relative; display:flex; flex-direction:column; min-width:0; padding:20px; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:linear-gradient(180deg,#fff,#fbfcff); box-shadow:0 12px 34px -28px rgba(14,31,77,.35); transition:transform .2s, border-color .2s, box-shadow .2s; }
+    .catalog-card::before { content:''; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg,var(--navy),var(--teal)); opacity:.75; }
+    .catalog-card:hover { transform:translateY(-3px); border-color:rgba(27,127,158,.35); box-shadow:0 24px 48px -32px rgba(14,31,77,.5); }
     .card-topline { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .badge { display:inline-flex; padding:6px 10px; border-radius:999px; background:var(--mint); color:#105744; font-size:11px; font-weight:800; }
+    .badge { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:var(--mint); color:#105744; font-size:11px; font-weight:800; }
+    .badge::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.7; }
     .badge.private { background:#fff1df; color:#8a4c08; }
-    .select-button { padding:6px 9px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--navy); font:inherit; font-size:11px; font-weight:700; }
+    .select-button { padding:6px 11px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--navy); font:inherit; font-size:11px; font-weight:700; transition:border-color .2s, background .2s, color .2s; }
+    .select-button:hover:not(:disabled) { border-color:rgba(27,127,158,.45); color:var(--teal-dark); }
     .select-button.selected { border-color:var(--teal); background:#eef9f7; color:var(--teal-dark); }
     .select-button:disabled { cursor:not-allowed; opacity:.5; }
-    .catalog-card h3 { margin:20px 0 8px; font-size:19px; line-height:1.35; letter-spacing:-.02em; }
-    .location,.school-name { margin:0 0 12px; color:var(--muted); font-size:13px; }
-    .location span { color:var(--teal); font-size:17px; }
-    .facts { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 0; margin:5px 0 14px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
-    .facts div { min-width:0; }
-    .facts dt { margin-bottom:5px; color:var(--muted); font-size:11px; }
+    .catalog-card h3 { margin:16px 0 6px; font-size:18px; line-height:1.35; letter-spacing:-.015em; }
+    .school-name { margin:0 0 3px; color:var(--navy); font-size:13px; font-weight:600; }
+    .location { display:flex; align-items:center; gap:5px; margin:0 0 10px; color:var(--muted); font-size:12.5px; }
+    .location span { color:var(--teal); font-size:15px; line-height:1; }
+    .facts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 16px; }
+    .facts div { min-width:0; padding:10px 12px; border:1px solid #edf1fb; border-radius:12px; background:#f7f9fe; }
+    .facts dt { margin-bottom:3px; color:var(--muted); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
     .facts dd { margin:0; overflow-wrap:anywhere; color:var(--navy); font-size:13px; font-weight:700; }
-    .detail-link { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:2px; color:var(--teal-dark); font-size:14px; font-weight:800; }
-    .detail-link span { font-size:20px; transition:transform .2s; }
-    .detail-link:hover span { transform:translateX(4px); }
+    .detail-link { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--teal-dark); font-size:13px; font-weight:700; transition:background .2s, border-color .2s; }
+    .detail-link:hover { border-color:#bfe4d8; background:var(--mint); }
+    .detail-link span { font-size:17px; transition:transform .2s; }
+    .detail-link:hover span { transform:translateX(3px); }
     .state-card { padding:38px 20px; border:1px solid var(--line); border-radius:18px; background:#fff; text-align:center; color:var(--muted); }
     .state-card h3 { margin:0 0 8px; color:var(--navy); }
     .state-card p { margin:0 auto 18px; max-width:560px; line-height:1.6; }
@@ -234,20 +304,25 @@ import { CatalogFilters, CatalogKind, EcoleResume, FiliereResume, PageResult, St
     @keyframes spin { to { transform:rotate(360deg); } }
     .pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:18px; margin-top:28px; color:var(--muted); font-size:13px; font-weight:700; }
     .pager { display:flex; align-items:center; gap:18px; }
-    .pagination .btn { padding:9px 14px; font-size:13px; }
+    .pagination .btn { padding:9px 14px; font-size:13px; border-radius:999px; }
     .pagination button:disabled { cursor:not-allowed; opacity:.45; }
     .page-size { display:flex; align-items:center; gap:8px; }
     .page-size select { padding:8px 10px; border:1px solid #ccd6e8; border-radius:10px; background:#fff; color:var(--navy); font:inherit; font-size:13px; font-weight:700; }
     .page-size select:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(27,127,158,.13); }
     @media(max-width:900px) { .card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:700px) { .page-heading { align-items:flex-start; } }
     @media(max-width:600px) {
-      .catalog-page { padding:30px 0 52px; }
-      .filter-panel { padding:17px; border-radius:15px; }
-      .filter-heading,.results-heading { align-items:flex-start; }
+      .catalog-page { padding:28px 0 52px; }
+      .filter-panel { border-radius:15px; }
+      .search-row { padding:14px 14px 0; }
+      .search-submit { width:100%; }
+      .filter-bar { padding:10px 14px 14px; }
+      .filter-body { padding:0 14px 16px; }
+      .filter-heading,.results-heading { align-items:flex-start; flex-wrap:wrap; }
       .filter-grid,.card-grid { grid-template-columns:1fr; }
       .filter-actions { align-items:stretch; flex-direction:column; }
       .filter-actions .btn { width:100%; }
-      .compare-action { flex-wrap:wrap; justify-content:flex-end; }
+      .compare-action { flex-wrap:wrap; justify-content:flex-end; padding:8px 10px; border-radius:14px; }
       .pagination { gap:8px; }
       .pager { flex-wrap:wrap; justify-content:center; gap:8px; }
       .pagination .btn { padding:8px 10px; }
@@ -263,9 +338,11 @@ export class CatalogListComponent implements OnInit {
   readonly kind: CatalogKind = this.route.snapshot.data['kind'] === 'filieres' ? 'filieres' : 'ecoles';
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly filtresOuverts = signal(false);
   readonly schools = signal<EcoleResume[]>([]);
   readonly programs = signal<FiliereResume[]>([]);
   readonly filtersForm = new FormGroup({
+    nom: new FormControl('', { nonNullable: true }),
     statut: new FormControl<'' | StatutEcole>('', { nonNullable: true }),
     ville: new FormControl('', { nonNullable: true }),
     filiere: new FormControl('', { nonNullable: true }),
@@ -288,7 +365,11 @@ export class CatalogListComponent implements OnInit {
       const sort = params.get('sort') || 'nom,asc';
       this.pageNumber = Number.isInteger(page) && page >= 0 ? page : 0;
       this.pageSize = Number.isInteger(size) && size > 0 && size <= 100 ? size : 20;
+      this.filtresOuverts.set(
+        ['statut', 'ville', 'filiere', 'fraisMax', 'niveau'].some((cle) => (params.get(cle) ?? '').trim() !== ''),
+      );
       this.filtersForm.patchValue({
+        nom: params.get('nom') ?? '',
         statut: statut === 'PUBLIC' || statut === 'PRIVE' ? statut : '',
         ville: params.get('ville') ?? '',
         filiere: params.get('filiere') ?? '',
@@ -297,6 +378,7 @@ export class CatalogListComponent implements OnInit {
         sort,
       }, { emitEvent: false });
       this.load({
+        nom: this.filtersForm.controls.nom.value,
         statut: this.filtersForm.controls.statut.value,
         ville: this.filtersForm.controls.ville.value,
         filiere: this.filtersForm.controls.filiere.value,
@@ -309,6 +391,21 @@ export class CatalogListComponent implements OnInit {
     });
   }
 
+  get nombreFiltresActifs(): number {
+    const valeurs = this.filtersForm.getRawValue();
+    let total = 0;
+    if (valeurs.statut) total++;
+    if (valeurs.ville.trim()) total++;
+    if (valeurs.filiere.trim()) total++;
+    if (valeurs.fraisMax !== null) total++;
+    if (valeurs.niveau.trim()) total++;
+    return total;
+  }
+
+  basculerFiltres(): void {
+    this.filtresOuverts.update((ouvert) => !ouvert);
+  }
+
   applyFilters(): void {
     const form = this.filtersForm.getRawValue();
     const queryParams: Record<string, string | number> = {
@@ -316,6 +413,7 @@ export class CatalogListComponent implements OnInit {
       size: this.pageSize,
       sort: form.sort,
     };
+    if (form.nom.trim()) queryParams['nom'] = form.nom.trim();
     if (form.statut) queryParams['statut'] = form.statut;
     if (form.ville.trim()) queryParams['ville'] = form.ville.trim();
     if (form.filiere.trim()) queryParams['filiere'] = form.filiere.trim();
@@ -325,7 +423,7 @@ export class CatalogListComponent implements OnInit {
   }
 
   clearFilters(): void {
-    this.filtersForm.reset({ statut: '', ville: '', filiere: '', fraisMax: null, niveau: '', sort: 'nom,asc' });
+    this.filtersForm.reset({ nom: '', statut: '', ville: '', filiere: '', fraisMax: null, niveau: '', sort: 'nom,asc' });
     this.router.navigate([], { relativeTo: this.route, queryParams: { page: 0, size: this.pageSize, sort: 'nom,asc' } });
   }
 
@@ -334,6 +432,7 @@ export class CatalogListComponent implements OnInit {
     const statut = params.get('statut');
     const frais = params.get('fraisMax');
     this.load({
+      nom: params.get('nom') ?? '',
       statut: statut === 'PUBLIC' || statut === 'PRIVE' ? statut : '',
       ville: params.get('ville') ?? '',
       filiere: params.get('filiere') ?? '',

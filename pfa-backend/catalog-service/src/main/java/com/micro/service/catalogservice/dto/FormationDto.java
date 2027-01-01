@@ -6,6 +6,7 @@ public record FormationDto(
         String niveau,
         Integer duree,
         String description,
-        CritereAdmissionDto critere
+        CritereAdmissionDto critere,
+        Boolean alternance
 ) {
 }

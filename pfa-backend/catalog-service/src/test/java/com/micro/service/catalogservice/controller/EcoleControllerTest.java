@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice.controller;
 
+import com.micro.service.catalogservice.config.SecurityConfig;
 import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.ComparaisonEcolesResponse;
 import com.micro.service.catalogservice.dto.CritereAdmissionDto;
@@ -7,6 +8,7 @@ import com.micro.service.catalogservice.dto.EcoleDetail;
 import com.micro.service.catalogservice.dto.EcoleResume;
 import com.micro.service.catalogservice.dto.FiliereAvecFormations;
 import com.micro.service.catalogservice.dto.FormationDto;
+import com.micro.service.catalogservice.entity.DomaineFiliere;
 import com.micro.service.catalogservice.entity.StatutEcole;
 import com.micro.service.catalogservice.exception.ComparaisonInvalideException;
 import com.micro.service.catalogservice.exception.RessourceIntrouvableException;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -37,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(EcoleController.class)
+@Import(SecurityConfig.class)
 class EcoleControllerTest {
 
     @Autowired
@@ -94,6 +98,7 @@ class EcoleControllerTest {
         mockMvc.perform(get("/catalog/ecoles")
                         .param("statut", "public")
                         .param("ville", "  Casablanca  ")
+                        .param("nom", "  EMSI  ")
                         .param("filiere", "  informatique  ")
                         .param("fraisMax", "45000")
                         .param("niveau", "  Cycle ingénieur  "))
@@ -102,6 +107,7 @@ class EcoleControllerTest {
         CatalogueFilter filtre = capturerFiltre();
         assertThat(filtre.statut()).isEqualTo(StatutEcole.PUBLIC);
         assertThat(filtre.ville()).isEqualTo("Casablanca");
+        assertThat(filtre.nom()).isEqualTo("EMSI");
         assertThat(filtre.filiere()).isEqualTo("informatique");
         assertThat(filtre.fraisMax()).isEqualTo(45000);
         assertThat(filtre.niveau()).isEqualTo("Cycle ingénieur");
@@ -232,10 +238,10 @@ class EcoleControllerTest {
     private static EcoleDetail ecoleDetail(Long id, String nom) {
         CritereAdmissionDto critere = new CritereAdmissionDto(13.5, List.of("Mathématiques", "Physique"));
         FormationDto formation = new FormationDto(
-                100L, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur", critere
+                100L, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur", critere, false
         );
         FiliereAvecFormations filiere = new FiliereAvecFormations(
-                10L, "Génie informatique", List.of(formation)
+                10L, "Génie informatique", List.of(DomaineFiliere.DEV), List.of(formation)
         );
         return new EcoleDetail(
                 id, nom, StatutEcole.PRIVE, "Casablanca", "Concours", 45000, List.of(filiere)

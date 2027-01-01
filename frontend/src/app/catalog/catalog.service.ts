@@ -48,6 +48,7 @@ export class CatalogService {
 
   private toParams(filters: CatalogFilters): HttpParams {
     let params = new HttpParams();
+    if (filters.nom?.trim()) params = params.set('nom', filters.nom.trim());
     if (filters.statut) params = params.set('statut', filters.statut);
     if (filters.ville?.trim()) params = params.set('ville', filters.ville.trim());
     if (filters.filiere?.trim()) params = params.set('filiere', filters.filiere.trim());

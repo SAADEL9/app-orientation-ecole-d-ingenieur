@@ -25,6 +25,13 @@ public final class EcoleSpecifications {
         );
     }
 
+    public static Specification<EcoleIngenieur> avecNom(String nom) {
+        return (root, query, builder) -> builder.like(
+                builder.lower(root.<String>get("nom")),
+                "%" + nom.toLowerCase(Locale.ROOT) + "%"
+        );
+    }
+
     public static Specification<EcoleIngenieur> avecFiliere(String filiere) {
         return (root, query, builder) -> {
             query.distinct(true);

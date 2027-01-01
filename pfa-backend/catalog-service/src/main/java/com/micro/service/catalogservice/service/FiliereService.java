@@ -15,6 +15,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -31,6 +32,16 @@ public class FiliereService {
                 .map(FiliereMapper::toResume);
     }
 
+    /**
+     * Référentiel complet des filières, trié par identifiant, destiné au moteur
+     * de recommandation : toutes les données nécessaires en un seul appel.
+     */
+    public List<FiliereDetail> listerReference() {
+        return filiereRepository.findAllByOrderByIdAsc().stream()
+                .map(FiliereMapper::toDetail)
+                .toList();
+    }
+
     public FiliereDetail obtenir(Long id) {
         Filiere filiere = filiereRepository.findWithEcoleById(id)
                 .orElseThrow(() -> new RessourceIntrouvableException("Filière " + id + " introuvable"));
@@ -44,6 +55,9 @@ public class FiliereService {
         }
         if (filtre.ville() != null) {
             specification = specification.and(FiliereSpecifications.avecVille(filtre.ville()));
+        }
+        if (filtre.nom() != null) {
+            specification = specification.and(FiliereSpecifications.avecNom(filtre.nom()));
         }
         if (filtre.filiere() != null) {
             specification = specification.and(FiliereSpecifications.avecFiliere(filtre.filiere()));

@@ -1,9 +1,11 @@
 package com.micro.service.catalogservice.repository;
 
 import com.micro.service.catalogservice.entity.EcoleIngenieur;
+import com.micro.service.catalogservice.entity.StatutEcole;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.List;
@@ -22,4 +24,21 @@ public interface EcoleRepository extends JpaRepository<EcoleIngenieur, Long>, Jp
      */
     @EntityGraph(attributePaths = "filieres")
     List<EcoleIngenieur> findWithFilieresByIdIn(Collection<Long> ids);
+
+    long countByStatut(StatutEcole statut);
+
+    /** Nombre d'écoles par ville, trié par effectif décroissant puis ville croissante. */
+    @Query("""
+            select e.ville as ville, count(e) as ecoles
+            from EcoleIngenieur e
+            group by e.ville
+            order by count(e) desc, e.ville asc
+            """)
+    List<RepartitionVille> compterParVille();
+
+    interface RepartitionVille {
+        String getVille();
+
+        long getEcoles();
+    }
 }

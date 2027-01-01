@@ -12,6 +12,11 @@ describe('StudentTranscriptsComponent', () => {
       { code: 'FR', nom: 'Français', categorie: 'LANGUES', evaluation: 'EXAMEN_REGIONAL', coefficient: 1 },
     ] },
   ];
+  const filieresDeuxieme: FiliereBac[] = [
+    { code: '2BAC-SMA', nom: 'Sciences Mathématiques A', niveau: 'DEUXIEME_BAC', matieres: [
+      { code: 'PC', nom: 'Physique-Chimie', categorie: 'PHYSIQUE_CHIMIE', evaluation: 'EXAMEN_NATIONAL', coefficient: 1 },
+    ] },
+  ];
   beforeEach(async () => {
     service = jasmine.createSpyObj<ReleveNotesService>('ReleveNotesService', ['filieres', 'lister', 'resume', 'enregistrer', 'supprimer']);
     service.filieres.and.returnValue(of(filieres)); service.lister.and.returnValue(of([])); service.resume.and.returnValue(of({ moyenneGenerale: null, moyennePremiereBac: null, moyenneDeuxiemeBac: null, progression: null, moyennesParCategorie: [], meilleuresMatieres: [] }));
@@ -63,6 +68,25 @@ describe('StudentTranscriptsComponent', () => {
     const c = creer().componentInstance;
     expect(c.evaluationsPour({ code: 'MATH', nom: 'Mathématiques', categorie: 'MATHEMATIQUES', evaluation: 'EXAMEN_NATIONAL', coefficient: 1 }))
       .toEqual(['CONTROLE_CONTINU', 'EXAMEN_NATIONAL']);
+  });
+  it('met à jour l’année du relevé lorsque le niveau change avant l’enregistrement', () => {
+    service.filieres.and.callFake((niveau) => of(niveau === 'DEUXIEME_BAC' ? filieresDeuxieme : filieres));
+    const c = creer().componentInstance;
+    c.selectionnerTypeBac('Sciences Mathématiques');
+    c.ajouter();
+    expect(c.form.controls.niveau.value).toBe('PREMIERE_BAC');
+    c.form.controls.niveau.setValue('DEUXIEME_BAC');
+    c.niveauChange();
+    expect(c.form.controls.filiereCode.value).toBe('');
+    c.form.controls.filiereCode.setValue('2BAC-SMA');
+    c.filiereChange();
+    expect(c.notes.length).toBe(2);
+    c.notes.at(1).patchValue({ note: 15 });
+    c.enregistrer();
+    const payload = service.enregistrer.calls.mostRecent().args[0];
+    expect(payload.anneeScolaire).toBe('2ème année Bac');
+    expect(payload.filiereCode).toBe('2BAC-SMA');
+    expect(payload.notes[1].typeEvaluation).toBe('EXAMEN_NATIONAL');
   });
   it('rejette une note supérieure à 20', () => {
     const c = creer().componentInstance; c.ajouter(); c.form.controls.filiereCode.setValue('1BAC-SM'); c.filiereChange();

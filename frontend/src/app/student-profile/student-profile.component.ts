@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 import { fr } from '../i18n/fr';
 import { StudentProfile, StudentProfileService } from './student-profile.service';
 import { StudentTranscriptsComponent } from './student-transcripts.component';
@@ -34,18 +35,23 @@ const TYPES_BAC = [
   imports: [ReactiveFormsModule, StudentTranscriptsComponent],
   template: `
     <section class="profile-page container">
-      <header class="intro">
-        <p class="eyebrow">{{ text.profile.eyebrow }}</p>
+      <header class="page-head">
         <h1>{{ text.profile.title }}</h1>
         <p>{{ text.profile.intro }}</p>
       </header>
 
-      @if (loading()) {
-        <div class="profile-card">
-          <p role="status">{{ text.profile.messages.loading }}</p>
+      <div class="profile-card">
+        <div class="identity">
+          <span class="avatar" aria-hidden="true">{{ initiales }}</span>
+          <div class="identity-text">
+            <h2 class="identity-name">{{ nomUtilisateur }}</h2>
+            <p class="identity-email">{{ emailUtilisateur }}</p>
+          </div>
         </div>
-      } @else {
-        <div class="profile-card">
+
+        @if (loading()) {
+          <p class="state" role="status">{{ text.profile.messages.loading }}</p>
+        } @else {
           @if (!edition()) {
             <header class="card-head">
               <h2>{{ text.profile.sections.informations }}</h2>
@@ -57,10 +63,12 @@ const TYPES_BAC = [
             </header>
 
             @if (!complet()) {
-              <p class="notice">{{ text.profile.empty }}</p>
-              <button class="btn primary" type="button" (click)="ouvrirEdition()">
-                {{ text.profile.emptyCta }}
-              </button>
+              <div class="empty-state">
+                <p class="notice">{{ text.profile.empty }}</p>
+                <button class="btn primary" type="button" (click)="ouvrirEdition()">
+                  {{ text.profile.emptyCta }}
+                </button>
+              </div>
             } @else {
               <h3 class="section-title">{{ text.profile.sections.bac }}</h3>
               <dl class="details">
@@ -91,7 +99,7 @@ const TYPES_BAC = [
               </dl>
 
               <h3 class="section-title">{{ text.profile.sections.autres }}</h3>
-              <dl class="details">
+              <dl class="details details-autres">
                 <div>
                   <dt>{{ text.profile.fields.ville }}</dt>
                   <dd>{{ profil()?.ville ?? '—' }}</dd>
@@ -241,8 +249,10 @@ const TYPES_BAC = [
           @if (error()) {
             <p class="error-banner" role="alert">{{ error() }}</p>
           }
-        </div>
+        }
+      </div>
 
+      @if (!loading()) {
         <app-student-transcripts
           [typeBacSelectionne]="edition() ? form.controls.typeBacOuDiplome.value : profil()?.typeBacOuDiplome ?? null"
           (typeBacSelectionneChange)="typeBacChoisi($event)"
@@ -253,35 +263,48 @@ const TYPES_BAC = [
   `,
   styles: [
     `
-      .profile-page { max-width: 860px; margin: 32px auto; }
-      .intro { margin-bottom: 20px; }
-      .eyebrow { margin: 0 0 6px; color: var(--teal); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-      h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 34px); }
-      .intro p:last-child { margin: 0; color: var(--muted); line-height: 1.6; max-width: 640px; }
-      .profile-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 4vw, 36px); }
-      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+      .profile-page { max-width: 960px; margin: 32px auto 48px; }
+      .page-head { margin-bottom: 22px; }
+      h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 30px); letter-spacing: -.02em; }
+      .page-head p { margin: 0; color: var(--muted); line-height: 1.6; max-width: 660px; }
+      .profile-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(20px, 3vw, 28px); box-shadow: 0 18px 40px -34px rgba(14,31,77,.45); }
+      .identity { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+      .avatar { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--navy), var(--teal)); color: #fff; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+      .identity-text { min-width: 0; }
+      .identity-name { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+      .identity-email { margin: 3px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+      .state { margin: 0; color: var(--muted); }
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
       h2 { margin: 0; font-size: 20px; }
-      .section-title { margin: 22px 0 0; font-size: 16px; color: var(--navy); }
+      .section-title { display: flex; align-items: center; gap: 12px; margin: 24px 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--teal-dark); }
+      .section-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
       .notice { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--mint); color: var(--navy); font-size: 14px; }
-      .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 0; }
-      .details div { margin: 0; }
-      dt { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
-      dd { margin: 0; font-size: 17px; font-weight: 600; }
+      .empty-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; padding: 16px 18px; border-radius: 14px; background: var(--mint); border: 1px solid #bfe4d8; }
+      .empty-state .notice { margin: 0; padding: 0; background: none; }
+      .details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+      .details-autres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .details div { margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcff; }
+      dt { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+      dd { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
       .moyenne { color: var(--teal); font-size: 22px; }
-      .hint { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
-      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
-      .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+      .hint { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 4px; }
+      .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--navy); }
       .field em { color: #b00020; font-style: normal; }
-      .field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 400; background: #fff; color: var(--text); }
+      .field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 500; background: #fff; color: var(--text); transition: border-color .2s, box-shadow .2s; }
       .field input:focus, .field select:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px rgba(27, 127, 158, .15); }
       .field input[aria-invalid='true'], .field select[aria-invalid='true'] { border-color: #b00020; }
       .error { color: #b00020; font-weight: 500; }
-      .actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+      .actions { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+      .profile-card .btn.ghost { border-color: var(--line); background: #fff; }
       .success { margin: 16px 0 0; color: #136a3e; font-weight: 600; }
       .error-banner { margin: 16px 0 0; color: #b00020; font-weight: 600; }
+      @media (max-width: 800px) {
+        .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
       @media (max-width: 700px) {
-        .grid, .details { grid-template-columns: 1fr; }
-        .profile-page { margin: 20px auto; }
+        .grid, .details, .details-autres { grid-template-columns: 1fr; }
+        .profile-page { margin: 20px auto 36px; }
       }
     `,
   ],
@@ -289,8 +312,26 @@ const TYPES_BAC = [
 export class StudentProfileComponent implements OnInit {
   private readonly profilService = inject(StudentProfileService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
 
   readonly text = fr;
+  get utilisateur() {
+    return this.auth.currentUser;
+  }
+  get nomUtilisateur() {
+    return this.utilisateur?.name?.trim() || '—';
+  }
+  get emailUtilisateur() {
+    return this.utilisateur?.email || '—';
+  }
+  get initiales() {
+    return this.nomUtilisateur
+      .split(/\s+/)
+      .filter((part) => part !== '—')
+      .slice(0, 2)
+      .map((part) => part[0]!.toUpperCase())
+      .join('') || '?';
+  }
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly success = signal(false);

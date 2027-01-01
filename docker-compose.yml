@@ -19,7 +19,7 @@ services:
     ports:
       - "1025:1025"   # SMTP
       - "8025:8025"   # interface web
-    restart: unless-stopped
+    restart: on-failure
 
   auth-service:
     build: pfa-backend/auth-service
@@ -47,7 +47,7 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
-    restart: unless-stopped
+    restart: on-failure
 
   api-gateway:
     build: pfa-backend/api-gateway
@@ -60,7 +60,7 @@ services:
         condition: service_started
       eureka-service:
         condition: service_healthy
-    restart: unless-stopped
+    restart: on-failure
 
   catalog-service:
     build: pfa-backend/catalog-service
@@ -71,11 +71,14 @@ services:
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-service:8761/eureka
       SPRING_DATASOURCE_USERNAME: catalog
       SPRING_DATASOURCE_PASSWORD: catalog
+      AUTH_JWKS_URI: http://auth-service:8081/.well-known/jwks.json
     depends_on:
       postgres:
         condition: service_healthy
       eureka-service:
         condition: service_healthy
+      auth-service:
+        condition: service_started
     restart: unless-stopped
 
   profile-service:
@@ -95,7 +98,7 @@ services:
         condition: service_healthy
       auth-service:
         condition: service_started
-    restart: unless-stopped
+    restart: on-failure
 
   recommendation-service:
     build: pfa-backend/recommendation-service
@@ -114,6 +117,10 @@ services:
         condition: service_healthy
       auth-service:
         condition: service_started
+      catalog-service:
+        condition: service_started
+      profile-service:
+        condition: service_started
     restart: unless-stopped
 
   tracking-service:
@@ -130,7 +137,7 @@ services:
         condition: service_healthy
       eureka-service:
         condition: service_healthy
-    restart: unless-stopped
+    restart: on-failure
   eureka-service:
     build: pfa-backend/eureka-service
     ports:
@@ -141,7 +148,53 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
-    restart: unless-stopped
+    restart: on-failure
+  coach-ia:
+    build: pfa-backend/coach-ia
+    ports:
+      - "8086:8000"
+    env_file:
+      - pfa-backend/coach-ia/.env
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_LLM_MODEL: ${OLLAMA_LLM_MODEL:-gemma3:4b}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-8192}
+      OLLAMA_REQUEST_TIMEOUT: ${OLLAMA_REQUEST_TIMEOUT:-120}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-coach_passages}
+      QDRANT_DOCUMENTS_COLLECTION: ${QDRANT_DOCUMENTS_COLLECTION:-coach_documents}
+      AUTH_JWKS_URI: ${AUTH_JWKS_URI:-http://auth-service:8081/.well-known/jwks.json}
+      AUTH_ISSUER: ${AUTH_ISSUER:-orientation-auth}
+      AUTH_ROLES_CLAIM: ${AUTH_ROLES_CLAIM:-roles}
+      RECOMMENDATION_SERVICE_URL: ${RECOMMENDATION_SERVICE_URL:-http://recommendation-service:8084}
+      RECOMMENDATION_TIMEOUT: ${RECOMMENDATION_TIMEOUT:-8}
+      RECOMMENDATION_TOP_N: ${RECOMMENDATION_TOP_N:-3}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-0.5891}
+      RAG_TOP_K: ${RAG_TOP_K:-5}
+      RAG_CHUNK_SIZE: ${RAG_CHUNK_SIZE:-800}
+      RAG_CHUNK_OVERLAP: ${RAG_CHUNK_OVERLAP:-100}
+      FOLLOWUP_USER_TURNS: ${FOLLOWUP_USER_TURNS:-2}
+      MAX_HISTORY_MESSAGES: ${MAX_HISTORY_MESSAGES:-6}
+      MAX_HISTORY_CHARS: ${MAX_HISTORY_CHARS:-4000}
+      MAX_QUESTION_CHARS: ${MAX_QUESTION_CHARS:-2000}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-10000000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      qdrant:
+        condition: service_started
+    restart: on-failure
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: on-failure
+
   frontend:
     build: frontend
     ports:
@@ -149,7 +202,10 @@ services:
     depends_on:
       api-gateway:
         condition: service_started
-    restart: unless-stopped
+      coach-ia:
+        condition: service_started
+    restart: on-failure
 
 volumes:
   pgdata:
+  qdrant_storage:

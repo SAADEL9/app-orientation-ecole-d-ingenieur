@@ -29,18 +29,18 @@ import { Component } from '@angular/core';
     </ul>
   `,
   styles: [`
-    .stats { list-style: none; margin: 0; padding: 14px 20px; display: flex; gap: 0; flex-wrap: wrap; width: fit-content; background: rgba(255,255,255,.72); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px -32px rgba(14,31,77,.5); backdrop-filter: blur(6px); }
-    li { display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+    .stats { list-style: none; margin: 0; padding: 11px 14px; display: flex; gap: 0; flex-wrap: nowrap; width: fit-content; max-width: 100%; background: rgba(255,255,255,.72); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px -32px rgba(14,31,77,.5); backdrop-filter: blur(6px); }
+    li { display: flex; align-items: center; gap: 8px; padding: 0 12px; white-space: nowrap; }
     li + li { border-left: 1px solid var(--line); }
     li:first-child { padding-left: 0; }
     li:last-child { padding-right: 0; }
-    .ico { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #e4ecfa, var(--mint)); color: var(--teal-dark); display: grid; place-items: center; }
-    .ico svg { width: 20px; height: 20px; }
-    strong { display: block; font-size: 20px; letter-spacing: -.02em; }
-    small { color: var(--muted); font-size: 12.5px; }
+    .ico { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 10px; background: linear-gradient(135deg, #e4ecfa, var(--mint)); color: var(--teal-dark); display: grid; place-items: center; }
+    .ico svg { width: 18px; height: 18px; }
+    strong { display: block; font-size: 18px; letter-spacing: -.02em; }
+    small { color: var(--muted); font-size: 11.5px; }
     @media (max-width: 620px) {
-      .stats { width: 100%; gap: 14px 0; }
-      li { flex: 1 1 100%; padding: 0; }
+      .stats { width: 100%; flex-wrap: wrap; gap: 14px 0; }
+      li { flex: 1 1 100%; padding: 0; white-space: normal; }
       li + li { border-left: 0; border-top: 1px solid var(--line); padding-top: 14px; }
     }
   `],

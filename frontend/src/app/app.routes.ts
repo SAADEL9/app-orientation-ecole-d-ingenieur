@@ -5,12 +5,14 @@ import { RegisterComponent } from './auth/register/register.component';
 import { ProfileComponent } from './auth/profile/profile.component';
 import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
-import { AdminComponent } from './admin/admin.component';
 import { StudentProfileComponent } from './student-profile/student-profile.component';
-import { adminGuard, authGuard } from './auth/auth.guard';
+import { authGuard, studentGuard } from './auth/auth.guard';
+import { ADMIN_ROUTES } from './admin/admin.routes';
 import { CatalogListComponent } from './catalog/catalog-list.component';
 import { CatalogDetailComponent } from './catalog/catalog-detail.component';
 import { CatalogComparisonComponent } from './catalog/catalog-comparison.component';
+import { RecommendationListComponent } from './recommendation/recommendation-list.component';
+import { ChatbotComponent } from './chatbot/chatbot.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -26,7 +28,9 @@ export const routes: Routes = [
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
-  { path: 'mon-profil', component: StudentProfileComponent, canActivate: [authGuard] },
-  { path: 'questionnaire', loadComponent: () => import('./questionnaire/questionnaire.component').then(m => m.QuestionnaireComponent), canActivate: [authGuard] },
-  { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
+  { path: 'mon-profil', component: StudentProfileComponent, canActivate: [studentGuard] },
+  { path: 'questionnaire', loadComponent: () => import('./questionnaire/questionnaire.component').then(m => m.QuestionnaireComponent), canActivate: [studentGuard] },
+  { path: 'recommandations', component: RecommendationListComponent, canActivate: [studentGuard] },
+  { path: 'coach', component: ChatbotComponent },
+  ...ADMIN_ROUTES,
 ];

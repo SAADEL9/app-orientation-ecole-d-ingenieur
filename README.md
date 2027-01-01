@@ -8,39 +8,41 @@ catalog of engineering schools and programs.
 > Final-year project (PFA). Some modules are complete, others are scaffolding —
 > see the status column in [Services](#services).
 
-## Current status
-
-- **Working modules:** authentication, school/program catalog, student profile
-  and transcripts, orientation questionnaire storage, Angular frontend.
-- **Partial/scaffold:** recommendation engine (submissions are stored but not
-  scored), `tracking-service` (application skeleton only), `config-service`
-  (not used by Compose).
-- **Local Docker stack:** all active services start with
-  `docker compose up -d --build`. Frontend build context excludes
-  `node_modules`/`.angular`, backend images reuse a BuildKit Maven cache, and
-  Eureka uses a healthcheck plus faster registry refresh (5 s clients, 1 s
-  server cache).
-- **CI/CD:** only `catalog-service` has a GitHub Actions workflow today. Full
-  monorepo CI/CD and Azure deployment are planned in
-  [AZURE_CICD_PLAN.md](AZURE_CICD_PLAN.md) (not implemented yet).
-
 ## Features
 
 ### Accounts and access (`auth-service`)
 - Email/password registration and login, plus Google Sign-In.
 - RSA-signed JWT access tokens (15 min) and rotating refresh tokens in an
   HttpOnly cookie (7 days).
-- Roles `STUDENT` / `ADMIN`; admins can list users and change roles.
+- Roles `STUDENT` / `ADMIN`. Admins can search, filter, paginate and inspect
+  accounts, change roles, activate/deactivate accounts, manage the catalog
+  (schools, programs, offerings, admission criteria) and view aggregated
+  statistics. Account creation stays on `/register` (or Google) and accounts
+  are never deleted from the admin area; the last active admin and the
+  signed-in admin's own role/status are protected by server-side safeguards.
 - Password reset by email with a single-use token (30 min). In development,
   Mailpit catches all outgoing mail.
 
 ### Orientation questionnaire (Angular)
 - Five steps: academic profile, interests, constraints, goals, learning style.
 - Validation, progress bar, summary, and autosave to `localStorage`.
-- The page and the API require a signed-in user.
+- The page and the API require a signed-in `STUDENT`; an `ADMIN` is redirected to `/admin`.
 - On submit, answers are sent to `recommendation-service` and stored in
-  PostgreSQL, linked to the user's account. School recommendations are not
-  generated yet.
+  PostgreSQL, linked to the user's account.
+- After submit, the student is redirected to `/recommandations`, which ranks
+  programs, shows access conditions and attention points, and lets them adjust
+  score weights with a live preview.
+
+### Recommendations (`recommendation-service`)
+- Deterministic scoring engine: five weighted axes (academic fit, domain
+  affinity, constraints, career goal, work-study) with normalized weights and
+  French explanations for every score.
+- Personalized ranking of all programs, paginated, with attention points and
+  access conditions (threshold, key subjects, entrance exam, tuition).
+- Saved weights per account (`GET/PUT /recommendation/ponderation`) and a
+  stateless preview endpoint (`POST /recommendation/recommandations/apercu`).
+- Graceful fallback to the declared average when `profile-service` is
+  unavailable; explicit `503` when the catalog is unavailable.
 
 ### Student profile and transcripts (`profile-service`)
 - Personal and baccalaureate information for the logged-in student.
@@ -57,9 +59,22 @@ catalog of engineering schools and programs.
   detail and comparison pages; the home page previews a few schools.
 - OpenAPI/Swagger documentation.
 
+### Administration (`/admin`, `ADMIN` role)
+- Angular admin area guarded by `adminGuard`, with tabs **Utilisateurs**,
+  **Catalogue** (Écoles / Filières) and **Statistiques**.
+- Users: debounced search (300 ms), role filter, 10-per-page pagination, user
+  detail, role change and activation/deactivation with inline confirmation;
+  controls for the signed-in account are disabled and server safeguards return
+  `AUTO_MODIFICATION_INTERDITE` / `DERNIER_ADMIN_ACTIF` when needed.
+- Catalog: create/edit/delete schools, programs (filières), offerings
+  (formations) and admission criteria. Deletion is blocked with `409` while
+  children exist; removing a criterion is allowed.
+- Statistics dashboard at `/admin/statistiques`: aggregated counters from each
+  service (users, catalog, questionnaire activity) loaded independently, with
+  per-block loading/error states and a retry button when one service is down.
+  Only counters are exposed, never personal data or submission details.
+
 ### Scaffolding
-- `recommendation-service` stores questionnaire submissions but does not yet
-  compute recommendations.
 - `tracking-service` only contains its Spring Boot application class. Student
   tracking is still a milestone.
 
@@ -94,7 +109,7 @@ All data is isolated per service in its own PostgreSQL database.
 | `auth-service` | 8081 | `auth_db` | Accounts, Google login, JWT/refresh tokens, roles, password reset | Active |
 | `catalog-service` | 8082 | `catalog_db` | Schools, programs, filters, details, comparison | Active |
 | `profile-service` | 8083 | `profile_db` | Student profile, transcripts, academic summary, bac catalog | Active |
-| `recommendation-service` | 8084 | `recommendation_db` | Stores questionnaire submissions; recommendation engine pending | Partial |
+| `recommendation-service` | 8084 | `recommendation_db` | Questionnaire storage, weighted program ranking, attention points, weight preview | Active |
 | `tracking-service` | 8085 | `tracking_db` | Future student tracking / analytics | Scaffold |
 | `eureka-service` | 8761 | — | Service discovery | Infrastructure |
 | `config-service` | — | — | Centralized config scaffold; not started by Compose | Inactive |
@@ -120,14 +135,14 @@ pfa-backend/
   auth-service/                Auth, JWT, Google OAuth, password reset
   catalog-service/             Schools/programs catalog (see its README)
   profile-service/             Student profile and transcripts
-  recommendation-service/      Questionnaire storage (recommendations pending)
+  recommendation-service/      Questionnaire, scoring and recommendations (see its README)
   tracking-service/            Scaffold
   eureka-service/              Service registry
   config-service/              Config server scaffold (not used yet)
 infra/postgres/init.sql        Creates the databases/users on first start
 infra/postgres/seed-catalog.sql Idempotent fictional demo data for the catalog
+e2e/                           End-to-end admin tests through the gateway (see its README)
 docker-compose.yml             Full local stack
-AZURE_CICD_PLAN.md             Azure CI/CD and deployment plan
 TASKS_catalog_consultation.md  Specification of the catalog module (RF6–RF10)
 graphify-out/                  Generated knowledge graph (do not edit by hand)
 ```
@@ -158,11 +173,6 @@ Start the whole stack:
 docker compose up -d --build
 ```
 
-Builds are cached: `frontend/.dockerignore` keeps `node_modules` and `.angular`
-out of the build context, and backend Dockerfiles use a BuildKit cache mount for
-Maven dependencies. The first build still downloads dependencies and compiles
-the Angular app.
-
 | URL | What |
 |---|---|
 | http://localhost/ | Application |
@@ -171,6 +181,7 @@ the Angular app.
 | http://localhost:8761 | Eureka dashboard |
 | http://localhost:8082/swagger-ui.html | Catalog API docs |
 | http://localhost:8083/swagger-ui.html | Profile API docs |
+| http://localhost:8084/swagger-ui.html | Recommendation API docs |
 
 After `catalog-service` has started once (so Hibernate creates the schema), load
 the fictional demo catalog if needed:
@@ -214,6 +225,7 @@ cd pfa-backend/eureka-service       && ./mvnw spring-boot:run   # :8761
 cd pfa-backend/auth-service         && ./mvnw spring-boot:run   # :8081
 cd pfa-backend/catalog-service      && ./mvnw spring-boot:run   # :8082
 cd pfa-backend/profile-service      && ./mvnw spring-boot:run   # :8083
+cd pfa-backend/recommendation-service && ./mvnw spring-boot:run # :8084
 cd pfa-backend/api-gateway          && ./mvnw spring-boot:run   # :8080
 ```
 
@@ -233,7 +245,7 @@ in each service's `application.yml`.
 | `APP_ACCESS_TOKEN_MINUTES`, `APP_REFRESH_TOKEN_DAYS` | auth config | Token lifetimes |
 | `APP_COOKIE_SECURE` | auth config | Set `true` when served over HTTPS |
 | `MAIL_HOST`, `MAIL_PORT`, `FRONTEND_URL` | auth config | Reset-email delivery and link target |
-| `AUTH_JWKS_URI` | profile config | Where `profile-service` fetches the public keys |
+| `AUTH_JWKS_URI` | auth/catalog/profile/recommendation config | Where resource servers fetch the JWKS public keys |
 | `SPRING_DATASOURCE_*` | Compose | Per-service database URL/credentials |
 
 Development defaults (database passwords, `ddl-auto: update`, non-secure
@@ -253,16 +265,114 @@ Everything goes through the gateway: `http://localhost:8080/api/...`
 | `POST /api/auth/refresh`, `/logout` | Refresh cookie | Rotate or revoke sessions |
 | `POST /api/auth/forgot-password`, `/reset-password` | Public | Password reset |
 | `GET /api/auth/me` | Authenticated | Current user |
-| `GET /api/auth/users`, `PATCH /api/auth/users/{id}/role` | `ADMIN` | Role management |
+| `GET /api/auth/users?recherche=&role=&page=&size=` | `ADMIN` | Paginated, searchable, role-filtered user list |
+| `GET /api/auth/users/{id}` | `ADMIN` | User detail |
+| `PATCH /api/auth/users/{id}/role`, `PATCH /api/auth/users/{id}/statut` | `ADMIN` | Change role, activate/deactivate an account |
+| `GET /api/auth/statistiques` | `ADMIN` | Aggregated user counters (roles, active/disabled, new 7/30 days) |
 | `GET /api/catalog/ecoles`, `/ecoles/{id}`, `/ecoles/comparaison` | Public | School list, detail, comparison |
 | `GET /api/catalog/filieres`, `/filieres/{id}`, `/filieres/comparaison` | Public | Program list, detail, comparison |
+| `POST/PUT/DELETE /api/catalog/admin/ecoles...` | `ADMIN` | Create/edit/delete schools |
+| `POST/PUT/DELETE /api/catalog/admin/filieres...` | `ADMIN` | Create/edit/delete programs |
+| `POST/PUT/DELETE /api/catalog/admin/formations...` | `ADMIN` | Create/edit/delete offerings and admission criteria |
+| `GET /api/catalog/admin/statistiques` | `ADMIN` | Aggregated catalog counters and city/domain breakdowns |
 | `GET/PUT /api/profile`, `GET /api/profile/catalogue/filieres` | `STUDENT` | Student profile and bac catalog |
 | `GET/PUT /api/profile/releves`, `GET /releves/resume`, note mutations | `STUDENT` | Transcripts and academic summary |
-| `POST /api/recommendation/questionnaire` | Authenticated | Store questionnaire answers for the signed-in user |
+| `POST /api/recommendation/questionnaire` | `STUDENT` | Store questionnaire answers for the signed-in user |
+| `GET /api/recommendation/questionnaire/derniere` | `STUDENT` | Last questionnaire submission metadata |
+| `GET /api/recommendation/recommandations?page=&size=` | `STUDENT` | Paginated ranked programs with weights, criteria, attention points and access conditions |
+| `POST /api/recommendation/recommandations/apercu?page=&size=` | `STUDENT` | Same ranking with weights from the request body, without saving |
+| `GET /api/recommendation/ponderation` | Authenticated | Saved weights (defaults 30/25/20/15/10 if none) |
+| `PUT /api/recommendation/ponderation` | Authenticated | Save the five weights for the account |
+| `GET /api/recommendation/admin/statistiques` | `ADMIN` | Aggregated questionnaire activity and saved-weight counters |
 
 Protected calls use `Authorization: Bearer <accessToken>`. Filter, pagination,
 and comparison parameters for the catalog are documented in
 `pfa-backend/catalog-service/README.md`.
+
+## Administration
+
+The administration area is available for the `ADMIN` role only. All admin routes
+are Angular-guarded on the frontend and `@PreAuthorize("hasRole('ADMIN')")`
+protected on the services; `/catalog/admin/**` additionally requires `ADMIN` at
+the HTTP security layer. Requests without a token return `401`, `STUDENT`
+tokens receive `403`. The two spaces are separate: `/mon-profil`, `/questionnaire` and
+`/recommandations` are student-only (`studentGuard` on the frontend,
+`hasRole('STUDENT')` in `profile-service` and `recommendation-service`), and an
+`ADMIN` visiting them is redirected to `/admin`; `/admin/**` is admin-only
+(`adminGuard`, `hasRole('ADMIN')`). Both roles keep the public home/catalog and
+`/profile`. After login, admins land on `/admin`; the navbar hides student links
+for admins. Errors use `ProblemDetail` (RFC 9457) with a `code`
+extension (`PARAMETRE_INVALIDE`, `IDENTIFIANT_INVALIDE`, `CORPS_INVALIDE`,
+`RESSOURCE_INTROUVABLE`, `ECOLE_NON_VIDE`, `FILIERE_NON_VIDE`,
+`CRITERE_INTROUVABLE`, `DOMAINE_INVALIDE`, `DOMAINE_DUPLIQUE`,
+`MATIERE_DUPLIQUEE`, `MATIERE_INVALIDE`, `AUTO_MODIFICATION_INTERDITE`,
+`DERNIER_ADMIN_ACTIF`, `COMPTE_DESACTIVE`).
+
+| Screen | Route | Purpose |
+|---|---|---|
+| Utilisateurs | `/admin/utilisateurs` | Search/filter/paginate users; change role; activate/deactivate account |
+| Catalogue — Écoles | `/admin/catalogue/ecoles` | List, create, edit, delete schools |
+| Catalogue — Filières | `/admin/catalogue/filieres` | List, create, edit, delete programs; offerings and admission criteria on `/admin/catalogue/filieres/:id` |
+| Statistiques | `/admin/statistiques` | Aggregated users, catalog and questionnaire activity dashboard |
+
+Backend details and `curl` examples are in
+`pfa-backend/auth-service/README.md`, `pfa-backend/catalog-service/README.md`
+and `pfa-backend/recommendation-service/README.md`.
+
+## Recommendations
+
+Everything goes through the gateway (`http://localhost:8080`); the service
+itself listens on `:8084` under `/recommendation`.
+
+### Weights
+
+The score combines five integer weights between `0` and `100`:
+
+| Key | Axis | Default |
+|---|---|---|
+| `academique` | Academic fit (average vs. threshold, key subjects) | 30 |
+| `domaine` | Domain affinity | 25 |
+| `contraintes` | Constraints (city, budget, school type) | 20 |
+| `objectifs` | Career goal | 15 |
+| `alternance` | Work-study preference | 10 |
+
+Weights are never used raw: they are normalized to effective weights summing to
+100 (`poids / total × 100`, rounded half-up to 4 decimals). A zero sum falls
+back to the defaults. `PUT /api/recommendation/ponderation` is idempotent (one
+row per account); `POST /api/recommendation/recommandations/apercu` never reads
+or writes saved weights.
+
+### Questionnaire contract (version 2)
+
+`POST /api/recommendation/questionnaire` expects a flat `answers` object using
+stable codes (see `pfa-backend/recommendation-service/README.md` for the full
+code lists). The submission is stored with its contract version; the latest
+submission is used for scoring.
+
+### Response shape
+
+`GET /api/recommendation/recommandations` returns one item per program (the
+best-scoring program offering is kept), with globally assigned ranks before
+pagination, score `0–100`, per-criterion contributions and French explanations,
+points of attention with severities (`BLOQUANT`, `ATTENTION`, `INFO`), access
+conditions, effective weights and the list of non-evaluable criteria.
+
+### Error codes
+
+Errors use `ProblemDetail` (RFC 9457) with an extension `code` and, when
+relevant, a `champs` map of field-level messages.
+
+| HTTP | Code | When |
+|---|---|---|
+| 400 | `QUESTIONNAIRE_INVALIDE` | Missing field, out-of-range value, unknown code, malformed JSON |
+| 400 | `PONDERATION_INVALIDE` | Poids absent, outside 0–100, wrong type, malformed JSON |
+| 400 | `PAGINATION_INVALIDE` | `page < 0`, non-integer page/size, `size` outside 1–50 |
+| 400 | `PARAMETRE_INVALIDE` | Invalid non-pagination query parameter |
+| 404 | `QUESTIONNAIRE_ABSENT` | No questionnaire submitted for the account |
+| 503 | `CATALOGUE_INDISPONIBLE` | The catalog reference endpoint is unreachable |
+
+The precise formulas, contract codes and configuration are documented in
+`pfa-backend/recommendation-service/README.md`.
 
 ## Tests
 
@@ -271,12 +381,25 @@ cd frontend && npm test                 # Karma + Jasmine (headless Chrome)
 cd pfa-backend/auth-service && ./mvnw test
 cd pfa-backend/catalog-service && ./mvnw verify   # Testcontainers: Docker required
 cd pfa-backend/profile-service && ./mvnw test     # Testcontainers: Docker required
+cd pfa-backend/recommendation-service && ./mvnw test
 ```
 
-CI currently covers `catalog-service` only (`.github/workflows/catalog-service-ci.yml`):
-`./mvnw verify`, JaCoCo report, and a Docker image build. The planned monorepo
-CI and Azure CD pipeline are described in
-[AZURE_CICD_PLAN.md](AZURE_CICD_PLAN.md).
+CI (`.github/workflows/ci.yml`) discovers every backend module and the Angular
+frontend: it runs Maven `verify` for each backend service (PostgreSQL is started
+for database-backed tests) and runs Angular unit tests plus a production build.
+
+### End-to-end administration (stack requise)
+
+Avec la stack Docker démarrée (`docker compose up -d --build`), le scénario E2E
+admin vérifie via la gateway les contrôles d'accès, les utilisateurs, le CRUD
+catalogue, les garde-fous, les statistiques et le catalogue public. Il crée puis
+nettoie ses propres comptes et données :
+
+```bash
+python3 e2e/admin_e2e.py
+```
+
+Détails, options et mise à jour : `e2e/README.md`.
 
 ### Password reset, end to end
 
@@ -290,26 +413,11 @@ CI and Azure CD pipeline are described in
 The link is single-use and expires after 30 minutes; Google-only accounts have no
 local password, so they receive no reset email.
 
-## Deployment (Azure)
-
-Target deployment is GitHub Actions → Azure Container Registry → one Linux VM
-running Docker Compose behind Caddy (HTTPS). It is sized for the Azure for
-Students $100 credit, using ACR Standard free for 12 months and a
-`Standard_B2als_v2` VM with auto-shutdown. See
-[AZURE_CICD_PLAN.md](AZURE_CICD_PLAN.md) for architecture, costs, workflow
-design, required production changes, and setup steps.
-
-**Not deployed yet** — production compose, TLS, secrets, and CI/CD workflows still
-need to be implemented.
-
 ## Roadmap
 
-- Generate school and program recommendations from the stored questionnaire
-  answers, and let students review past submissions.
+- Let students review past questionnaire submissions in the UI.
 - Implement `tracking-service` for the student journey and analytics.
 - Replace `ddl-auto: update` with Flyway migrations; harden production config.
-- Extend CI to every module and implement the Azure CI/CD pipeline
-  ([AZURE_CICD_PLAN.md](AZURE_CICD_PLAN.md)).
 
 ## Knowledge graph
 

@@ -50,6 +50,8 @@ public class FiliereController {
             @Parameter(description = "Ville de l'école de la filière (insensible à la casse)", example = "Rabat")
             @RequestParam(required = false) String ville,
             @Parameter(description = "Nom de filière contenant le texte (insensible à la casse)", example = "informatique")
+            @RequestParam(required = false) String nom,
+            @Parameter(description = "Nom de filière contenant le texte (insensible à la casse)", example = "informatique")
             @RequestParam(required = false) String filiere,
             @Parameter(description = "Frais de scolarité maximum de l'école, entier positif ou nul", example = "45000")
             @RequestParam(required = false) Integer fraisMax,
@@ -64,7 +66,7 @@ public class FiliereController {
                     example = "nom,asc"
             )
             @RequestParam(defaultValue = "nom,asc") String sort) {
-        CatalogueFilter filtre = CatalogueFilter.depuis(statut, ville, filiere, fraisMax, niveau);
+        CatalogueFilter filtre = CatalogueFilter.depuis(statut, ville, nom, filiere, fraisMax, niveau);
         Pageable pageable = PageableFactory.creer(page, size, sort, FiliereService.CHAMPS_TRIABLES);
         return filiereService.lister(filtre, pageable);
     }
@@ -92,6 +94,18 @@ public class FiliereController {
             )
             @RequestParam List<Long> ids) {
         return comparaisonService.comparerFilieres(ids);
+    }
+
+    @GetMapping("/reference")
+    @Operation(
+            summary = "Référentiel complet des filières",
+            description = "Retourne toutes les filières triées par identifiant, avec leur école, "
+                    + "leurs domaines, leurs formations et leurs critères d'admission. "
+                    + "Lecture seule, non paginée : destinée au moteur de recommandation."
+    )
+    @ApiResponse(responseCode = "200", description = "Référentiel complet des filières")
+    public List<FiliereDetail> reference() {
+        return filiereService.listerReference();
     }
 
     @GetMapping("/{id}")

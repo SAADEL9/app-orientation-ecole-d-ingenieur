@@ -3,8 +3,10 @@ package com.micro.service.catalogservice.service;
 import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
+import com.micro.service.catalogservice.entity.DomaineFiliere;
 import com.micro.service.catalogservice.entity.EcoleIngenieur;
 import com.micro.service.catalogservice.entity.Filiere;
+import com.micro.service.catalogservice.entity.Formation;
 import com.micro.service.catalogservice.entity.StatutEcole;
 import com.micro.service.catalogservice.exception.RessourceIntrouvableException;
 import com.micro.service.catalogservice.repository.FiliereRepository;
@@ -87,5 +89,39 @@ class FiliereServiceTest {
         assertThatThrownBy(() -> filiereService.obtenir(99L))
                 .isInstanceOf(RessourceIntrouvableException.class)
                 .hasMessage("Filière 99 introuvable");
+    }
+
+    @Test
+    void listerReference_retourneToutesLesFilieresAvecDomainesFormationsEtCriteres() {
+        EcoleIngenieur ecole = CatalogTestData.ecole("EMSI", StatutEcole.PRIVE,
+                "Casablanca", "Concours", 45000);
+        ecole.setId(2L);
+        Filiere informatique = CatalogTestData.ajouterFiliere(ecole, "Génie informatique");
+        informatique.setId(10L);
+        CatalogTestData.definirDomaines(informatique, DomaineFiliere.CYBER, DomaineFiliere.DEV);
+        Formation formation = CatalogTestData.ajouterFormation(
+                informatique, "Cycle ingénieur en alternance", "Cycle ingénieur", 5, "Formation en alternance"
+        );
+        formation.setAlternance(true);
+        CatalogTestData.definirCritere(formation, 13.5, "Mathématiques");
+
+        Filiere civil = CatalogTestData.ajouterFiliere(ecole, "Génie civil");
+        civil.setId(11L);
+        CatalogTestData.definirDomaines(civil, DomaineFiliere.GENIE_CIVIL);
+
+        when(filiereRepository.findAllByOrderByIdAsc()).thenReturn(List.of(informatique, civil));
+
+        List<FiliereDetail> reference = filiereService.listerReference();
+
+        assertThat(reference).extracting(FiliereDetail::id).containsExactly(10L, 11L);
+        FiliereDetail premier = reference.get(0);
+        assertThat(premier.ecole().nom()).isEqualTo("EMSI");
+        assertThat(premier.domaines()).containsExactly(DomaineFiliere.DEV, DomaineFiliere.CYBER);
+        assertThat(premier.formations()).hasSize(1);
+        assertThat(premier.formations().get(0).alternance()).isTrue();
+        assertThat(premier.formations().get(0).critere().moyenneMin()).isEqualTo(13.5);
+        assertThat(premier.formations().get(0).critere().matieresCle()).containsExactly("Mathématiques");
+        assertThat(reference.get(1).formations()).isEmpty();
+        verify(filiereRepository).findAllByOrderByIdAsc();
     }
 }

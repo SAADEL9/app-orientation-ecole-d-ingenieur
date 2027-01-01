@@ -4,6 +4,15 @@ spring:
   cloud:
     config:
       enabled: false
+    openfeign:
+      circuitbreaker:
+        enabled: true
+    circuitbreaker:
+      resilience4j:
+        # Le client Feign est bloquant et porte déjà ses délais (2 s / 3 s) :
+        # le circuit breaker s'exécute sur le thread appelant pour conserver
+        # le contexte de sécurité et éviter un pool de threads supplémentaire.
+        disable-thread-pool: true
   application:
     name: recommendation-service
   datasource:

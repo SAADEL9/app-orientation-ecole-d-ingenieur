@@ -6,6 +6,7 @@ import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
 import com.micro.service.catalogservice.dto.FormationDto;
 import com.micro.service.catalogservice.entity.CritereAdmission;
+import com.micro.service.catalogservice.entity.DomaineFiliere;
 import com.micro.service.catalogservice.entity.EcoleIngenieur;
 import com.micro.service.catalogservice.entity.Filiere;
 import com.micro.service.catalogservice.entity.Formation;
@@ -83,5 +84,49 @@ class FiliereMapperTest {
 
         assertThat(dto.moyenneMin()).isEqualTo(12.0);
         assertThat(dto.matieresCle()).isEmpty();
+    }
+
+    @Test
+    void toDetail_filiereAvecDomainesEtAlternance_exposeLesCodesDansLOrdreDeDeclaration() {
+        EcoleIngenieur ecole = CatalogTestData.ecole("EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
+        Filiere filiere = CatalogTestData.ajouterFiliere(ecole, "Génie informatique");
+        CatalogTestData.definirDomaines(filiere, DomaineFiliere.CYBER, DomaineFiliere.DEV, DomaineFiliere.IA);
+        Formation formation = CatalogTestData.ajouterFormation(
+                filiere, "Cycle ingénieur en alternance", "Cycle ingénieur", 5, "Formation en alternance"
+        );
+        formation.setAlternance(true);
+
+        FiliereDetail detail = FiliereMapper.toDetail(filiere);
+
+        assertThat(detail.domaines()).containsExactly(
+                DomaineFiliere.IA, DomaineFiliere.DEV, DomaineFiliere.CYBER
+        );
+        assertThat(detail.domaines()).extracting(DomaineFiliere::getCode)
+                .containsExactly("ia", "dev", "cyber");
+        assertThat(detail.formations().get(0).alternance()).isTrue();
+    }
+
+    @Test
+    void toResume_filiereSansDomaine_retourneUneListeVide() {
+        EcoleIngenieur ecole = CatalogTestData.ecole("EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
+        Filiere filiere = CatalogTestData.ajouterFiliere(ecole, "Génie civil");
+        filiere.setDomaines(null);
+
+        FiliereResume resume = FiliereMapper.toResume(filiere);
+
+        assertThat(resume.domaines()).isEmpty();
+    }
+
+    @Test
+    void toFormation_alternanceNonRenseignee_resteNulle() {
+        Filiere filiere = CatalogTestData.ajouterFiliere(
+                CatalogTestData.ecole("EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000),
+                "Génie civil"
+        );
+        Formation formation = CatalogTestData.ajouterFormation(
+                filiere, "Cycle préparatoire", "Cycle préparatoire", 2, "Tronc commun"
+        );
+
+        assertThat(FiliereMapper.toFormation(formation).alternance()).isNull();
     }
 }

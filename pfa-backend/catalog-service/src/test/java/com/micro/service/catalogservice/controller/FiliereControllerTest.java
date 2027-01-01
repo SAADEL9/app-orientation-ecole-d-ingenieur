@@ -1,5 +1,6 @@
 package com.micro.service.catalogservice.controller;
 
+import com.micro.service.catalogservice.config.SecurityConfig;
 import com.micro.service.catalogservice.dto.CatalogueFilter;
 import com.micro.service.catalogservice.dto.ComparaisonFilieresResponse;
 import com.micro.service.catalogservice.dto.CritereAdmissionDto;
@@ -7,6 +8,7 @@ import com.micro.service.catalogservice.dto.EcoleResume;
 import com.micro.service.catalogservice.dto.FiliereDetail;
 import com.micro.service.catalogservice.dto.FiliereResume;
 import com.micro.service.catalogservice.dto.FormationDto;
+import com.micro.service.catalogservice.entity.DomaineFiliere;
 import com.micro.service.catalogservice.entity.StatutEcole;
 import com.micro.service.catalogservice.exception.ComparaisonInvalideException;
 import com.micro.service.catalogservice.exception.RessourceIntrouvableException;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -37,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(FiliereController.class)
+@Import(SecurityConfig.class)
 class FiliereControllerTest {
 
     @Autowired
@@ -87,6 +91,7 @@ class FiliereControllerTest {
         mockMvc.perform(get("/catalog/filieres")
                         .param("statut", "prive")
                         .param("ville", "Casablanca")
+                        .param("nom", "  informatique  ")
                         .param("filiere", "informatique")
                         .param("fraisMax", "45000")
                         .param("niveau", "Cycle ingénieur"))
@@ -95,6 +100,7 @@ class FiliereControllerTest {
         CatalogueFilter filtre = capturerFiltre();
         assertThat(filtre.statut()).isEqualTo(StatutEcole.PRIVE);
         assertThat(filtre.ville()).isEqualTo("Casablanca");
+        assertThat(filtre.nom()).isEqualTo("informatique");
         assertThat(filtre.filiere()).isEqualTo("informatique");
         assertThat(filtre.fraisMax()).isEqualTo(45000);
         assertThat(filtre.niveau()).isEqualTo("Cycle ingénieur");
@@ -182,6 +188,26 @@ class FiliereControllerTest {
                 .andExpect(jsonPath("$.detail").value("Filières introuvables : 9"));
     }
 
+    @Test
+    void reference_retourneToutesLesFilieresAvecDomainesFormationsEtAlternance() throws Exception {
+        when(filiereService.listerReference()).thenReturn(List.of(
+                filiereDetail(10L, "Génie informatique"),
+                filiereDetail(11L, "Génie civil")
+        ));
+
+        mockMvc.perform(get("/catalog/filieres/reference"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(10))
+                .andExpect(jsonPath("$[0].nom").value("Génie informatique"))
+                .andExpect(jsonPath("$[0].ecole.nom").value("EMSI"))
+                .andExpect(jsonPath("$[0].domaines[0]").value("dev"))
+                .andExpect(jsonPath("$[0].domaines[1]").value("data"))
+                .andExpect(jsonPath("$[0].formations[0].nom").value("Cycle ingénieur"))
+                .andExpect(jsonPath("$[0].formations[0].critere.moyenneMin").value(14.0))
+                .andExpect(jsonPath("$[0].formations[0].alternance").value(true))
+                .andExpect(jsonPath("$[1].id").value(11));
+    }
+
     private Pageable capturerPageable() {
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(filiereService).lister(any(CatalogueFilter.class), captor.capture());
@@ -196,7 +222,8 @@ class FiliereControllerTest {
 
     private static Page<FiliereResume> pageFilieres() {
         EcoleResume ecole = new EcoleResume(1L, "EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
-        FiliereResume filiere = new FiliereResume(10L, "Génie informatique", ecole);
+        FiliereResume filiere = new FiliereResume(10L, "Génie informatique", ecole,
+                List.of(DomaineFiliere.DEV, DomaineFiliere.DATA));
         return new PageImpl<>(List.of(filiere), PageRequest.of(0, 20), 1);
     }
 
@@ -208,8 +235,8 @@ class FiliereControllerTest {
         EcoleResume ecole = new EcoleResume(1L, "EMSI", StatutEcole.PRIVE, "Casablanca", "Concours", 45000);
         CritereAdmissionDto critere = new CritereAdmissionDto(14.0, List.of("Mathématiques"));
         FormationDto formation = new FormationDto(
-                100L, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur", critere
+                100L, "Cycle ingénieur", "Cycle ingénieur", 5, "Formation d'ingénieur", critere, true
         );
-        return new FiliereDetail(id, nom, ecole, List.of(formation));
+        return new FiliereDetail(id, nom, ecole, List.of(DomaineFiliere.DEV, DomaineFiliere.DATA), List.of(formation));
     }
 }
