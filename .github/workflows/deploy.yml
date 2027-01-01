@@ -12,8 +12,6 @@ on:
         required: true
         type: boolean
     secrets:
-      GITHUB_TOKEN:
-        required: true
       AZURE_CLIENT_ID:
         required: true
       AZURE_TENANT_ID:
@@ -57,13 +55,13 @@ jobs:
     steps:
       - name: Validate deployment SHA
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "Deployment SHA must be a full 40-character commit SHA"; exit 1; }
       - name: Confirm successful CI gate for manual deploy
         if: ${{ !inputs.from_ci }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$TAG&branch=main&status=completed&per_page=100" > ci-runs.json
           run_ids=$(jq -r --arg sha "$TAG" '.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main") | .id' ci-runs.json)
@@ -156,7 +154,7 @@ jobs:
 
       - name: Deploy
         env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_TOKEN: ${{ github.token }}
           VM_USER: ${{ secrets.VM_USER }}
           VM_HOST: ${{ vars.VM_HOST }}
         run: |
