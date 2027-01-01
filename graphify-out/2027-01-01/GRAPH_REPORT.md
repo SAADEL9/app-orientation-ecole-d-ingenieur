@@ -1,7 +1,7 @@
 # Graph Report - pfa  (2027-01-01)
 
 ## Corpus Check
-- 455 files · ~220,444 words
+- 455 files · ~220,469 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 80 file(s) not represented in the graph (top: (none) 43, .properties 18, .cmd 9)
 

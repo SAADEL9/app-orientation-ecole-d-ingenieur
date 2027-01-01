@@ -32,6 +32,7 @@ pull request / push to main
  ├─ test-java / angular / python ─┘
  └─ images: build → Grype scan → (main only) push to GHCR with SBOM + provenance
           └─ ci-ok  (the single check to require in branch protection)
+               └─ main push only → reusable Deploy workflow
 
 Deploy (CI success on main): start VM → copy files → backup DB → pull → up --wait
    → smoke + security checks → automatic rollback on failure

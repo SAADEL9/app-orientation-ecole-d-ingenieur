@@ -1,10 +1,31 @@
 name: Deploy
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  workflow_call:
+    inputs:
+      image_tag:
+        description: 'Full commit SHA produced by CI'
+        required: true
+        type: string
+      from_ci:
+        description: 'True when invoked after this commit passed ci-ok'
+        required: true
+        type: boolean
+    secrets:
+      GITHUB_TOKEN:
+        required: true
+      AZURE_CLIENT_ID:
+        required: true
+      AZURE_TENANT_ID:
+        required: true
+      AZURE_SUBSCRIPTION_ID:
+        required: true
+      VM_SSH_KEY:
+        required: true
+      VM_SSH_KNOWN_HOSTS:
+        required: true
+      VM_USER:
+        required: true
   workflow_dispatch:
     inputs:
       image_tag:
@@ -22,11 +43,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: >-
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main') ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: production
@@ -36,18 +53,29 @@ jobs:
       id-token: write
       actions: read
     env:
-      TAG: ${{ github.event.workflow_run.head_sha || inputs.image_tag }}
+      TAG: ${{ inputs.image_tag }}
     steps:
       - name: Validate deployment SHA
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "Deployment SHA must be a full 40-character commit SHA"; exit 1; }
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$TAG&branch=main&status=success&per_page=100" > ci-runs.json
-            runs=$(jq --arg sha "$TAG" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .conclusion == "success")] | length' ci-runs.json)
-            [ "$runs" -gt 0 ] || { echo "No successful CI run on main found for $TAG"; exit 1; }
-          fi
+      - name: Confirm successful CI gate for manual deploy
+        if: ${{ !inputs.from_ci }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$TAG&branch=main&status=completed&per_page=100" > ci-runs.json
+          run_ids=$(jq -r --arg sha "$TAG" '.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main") | .id' ci-runs.json)
+          passed=false
+          for run_id in $run_ids; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name == "ci-ok" and .conclusion == "success") | .id' | grep -q .; then
+              passed=true
+              break
+            fi
+          done
+          [ "$passed" = true ] || { echo "No successful ci-ok gate found on main for $TAG"; exit 1; }
 
       - name: Azure login
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
